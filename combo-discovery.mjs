@@ -215,12 +215,14 @@ export function buildDiscoveryReport({ checkedAt, market, orders, pages, comboFi
     queriedEndpoints: [
       `GET ${DISCOVERY_ENDPOINTS.symbols}?type=PERP&status=TRADING`,
       `GET ${DISCOVERY_ENDPOINTS.tickers}?type=PERP`,
-      `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running (paginated; no bot-type filter)`,
+      `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running (paginated; unfiltered control)`,
+      `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running&buOrderTypes=futures_combo (paginated; identifier hypothesis)`,
     ],
     safety: {
       exchangeRequestsMade: "GET only",
       tradingMutations: 0,
-      botOrderTypeFilterApplied: false,
+      botOrderTypeFilterApplied: true,
+      unfilteredControlAlsoQueried: true,
       orderIdentifiersAndAccountIdentifiers: "redacted",
       financialAmountsAndPnL: "redacted",
     },
@@ -303,7 +305,7 @@ export async function runDiscovery({ request, now = () => new Date() }) {
     comboFilterProbe = {
       filterValue: "futures_combo",
       requestAccepted: false,
-      targetOrderIdMatched: false,
+      targetOrderIdMatched: null,
       error: {
         code: typeof error?.code === "string" ? error.code : "FILTER_PROBE_FAILED",
         status: Number.isInteger(error?.status) ? error.status : null,
