@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-hbc98-parser-v2
+  group: pionex-futures-combo-hbc98-string-scan
   cancel-in-progress: true
 
 jobs:
@@ -90,12 +90,12 @@ jobs:
           candidate_functions = []
           for fid, header in enumerate(obj["functionHeaders"]):
               name, _ = hbco.getString(header["functionName"])
-              if re.search(r"futures|combo|bot|runtime|host|orderinfo", name, re.I):
+              if re.search(r"futures|combo|runtimehost|orderinfo", name, re.I):
                   candidate_functions.append((fid, name, header))
           for fid, name, header in candidate_functions[:350]:
               print("FUNCTION", fid, repr(name), "params", header.get("paramCount"), "bytes", header.get("bytecodeSizeInBytes"))
           print("DISASSEMBLED_CANDIDATE_FUNCTIONS:")
-          for fid, name, header in candidate_functions[:40]:
+          for fid, name, header in candidate_functions[:12]:
               try:
                   fn = hbco.getFunction(fid)
                   print("FUNCTION_CODE", fid, repr(name), repr(fn[4])[:7000])
