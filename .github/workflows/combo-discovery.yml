@@ -2,6 +2,10 @@ name: Pionex Futures Combo discovery — READ ONLY
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".discovery-trigger"
 
 permissions:
   contents: read
