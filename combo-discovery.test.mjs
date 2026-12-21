@@ -209,15 +209,17 @@ assert.equal(fullReport.ok, true);
 assert.equal(fullReport.market.ok, true);
 
 const requestOrder = [];
+const botListStatuses = [];
 const reportWithoutRecognizedMarketFields = await runDiscovery({
   now: () => new Date("2026-12-21T00:00:00.000Z"),
   request: async (request) => {
     requestOrder.push(request.path);
     if (request.path === "/api/v1/bot/orders") {
+      botListStatuses.push(request.query.status);
       return {
         result: true,
         data: {
-          results: [{ buOrderType: "futures_combo", status: "running", buOrderData: { rebalanceMinutes: 30 } }],
+          results: [{ buOrderType: "futures_combo", status: request.query.status, buOrderData: { rebalanceMinutes: 30 } }],
           nextPageToken: null,
         },
       };
@@ -242,6 +244,7 @@ assert.deepEqual(requestOrder, [
   "/api/v1/common/symbols",
   "/api/v1/market/tickers",
 ]);
+assert.deepEqual(botListStatuses, ["running", "finished"]);
 assert.equal(reportWithoutRecognizedMarketFields.ok, true);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.count, 1);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.countsByBuOrderType.futures_combo, 1);
