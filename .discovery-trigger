@@ -84,3 +84,5 @@ Trace HostConfig bootstrap inputs, IP-country selection and environment host sam
 Inspect host bootstrap and extra-host modules for rawConfig source and remote config endpoint. 2026-12-21T22:39:00Z
 
 Trace common_s3_file/common_config.json fetch URL and host-config bootstrap response. 2026-12-21T22:44:00Z
+
+Trace S3 common_config.json probe callers and API/Web profile health-check URL construction. 2026-12-21T22:52:00Z
