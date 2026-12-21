@@ -49,7 +49,7 @@ function parseOrderPage(payload) {
   return { results, nextPageToken: nextPageToken || null };
 }
 
-export async function fetchAllRunningOrders(request, { buOrderTypes, status = "running" } = {}) {
+export async function fetchAllRunningOrders(request, { buOrderTypes, status = "running", stopWhen } = {}) {
   if (typeof request !== "function") throw new Error("fetchAllRunningOrders requires a request function");
   const allOrders = [];
   const seenTokens = new Set();
@@ -70,9 +70,12 @@ export async function fetchAllRunningOrders(request, { buOrderTypes, status = "r
         throw new Error(`Pionex Bot Orders page ${page} contained a malformed order`);
       }
       allOrders.push(order);
+      if (typeof stopWhen === "function" && stopWhen(order)) {
+        return { orders: allOrders, pages: page, complete: false, stoppedOnMatch: true };
+      }
     }
 
-    if (!parsed.nextPageToken) return { orders: allOrders, pages: page, complete: true };
+    if (!parsed.nextPageToken) return { orders: allOrders, pages: page, complete: true, stoppedOnMatch: false };
     if (parsed.nextPageToken === pageToken || seenTokens.has(parsed.nextPageToken)) {
       throw new Error("Pionex Bot Orders pagination repeated a page token");
     }
@@ -80,7 +83,7 @@ export async function fetchAllRunningOrders(request, { buOrderTypes, status = "r
     pageToken = parsed.nextPageToken;
   }
 
-  throw new Error(`Pionex Bot Orders exceeded the ${MAX_ORDER_PAGES}-page safety limit; discovery is incomplete`);
+  return { orders: allOrders, pages: MAX_ORDER_PAGES, complete: false, stoppedOnMatch: false };
 }
 
 function primitiveType(value) {
@@ -283,7 +286,10 @@ export async function runDiscovery({ request, now = () => new Date() }) {
   const listed = await fetchAllRunningOrders(request);
   // Independently query the generic Bot API list with no status or type filters.
   // This tests whether a closed Futures Combo appears in the generic collection.
-  const finished = await fetchAllRunningOrders(request, { status: "finished" });
+  const finished = await fetchAllRunningOrders(request, {
+    status: "finished",
+    stopWhen: (order) => order?.buOrderId === TARGET_ORDER_ID,
+  });
   const targetMatches = finished.orders.filter((order) => order?.buOrderId === TARGET_ORDER_ID);
   const unfilteredBotTypes = {};
   for (const order of finished.orders) {
@@ -358,6 +364,8 @@ export async function runDiscovery({ request, now = () => new Date() }) {
     finishedBotListProbe: {
       request: "GET /api/v1/bot/orders?status=finished with no bot-type filter",
       complete: finished.complete,
+      stoppedOnMatch: finished.stoppedOnMatch === true,
+      targetSearchComplete: finished.complete || finished.stoppedOnMatch === true,
       pages: finished.pages,
       returnedOrderCount: finished.orders.length,
       countsByBuOrderType: unfilteredBotTypes,
