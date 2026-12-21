@@ -62,6 +62,22 @@ function bundleInsights(source) {
   for (const match of source.matchAll(hostPattern)) hostCandidates.push({ host: match[1] });
   const routes = unique([...source.matchAll(/["'](\/futures_combo\/[^"']{0,180})["']/g)].map((match) => sanitizeSnippet(match[1]))).slice(0, 40);
   const methods = unique([...source.matchAll(/\\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
+  const providerTerms = [
+    "getTradeDependencyInstance", "getRunTimeHost", "tradingBotApiHost",
+    "HOST_CONFIG", "hostConfig", "runtimeHost", "api.pionex.com",
+    "trading_bot_api", "tradingBotApi", "getApiHost", "getTradeHost",
+    "AccessToken", "AuthType.Access", "Authorization"
+  ];
+  const providerContexts = [];
+  for (const term of providerTerms) {
+    let position = -1;
+    let count = 0;
+    while ((position = source.indexOf(term, position + 1)) >= 0 && count < 4 && providerContexts.length < 48) {
+      const context = source.slice(Math.max(0, position - 1800), Math.min(source.length, position + term.length + 2400));
+      providerContexts.push({ term, context: sanitizeSnippet(context, 3900) });
+      count++;
+    }
+  }
   const detailApiContexts = [];
   const detailTerms = ["futures_combo", "futuresCombo", "exchangeFuturesComboOrder", "getOrderDetail", "queryOrderDetail", "getBotOrderDetail", "getBotDetail", "getOrderInfo", "fetchOrderDetail", "queryBotOrder", "getBotOrder", "getOrderList", "getOrder"];
   for (const term of detailTerms) {
@@ -73,7 +89,7 @@ function bundleInsights(source) {
       count++;
     }
   }
-  return { futuresComboRouteLiterals: routes, futuresComboMethodNames: methods, hostContexts, hostCandidates, detailApiContexts };
+  return { futuresComboRouteLiterals: routes, futuresComboMethodNames: methods, hostContexts, hostCandidates, providerContexts, detailApiContexts };
 }
 
 function findMatches(text, source) {
