@@ -4,6 +4,7 @@ export const DISCOVERY_ENDPOINTS = Object.freeze({
   symbols: "/api/v1/common/symbols",
   tickers: "/api/v1/market/tickers",
   botOrders: "/api/v1/bot/orders",
+  futuresComboOrder: "/api/v1/bot/orders/futuresCombo/order",
 });
 
 const DOCUMENTED_BOT_TYPES = new Set([
@@ -201,7 +202,7 @@ export function rankRolling24h(symbolRows, tickerRows, quoteCurrency = "USDT") {
   };
 }
 
-export function buildDiscoveryReport({ checkedAt, market, orders, pages, comboFilterProbe }) {
+export function buildDiscoveryReport({ checkedAt, market, orders, pages, comboDetailProbe }) {
   const botTypes = {};
   for (const order of orders) {
     const type = typeof order?.buOrderType === "string" && order.buOrderType.trim()
@@ -216,18 +217,19 @@ export function buildDiscoveryReport({ checkedAt, market, orders, pages, comboFi
       `GET ${DISCOVERY_ENDPOINTS.symbols}?type=PERP&status=TRADING`,
       `GET ${DISCOVERY_ENDPOINTS.tickers}?type=PERP`,
       `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running (paginated; unfiltered control)`,
-      `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running&buOrderTypes=futures_combo (paginated; identifier hypothesis)`,
+      `GET ${DISCOVERY_ENDPOINTS.futuresComboOrder}?buOrderId=[redacted] (camel-case detail-route hypothesis)`,
     ],
     safety: {
       exchangeRequestsMade: "GET only",
       tradingMutations: 0,
-      botOrderTypeFilterApplied: true,
+      botOrderTypeFilterApplied: false,
       unfilteredControlAlsoQueried: true,
+      dedicatedDetailRouteProbe: "GET only; target order ID redacted",
       orderIdentifiersAndAccountIdentifiers: "redacted",
       financialAmountsAndPnL: "redacted",
     },
     market,
-    frontendIdentifierHypothesis: comboFilterProbe ?? { notRun: true },
+    dedicatedDetailRouteHypothesis: comboDetailProbe ?? { notRun: true },
     runningBotOrders: {
       complete: true,
       pages,
@@ -280,36 +282,39 @@ export async function runDiscovery({ request, now = () => new Date() }) {
   // never prevent us from identifying an already-running dummy Combo bot.
   const listed = await fetchAllRunningOrders(request);
 
-  // Test the frontend route identifier as the API bot-type filter. Keep the
-  // unfiltered listing as the control: an unsupported filter must not hide a
-  // Combo order that the generic endpoint otherwise returns.
-  let comboFilterProbe;
+  // Test the frontend's futures_combo identifier against the likely
+  // dedicated camel-case detail route used by the documented futuresGrid API.
+  // This is a signed GET only; no order mutation is possible.
+  let comboDetailProbe;
   try {
-    const filtered = await fetchAllRunningOrders(request, { buOrderTypes: "futures_combo" });
-    const countsByBuOrderType = {};
-    for (const order of filtered.orders) {
-      const type = typeof order?.buOrderType === "string" && order.buOrderType.trim()
-        ? order.buOrderType.trim()
-        : "<missing>";
-      countsByBuOrderType[type] = (countsByBuOrderType[type] || 0) + 1;
-    }
-    comboFilterProbe = {
-      filterValue: "futures_combo",
-      requestAccepted: true,
-      pages: filtered.pages,
-      count: filtered.orders.length,
-      countsByBuOrderType,
-      targetOrderIdMatched: filtered.orders.some((order) => order?.buOrderId === TARGET_ORDER_ID),
+    const detail = await request({
+      method: "GET",
+      path: DISCOVERY_ENDPOINTS.futuresComboOrder,
+      query: { buOrderId: TARGET_ORDER_ID },
+      signed: true,
+    });
+    const data = detail?.data && typeof detail.data === "object" && !Array.isArray(detail.data)
+      ? detail.data
+      : null;
+    comboDetailProbe = {
+      endpoint: DISCOVERY_ENDPOINTS.futuresComboOrder,
+      requestAccepted: detail?.result === true,
+      responseResult: typeof detail?.result === "boolean" ? detail.result : null,
+      topLevelFields: detail && typeof detail === "object" ? Object.keys(detail).sort() : [],
+      dataFields: data ? Object.keys(data).sort() : [],
+      returnedBuOrderType: typeof data?.buOrderType === "string" ? data.buOrderType : null,
+      returnedStatus: typeof data?.status === "string" ? data.status : null,
+      responseShape: data ? describeShape(data) : null,
     };
   } catch (error) {
-    comboFilterProbe = {
-      filterValue: "futures_combo",
+    comboDetailProbe = {
+      endpoint: DISCOVERY_ENDPOINTS.futuresComboOrder,
       requestAccepted: false,
       targetOrderIdMatched: null,
       error: {
-        code: typeof error?.code === "string" ? error.code : "FILTER_PROBE_FAILED",
+        code: typeof error?.code === "string" ? error.code : "DETAIL_ROUTE_PROBE_FAILED",
         status: Number.isInteger(error?.status) ? error.status : null,
-        message: error?.message || "Filtered bot-order query failed",
+        message: error?.message || "Dedicated detail-route query failed",
       },
     };
   }
@@ -364,7 +369,7 @@ export async function runDiscovery({ request, now = () => new Date() }) {
       market,
       orders: listed.orders,
       pages: listed.pages,
-      comboFilterProbe,
+      comboDetailProbe,
     }),
   };
 }
