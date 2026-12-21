@@ -48,8 +48,8 @@ function sanitizeSnippet(value) {
 }
 
 function bundleInsights(source) {
-  const routes = unique([...source.matchAll(/["'](\\/futures_combo\\/[^"']{0,180})["']/g)].map((match) => sanitizeSnippet(match[1]))).slice(0, 40);
-  const methods = unique([...source.matchAll(/\\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
+  const routes = unique([...source.matchAll(/["'](\/futures_combo\/[^"']{0,180})["']/g)].map((match) => sanitizeSnippet(match[1]))).slice(0, 40);
+  const methods = unique([...source.matchAll(/\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
   const hostContexts = [];
   let at = -1;
   while ((at = source.indexOf("tradingBotApiHost", at + 1)) >= 0 && hostContexts.length < 8) {
