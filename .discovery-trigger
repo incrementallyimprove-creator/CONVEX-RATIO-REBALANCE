@@ -68,3 +68,5 @@ Trace JS/native setHostConfig bridge payload for runtime API hosts. 2026-12-21T2
 Narrow HBC scan to the setHostConfig/baseUrl bridge call site. 2026-12-21T21:48:00Z
 
 Trace rawConfig population and runtime tradingBotApi host source in mobile bundle. 2026-12-21T21:52:00Z
+
+Resolve rawConfig/currentApiKey/currentWebKey function references to find runtime host config loader. 2026-12-21T21:57:00Z
