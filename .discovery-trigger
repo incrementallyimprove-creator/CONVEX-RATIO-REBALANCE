@@ -32,3 +32,5 @@ Retry HBC98 Talaria installation from upstream and inspect mobile bot detail imp
 Use direct HBC98 parsing to map Futures Combo API strings and function references. 2026-12-21T20:34:00Z
 
 Run direct Talaria HBC98 parser, superseding slow full disassembly. 2026-12-21T20:38:00Z
+
+Run HBC98 direct parser in isolated workflow concurrency group. 2026-12-21T20:42:00Z
