@@ -231,8 +231,46 @@ export function buildDiscoveryReport({ checkedAt, market, orders, pages }) {
   };
 }
 
+function summarizePublicCollection(payload, collectionKey, sampleFields) {
+  const data = payload?.data && typeof payload.data === "object" ? payload.data : null;
+  const rows = Array.isArray(data?.[collectionKey]) ? data[collectionKey] : null;
+  const result = {
+    dataFields: data ? Object.keys(data).sort() : [],
+    collectionKey,
+    collectionType: Array.isArray(data?.[collectionKey]) ? "array" : primitiveType(data?.[collectionKey]),
+    rowCount: rows?.length ?? null,
+    observedValues: {},
+    samples: [],
+  };
+  if (!rows) return result;
+
+  for (const field of sampleFields) {
+    const values = [...new Set(rows
+      .map((row) => row && typeof row === "object" ? row[field] : undefined)
+      .filter((value) => typeof value === "string" && value.length <= 100))].sort();
+    result.observedValues[field] = values.slice(0, 30);
+  }
+  result.samples = rows.slice(0, 5).map((row) => {
+    if (!row || typeof row !== "object") return { rowType: primitiveType(row) };
+    const sample = {};
+    for (const field of sampleFields) {
+      const value = row[field];
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+        sample[field] = value;
+      }
+    }
+    sample.fields = Object.keys(row).sort();
+    return sample;
+  });
+  return result;
+}
+
 export async function runDiscovery({ request, now = () => new Date() }) {
   if (typeof request !== "function") throw new Error("runDiscovery requires a request function");
+
+  // Query the authenticated running-bot list first. Market-data parsing must
+  // never prevent us from identifying an already-running dummy Combo bot.
+  const listed = await fetchAllRunningOrders(request);
 
   const symbolsPayload = await request({
     method: "GET",
@@ -246,19 +284,46 @@ export async function runDiscovery({ request, now = () => new Date() }) {
     query: { type: "PERP" },
     signed: false,
   });
-  const market = rankRolling24h(
-    symbolsPayload?.data?.symbols,
-    tickersPayload?.data?.tickers,
-    "USDT",
-  );
-  const listed = await fetchAllRunningOrders(request);
 
-  return buildDiscoveryReport({
-    checkedAt: now().toISOString(),
-    market,
-    orders: listed.orders,
-    pages: listed.pages,
-  });
+  let market;
+  try {
+    market = {
+      ok: true,
+      ...rankRolling24h(
+        symbolsPayload?.data?.symbols,
+        tickersPayload?.data?.tickers,
+        "USDT",
+      ),
+    };
+  } catch (error) {
+    market = {
+      ok: false,
+      error: {
+        code: typeof error?.code === "string" ? error.code : "MARKET_DATA_SHAPE_OR_ELIGIBILITY",
+        message: error?.message || "Market ranking unavailable",
+      },
+      symbolsResponse: summarizePublicCollection(
+        symbolsPayload,
+        "symbols",
+        ["symbol", "contractType", "quoteCurrency", "status"],
+      ),
+      tickersResponse: summarizePublicCollection(
+        tickersPayload,
+        "tickers",
+        ["symbol", "open", "close", "time"],
+      ),
+    };
+  }
+
+  return {
+    ok: true,
+    ...buildDiscoveryReport({
+      checkedAt: now().toISOString(),
+      market,
+      orders: listed.orders,
+      pages: listed.pages,
+    }),
+  };
 }
 
 async function main() {
