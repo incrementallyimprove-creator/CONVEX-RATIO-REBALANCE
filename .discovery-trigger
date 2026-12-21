@@ -88,3 +88,5 @@ Trace common_s3_file/common_config.json fetch URL and host-config bootstrap resp
 Trace S3 common_config.json probe callers and API/Web profile health-check URL construction. 2026-12-21T22:52:00Z
 
 Disassemble getRemoteConfig and API/Web profile probe modules to identify raw host config source. 2026-12-21T22:56:00Z
+
+Inspect API/Web line probe implementations and remote-config wrapper methods. 2026-12-21T23:02:00Z
