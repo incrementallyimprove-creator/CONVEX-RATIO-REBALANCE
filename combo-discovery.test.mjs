@@ -161,6 +161,20 @@ const paginated = await fetchAllRunningOrders(async (request) => {
 assert.equal(paginated.pages, 2);
 assert.equal(paginated.orders.length, 2);
 
+const filteredProbe = await fetchAllRunningOrders(async (request) => {
+  assert.equal(request.query.status, "running");
+  assert.equal(request.query.buOrderTypes, "futures_combo");
+  return {
+    result: true,
+    data: {
+      results: [{ buOrderId: "8cb99e89-c7bd-4bf5-ab09-11e3604d13ce", buOrderType: "futures_combo" }],
+      nextPageToken: null,
+    },
+  };
+}, { buOrderTypes: "futures_combo" });
+assert.equal(filteredProbe.orders.length, 1);
+assert.equal(filteredProbe.orders[0].buOrderType, "futures_combo");
+
 await assert.rejects(
   () => fetchAllRunningOrders(async () => ({
     result: true,
@@ -186,6 +200,9 @@ const fullReport = await runDiscovery({
 });
 assert.equal(fullReport.market.topGainer.symbol, "AAA_USDT_PERP");
 assert.equal(fullReport.runningBotOrders.count, 1);
+assert.equal(fullReport.frontendIdentifierHypothesis.filterValue, "futures_combo");
+assert.equal(fullReport.frontendIdentifierHypothesis.requestAccepted, true);
+assert.equal(fullReport.frontendIdentifierHypothesis.targetOrderIdMatched, false);
 assert.equal(fullReport.ok, true);
 assert.equal(fullReport.market.ok, true);
 
@@ -219,12 +236,14 @@ const reportWithoutRecognizedMarketFields = await runDiscovery({
 });
 assert.deepEqual(requestOrder, [
   "/api/v1/bot/orders",
+  "/api/v1/bot/orders",
   "/api/v1/common/symbols",
   "/api/v1/market/tickers",
 ]);
 assert.equal(reportWithoutRecognizedMarketFields.ok, true);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.count, 1);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.countsByBuOrderType.futures_combo, 1);
+assert.equal(reportWithoutRecognizedMarketFields.frontendIdentifierHypothesis.requestAccepted, true);
 assert.equal(reportWithoutRecognizedMarketFields.market.ok, false);
 assert.deepEqual(reportWithoutRecognizedMarketFields.market.symbolsResponse.observedValues.status, ["ONLINE"]);
 
