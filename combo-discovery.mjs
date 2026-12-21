@@ -4,7 +4,6 @@ export const DISCOVERY_ENDPOINTS = Object.freeze({
   symbols: "/api/v1/common/symbols",
   tickers: "/api/v1/market/tickers",
   botOrders: "/api/v1/bot/orders",
-  futuresComboOrder: "/api/v1/bot/orders/futuresCombo/order",
 });
 
 const DOCUMENTED_BOT_TYPES = new Set([
@@ -217,14 +216,13 @@ export function buildDiscoveryReport({ checkedAt, market, orders, pages, comboDe
       `GET ${DISCOVERY_ENDPOINTS.symbols}?type=PERP&status=TRADING`,
       `GET ${DISCOVERY_ENDPOINTS.tickers}?type=PERP`,
       `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running (paginated; unfiltered control)`,
-      `GET ${DISCOVERY_ENDPOINTS.futuresComboOrder}?buOrderId=[redacted] (camel-case detail-route hypothesis)`,
     ],
     safety: {
       exchangeRequestsMade: "GET only",
       tradingMutations: 0,
       botOrderTypeFilterApplied: false,
       unfilteredControlAlsoQueried: true,
-      dedicatedDetailRouteProbe: "GET only; target order ID redacted",
+      dedicatedDetailRouteProbe: "not attempted: no authenticated frontend GET detail operation has been verified",
       orderIdentifiersAndAccountIdentifiers: "redacted",
       financialAmountsAndPnL: "redacted",
     },
@@ -282,42 +280,15 @@ export async function runDiscovery({ request, now = () => new Date() }) {
   // never prevent us from identifying an already-running dummy Combo bot.
   const listed = await fetchAllRunningOrders(request);
 
-  // Test the frontend's futures_combo identifier against the likely
-  // dedicated camel-case detail route used by the documented futuresGrid API.
-  // This is a signed GET only; no order mutation is possible.
-  let comboDetailProbe;
-  try {
-    const detail = await request({
-      method: "GET",
-      path: DISCOVERY_ENDPOINTS.futuresComboOrder,
-      query: { buOrderId: TARGET_ORDER_ID },
-      signed: true,
-    });
-    const data = detail?.data && typeof detail.data === "object" && !Array.isArray(detail.data)
-      ? detail.data
-      : null;
-    comboDetailProbe = {
-      endpoint: DISCOVERY_ENDPOINTS.futuresComboOrder,
-      requestAccepted: detail?.result === true,
-      responseResult: typeof detail?.result === "boolean" ? detail.result : null,
-      topLevelFields: detail && typeof detail === "object" ? Object.keys(detail).sort() : [],
-      dataFields: data ? Object.keys(data).sort() : [],
-      returnedBuOrderType: typeof data?.buOrderType === "string" ? data.buOrderType : null,
-      returnedStatus: typeof data?.status === "string" ? data.status : null,
-      responseShape: data ? describeShape(data) : null,
-    };
-  } catch (error) {
-    comboDetailProbe = {
-      endpoint: DISCOVERY_ENDPOINTS.futuresComboOrder,
-      requestAccepted: false,
-      targetOrderIdMatched: null,
-      error: {
-        code: typeof error?.code === "string" ? error.code : "DETAIL_ROUTE_PROBE_FAILED",
-        status: Number.isInteger(error?.status) ? error.status : null,
-        message: error?.message || "Dedicated detail-route query failed",
-      },
-    };
-  }
+  // Do not guess a detail route. The previous camel-case futuresCombo/order
+  // hypothesis returned 404 and was not supported by frontend evidence. The
+  // exact authenticated GET operation must be identified from the frontend
+  // service/component call chain before any detail request is attempted.
+  const comboDetailProbe = {
+    attempted: false,
+    endpoint: null,
+    reason: "No verified authenticated frontend GET detail operation; speculative route probes are disabled.",
+  };
 
   const symbolsPayload = await request({
     method: "GET",
