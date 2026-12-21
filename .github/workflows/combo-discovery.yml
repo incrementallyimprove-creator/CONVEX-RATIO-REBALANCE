@@ -17,7 +17,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Configure Git for this repository's SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
@@ -49,7 +49,10 @@ jobs:
           set -euo pipefail
           apk=/tmp/pionex-official.apk
           mkdir -p /tmp/pionex-apk
-          curl -L --fail --silent --show-error --max-time 240 --max-filesize 250000000 \
+          echo "Official APK response headers:"
+          curl -sSIL --max-time 45 "https://static.pionex.com/apk/pionex.apk" \
+            | grep -iE '^(HTTP/|content-length:|content-type:|accept-ranges:|location:)' | tail -20 || true
+          curl -L --fail --silent --show-error --max-time 360 --max-filesize 800000000 \
             "https://static.pionex.com/apk/pionex.apk" -o "$apk"
           size=$(stat -c '%s' "$apk")
           echo "Official APK bytes: $size"
