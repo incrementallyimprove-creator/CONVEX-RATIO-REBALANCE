@@ -1,0 +1,49 @@
+# Pair Futures API discovery notes
+
+## Confirmed public market-data contracts
+
+The official `pionex-official/pionex-open-api` `openapi_futures.yaml` documents:
+
+- `GET /api/v1/common/symbols` with `type=PERP` and `status=TRADING`. Perpetual symbol metadata includes `symbol`, `contractType`, `baseCurrency`, `quoteCurrency` and `status`.
+- `GET /api/v1/market/tickers` with `type=PERP`. It is explicitly described as 24-hour rolling-window price-change statistics; each ticker includes `symbol`, `open`, `close`, `high`, `low`, `volume`, `amount`, `count` and `time`.
+
+The ranking used by this project is the ticker rolling return:
+
+`return24hPct = (Number(close) / Number(open) - 1) * 100`
+
+The discovery summary ranks only currently trading USDT perpetuals. It does not use 1D candles or UTC day boundaries.
+
+## Confirmed generic Bot Orders contract
+
+The official `pionex-official/pionex-open-api` `openapi_bot.yaml` documents:
+
+- `GET /api/v1/bot/orders`
+- `status=running|finished`
+- optional `pageToken`
+- `data.results` and nullable `data.nextPageToken`
+- `buOrderType`, `buOrderId`, `base`, `quote`, `status`, `createTime`, `closeTime` and dynamic `buOrderData`.
+
+The published schema describes `futures_grid`, `future_hedge_grid`, `spot_grid` and `smart_copy`; it does not define Pair Futures / Futures Combo in its current bot-type enumeration or provide Combo detail/create/close endpoint schemas.
+
+The probe deliberately omits `buOrderTypes` so the exchange can return any type it makes available even if it is newer than the published enumeration. It records only the order type, a constrained set of safe metadata and a sanitized recursive shape. It never writes to the exchange.
+
+## Credential and signing convention
+
+The sibling `incrementallyimprove-creator/pionex-grid-restarter` reads these exact environment variables:
+
+- `PIONEX_API_KEY`
+- `PIONEX_API_SECRET`
+
+Its signed GET convention is HMAC-SHA256 hex over `GET + path + sorted query string including timestamp`, sent using `PIONEX-KEY` and `PIONEX-SIGNATURE`. This discovery client reuses that read-only signing convention and does not add other credentials.
+
+## Current unresolved questions
+
+The dummy bot experiment must determine:
+
+1. Whether `/api/v1/bot/orders?status=running` returns a Futures Combo bot.
+2. Its exact `buOrderType` value.
+3. Whether `buOrderData` exposes the legs, side, leverage, allocation, rebalance period and threshold mode.
+4. Whether a separate, documented API exists for Combo detail, create and close.
+5. If the application uses undocumented internal endpoints, whether Pionex explicitly permits their use for external automation and supplies a stable contract.
+
+No unsupported endpoint is guessed in this repository. A successful discovery report is not evidence that the full management API is available.
