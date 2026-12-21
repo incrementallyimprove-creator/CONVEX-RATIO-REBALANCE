@@ -150,7 +150,10 @@ export function rankRolling24h(symbolRows, tickerRows, quoteCurrency = "USDT") {
   const eligible = new Set();
   for (const row of symbols) {
     if (!row || typeof row !== "object") continue;
-    if (row.contractType !== "PERPETUAL" || row.status !== "TRADING" || row.quoteCurrency !== quoteCurrency) continue;
+    const perpetualType = row.contractType === "PERPETUAL"
+      || row.type === "PERP"
+      || row.type === "PERPETUAL";
+    if (!perpetualType || row.status !== "TRADING" || row.quoteCurrency !== quoteCurrency) continue;
     if (typeof row.symbol !== "string" || !row.symbol.trim()) continue;
     if (eligible.has(row.symbol)) throw new Error(`Duplicate eligible perpetual symbol: ${row.symbol}`);
     eligible.add(row.symbol);
@@ -305,7 +308,7 @@ export async function runDiscovery({ request, now = () => new Date() }) {
       symbolsResponse: summarizePublicCollection(
         symbolsPayload,
         "symbols",
-        ["symbol", "contractType", "quoteCurrency", "status"],
+        ["symbol", "contractType", "type", "quoteCurrency", "status"],
       ),
       tickersResponse: summarizePublicCollection(
         tickersPayload,
