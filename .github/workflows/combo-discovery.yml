@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-string-reference-scan
+  group: pionex-futures-combo-dependency-trace
   cancel-in-progress: true
 
 jobs:
@@ -99,7 +99,7 @@ jobs:
           for fid, name, header in candidate_functions[:350]:
               print("FUNCTION", fid, repr(name), "params", header.get("paramCount"), "bytes", header.get("bytecodeSizeInBytes"))
           print("TARGETED_FUNCTION_DISASSEMBLY:")
-          target_ids = [21048, 22995, 68321, 23352, 23353]
+          target_ids = [21048, 22995, 68321, 65608, 1360, 1407, 23352, 23353]
           for fid in target_ids:
               try:
                   fn = hbco.getFunction(fid)
@@ -119,6 +119,10 @@ jobs:
                   print("TARGET_FUNCTION_ERROR", fid, type(exc).__name__, str(exc)[:300])
           print("FUNCTIONS_REFERENCING_COMBO_RUNTIME_STRINGS:")
           import struct
+          wanted_strings = ["getRunTimeHost", "setTradeDependency", "getTradeDependencyInstance",
+                            "getWithAccessAndFuturesAuth", "AccessAndTraderAuthHeaderObservable",
+                            "tradingBotApiHost", "futureApiHost", "futureApiHostV2", "publicApiHost",
+                            "exchangeFuturesComboOrder", "_convertToFuturesComboOrderInfo"]
           target_strings = {
               127: "getRunTimeHost",
               1555: "_convertToFuturesComboOrderInfo",
@@ -129,6 +133,11 @@ jobs:
               49953: "futureApiHost",
               49954: "futureApiHostV2",
           }
+          for sid in range(hbco.getStringCount()):
+              value, _ = hbco.getString(sid)
+              if value in wanted_strings:
+                  target_strings[sid] = value
+          print("DYNAMIC_TARGET_STRINGS", target_strings)
           patterns = {sid: struct.pack("<H", sid) for sid in target_strings}
           raw_inst = bytes(obj["inst"])
           ref_candidates = []
@@ -140,7 +149,7 @@ jobs:
               if possible:
                   ref_candidates.append((fid, possible))
           print("RAW_REFERENCE_CANDIDATE_COUNT", len(ref_candidates))
-          for fid, possible in ref_candidates[:160]:
+          for fid, possible in ref_candidates[:240]:
               fn = hbco.getFunction(fid)
               confirmed = []
               for opcode, operands in fn[4]:
@@ -149,6 +158,15 @@ jobs:
                           confirmed.append((opcode, operand_type, target_strings[value], value))
               if confirmed:
                   print("REF_FUNCTION", fid, repr(fn[0]), "STRING_REFS", confirmed)
+                  if fid in [1360, 1407] or any(target_strings.get(v) == "tradingBotApiHost" for op, ops in fn[4] for typ, is_string, v in ops if is_string):
+                      print("REF_FUNCTION_FULL", fid)
+                      for op_full, operands_full in fn[4]:
+                          full = []
+                          for typ_full, is_str_full, value_full in operands_full:
+                              if is_str_full:
+                                  value_full = hbco.getString(value_full)[0]
+                              full.append((typ_full, value_full))
+                          print("REF_FULL_INSN", op_full, full)
                   for opcode, operands in fn[4]:
                       resolved = []
                       for operand_type, is_string, value in operands:
@@ -168,13 +186,15 @@ jobs:
               except Exception as exc:
                   print("FUNCTION_CODE_ERROR", fid, repr(name), type(exc).__name__)
           PY
+          echo "APK files likely to contain runtime configuration:"
+          find /tmp/pionex-apk -type f | grep -Ei '(config|host|server|env|api|json|xml|properties)' | head -160 || true
           echo "Relevant bundle contexts (bounded and sanitized):"
           python3 - <<'PY'
           from pathlib import Path
           import re
           root = Path("/tmp/pionex-apk")
           files = [root / "assets/index.android.bundle", root / "classes6.dex"]
-          terms = ["tradingBotApiHost", "futures_combo", "futuresCombo", "getRunTimeHost",
+          terms = ["tradingBotApiHost", "futures_combo", "futuresCombo", "getRunTimeHost", "setTradeDependency", "pionex.com",
                    "queryGridOrderBasicByIdWithRestApi", "exchangeFuturesComboOrder",
                    "convertToFuturesComboOrderInfo", "futures_combo_detail_record",
                    "FUTURES_COMBO_ORDER_TYPE", "futuresComboClose", "futuresComboCheck",
@@ -199,7 +219,7 @@ jobs:
                       print("CONTEXT", snippet.replace("\\n", " ")[:900])
               route_literals = sorted(set(re.findall(r"""["']([^"'\\\\]{0,180}(?:futures_combo|futuresCombo|combo)[^"'\\\\]{0,180})["']""", data, re.I)))
               print("COMBO_ROUTE_LITERALS", route_literals[:160])
-              hosts = sorted(set(re.findall(r"(?:https?://)?([A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+)", data)))
+              hosts = sorted(set(re.findall(r"(?:https?://)?([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)", data)))
               hosts = [h for h in hosts if "pionex" in h.lower()]
               print("PIONEX_HOSTS", hosts[:120])
           PY
