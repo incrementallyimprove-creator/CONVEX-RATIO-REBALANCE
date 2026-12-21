@@ -94,3 +94,5 @@ Inspect API/Web line probe implementations and remote-config wrapper methods. 20
 Disassemble API/Web profile probe closure implementations (102341/102344). 2026-12-21T23:10:00Z
 
 Disassemble async generator bodies behind API/Web host probes to recover probe URL. 2026-12-21T23:15:00Z
+
+Probe the generic unfiltered Bot API list for the closed INIT/XDP Futures Combo bot ID; GET only. 2026-12-21T23:30:00Z
