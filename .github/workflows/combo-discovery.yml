@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-hbc98-string-scan-v2
+  group: pionex-futures-combo-function-detail
   cancel-in-progress: true
 
 jobs:
@@ -98,6 +98,15 @@ jobs:
                   candidate_functions.append((fid, name, header))
           for fid, name, header in candidate_functions[:350]:
               print("FUNCTION", fid, repr(name), "params", header.get("paramCount"), "bytes", header.get("bytecodeSizeInBytes"))
+          print("TARGETED_FUNCTION_DISASSEMBLY:")
+          target_ids = [21048, 22995, 68321, 23352, 23353]
+          for fid in target_ids:
+              try:
+                  fn = hbco.getFunction(fid)
+                  print("TARGET_FUNCTION", fid, repr(fn[0]), "PARAMS", fn[1], "HEADER", fn[5])
+                  print("TARGET_FUNCTION_CODE", fid, repr(fn[4])[:18000])
+              except Exception as exc:
+                  print("TARGET_FUNCTION_ERROR", fid, type(exc).__name__, str(exc)[:300])
           print("DISASSEMBLED_CANDIDATE_FUNCTIONS:")
           for fid, name, header in candidate_functions[:12]:
               try:
