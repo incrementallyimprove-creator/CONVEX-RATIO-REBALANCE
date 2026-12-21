@@ -44,3 +44,5 @@ Limit HBC98 disassembly to Futures Combo-named functions for faster source extra
 Bound HBC98 scan output and rerun focused mobile host extraction. 2026-12-21T20:55:00Z
 
 Disassemble exact Pionex readRunTimeHost, access-auth and Futures Combo converter functions. 2026-12-21T20:59:00Z
+
+Resolve HBC string operands for runtime host, access auth and Combo converters. 2026-12-21T21:03:00Z
