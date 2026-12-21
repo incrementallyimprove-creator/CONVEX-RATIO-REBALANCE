@@ -1,0 +1,34 @@
+name: Pionex Combo discovery — tests only
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pionex-combo-discovery-tests
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Syntax checks
+        run: |
+          node --check pionex-api.mjs
+          node --check combo-discovery.mjs
+          node --check combo-discovery.test.mjs
+      - name: Regression tests
+        run: node combo-discovery.test.mjs
