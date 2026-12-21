@@ -1,3 +1,4 @@
 Read-only Futures Combo identifier hypothesis probe; reporting correction after BOT_INVALID_ARGUMENT. 2026-12-21.
 Camel-case futuresCombo detail-route GET probe added; 2026-12-21.
 ID-first frontend reverse trace added; 2026-12-21.
+Fix frontend trace test mock and rerun ID-first investigation; 2026-12-21.
