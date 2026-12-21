@@ -5,7 +5,7 @@ const MAX_MATCHES = 48;
 const TERMS = [
   "futuresComboCheck", "futuresComboClose", "futuresComboTransfer",
   "futures_combo/", "exchangeFuturesComboOrder", "tradingBotApiHost",
-  "bu_order_id", "buOrderId", "orderId", "orderType", "futuresCombo", "futures_combo",
+  "bu_order_id", "buOrderId", "orderId", "orderType", "futuresCombo", "futures_combo", "kolFHost", "kolTApi", "getRunTimeHost",
 ];
 
 function unique(values) {
@@ -48,14 +48,21 @@ function sanitizeSnippet(value) {
 }
 
 function bundleInsights(source) {
+  const hostContexts = {};
+  for (const term of ["kolFHost", "kolTApi", "tradingBotApiHost", "getRunTimeHost"]) {
+    const contexts = [];
+    let position = -1;
+    while ((position = source.indexOf(term, position + 1)) >= 0 && contexts.length < 12) {
+      contexts.push(sanitizeSnippet(source.slice(Math.max(0, position - 260), Math.min(source.length, position + term.length + 420))));
+    }
+    if (contexts.length) hostContexts[term] = contexts;
+  }
+  const hostCandidates = [];
+  const hostPattern = /(?:kolFHost|kolTApi|tradingBotApiHost)\s*[:=]\s*["'](https?:\/\/[^"']+)["']/g;
+  for (const match of source.matchAll(hostPattern)) hostCandidates.push({ host: match[1] });
   const routes = unique([...source.matchAll(/["'](\/futures_combo\/[^"']{0,180})["']/g)].map((match) => sanitizeSnippet(match[1]))).slice(0, 40);
   const methods = unique([...source.matchAll(/\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
-  const hostContexts = [];
-  let at = -1;
-  while ((at = source.indexOf("tradingBotApiHost", at + 1)) >= 0 && hostContexts.length < 8) {
-    hostContexts.push(sanitizeSnippet(source.slice(Math.max(0, at - 240), Math.min(source.length, at + 340))));
-  }
-  return { futuresComboRouteLiterals: routes, futuresComboMethodNames: methods, tradingBotApiHostContexts: hostContexts };
+  return { futuresComboRouteLiterals: routes, futuresComboMethodNames: methods, hostContexts, hostCandidates };
 }
 
 function findMatches(text, source) {
@@ -132,12 +139,47 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
     }
   }
 
+  const hostCandidates = unique(bundleFindings.flatMap((item) => item.hostCandidates || []).map((item) => item.host));
+  let publicOrderProbe = { attempted: false, reason: "Runtime kolFHost value was not found as a literal in the inspected public bundles." };
+  const host = hostCandidates.find((value) => /^https:\/\//i.test(value));
+  if (host) {
+    try {
+      const url = new URL("/trading_bot_order", host);
+      url.searchParams.set("bu_order_id", "8cb99e89-c7bd-4bf5-ab09-11e3604d13ce");
+      url.searchParams.set("bu_order_type", "futures_combo");
+      url.searchParams.set("app_lang", "en");
+      const response = await fetchImpl(url.href, {
+        method: "GET",
+        headers: { Accept: "application/json,text/plain,*/*" },
+        signal: AbortSignal.timeout(12_000),
+      });
+      const body = await response.text();
+      let payload = null;
+      try { payload = JSON.parse(body); } catch {}
+      const data = payload?.data && typeof payload.data === "object" ? payload.data : null;
+      publicOrderProbe = {
+        attempted: true, method: "GET", endpoint: "/trading_bot_order",
+        httpStatus: response.status, jsonResponse: payload !== null,
+        result: typeof payload?.result === "boolean" ? payload.result : null,
+        topLevelFields: payload && typeof payload === "object" ? Object.keys(payload).sort() : [],
+        dataFields: data ? Object.keys(data).sort() : [],
+        returnedOrderType: typeof data?.bu_order_type === "string" ? data.bu_order_type : null,
+        returnedStatus: typeof data?.status === "string" ? data.status : null,
+        bodyBytes: Buffer.byteLength(body), bodyNotRetained: true,
+      };
+    } catch (error) {
+      publicOrderProbe = { attempted: true, method: "GET", endpoint: "/trading_bot_order", error: error?.name === "TimeoutError" ? "TIMEOUT" : "FETCH_FAILED" };
+    }
+  }
+
   return {
     method: "Unauthenticated public GET of detail/share HTML and referenced JavaScript assets",
     pages,
     assetsInspected: assets.length,
     assets,
     bundleFindings,
+    runtimeHostCandidates: hostCandidates,
+    publicOrderProbe,
     matchedTerms: unique(matches.map((item) => item.term)),
     matches: matches.slice(0, MAX_MATCHES),
     limitations: "This inspects publicly served HTML and static bundles only; it cannot see authenticated in-app XHR responses or browser session state.",
