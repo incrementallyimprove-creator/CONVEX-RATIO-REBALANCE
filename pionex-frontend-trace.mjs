@@ -5,7 +5,7 @@ const MAX_MATCHES = 48;
 const TERMS = [
   "futuresComboCheck", "futuresComboClose", "futuresComboTransfer",
   "futures_combo/", "exchangeFuturesComboOrder", "tradingBotApiHost",
-  "bu_order_id", "buOrderId", "orderId", "orderType", "futuresCombo", "futures_combo", "kolFHost", "kolTApi", "getRunTimeHost",
+  "bu_order_id", "buOrderId", "orderId", "orderType", "futuresCombo", "futures_combo", "kolFHost", "kolTApi", "getRunTimeHost", "getOrderDetail", "queryOrderDetail", "getBotOrderDetail", "getBotDetail", "getOrderInfo", "fetchOrderDetail", "queryBotOrder", "getBotOrder", "tradingBotApiHost",
 ];
 
 function unique(values) {
@@ -140,37 +140,13 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
   }
 
   const hostCandidates = unique(bundleFindings.flatMap((item) => item.hostCandidates || []).map((item) => item.host));
-  let publicOrderProbe = { attempted: false, reason: "Runtime kolFHost path was not found in the inspected public bundles." };
-  const host = hostCandidates.find((value) => value.startsWith("/kol-apis/fapi/")) || hostCandidates.find((value) => /^https:\/\//i.test(value));
-  if (host) {
-    try {
-      const base = new URL(host, SHARE_PAGE);
-      const url = host.startsWith("/") ? new URL("trading_bot_order", base.href.endsWith("/") ? base.href : base.href + "/") : new URL("/trading_bot_order", base);
-      url.searchParams.set("bu_order_type", "futures_combo");
-      url.searchParams.set("app_lang", "en");
-      const response = await fetchImpl(url.href, {
-        method: "GET",
-        headers: { Accept: "application/json,text/plain,*/*" },
-        signal: AbortSignal.timeout(12_000),
-      });
-      const body = await response.text();
-      let payload = null;
-      try { payload = JSON.parse(body); } catch {}
-      const data = payload?.data && typeof payload.data === "object" ? payload.data : null;
-      publicOrderProbe = {
-        attempted: true, method: "GET", endpoint: "/trading_bot_order",
-        httpStatus: response.status, jsonResponse: payload !== null,
-        result: typeof payload?.result === "boolean" ? payload.result : null,
-        topLevelFields: payload && typeof payload === "object" ? Object.keys(payload).sort() : [],
-        dataFields: data ? Object.keys(data).sort() : [],
-        returnedOrderType: typeof data?.bu_order_type === "string" ? data.bu_order_type : null,
-        returnedStatus: typeof data?.status === "string" ? data.status : null,
-        bodyBytes: Buffer.byteLength(body), bodyNotRetained: true,
-      };
-    } catch (error) {
-      publicOrderProbe = { attempted: true, method: "GET", endpoint: "/trading_bot_order", error: error?.name === "TimeoutError" ? "TIMEOUT" : "FETCH_FAILED" };
-    }
-  }
+  // The share-service endpoint returned a Cloudflare 403 from GitHub Actions.
+  // Do not retry or attempt to evade that protection. Continue tracing static
+  // frontend code and use the authenticated Pionex API client for verified API calls.
+  const publicOrderProbe = {
+    attempted: false,
+    reason: "Disabled after HTTP 403 from share.pionex.com; no challenge bypass or retry attempted.",
+  };
 
   return {
     method: "Unauthenticated public GET of detail/share HTML and referenced JavaScript assets",
