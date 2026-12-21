@@ -52,6 +52,8 @@ The mobile `HostConfigManager` builds its runtime `HostConfig` from `shared.getS
 
 The APK does not contain a verified static trading API hostname. A native library exposes a `setHostConfig` method name, but no JavaScript call site connecting that method to the trading host has been established. Do not treat it as the source of `tradingBotApi` without tracing the configuration payload.
 
+The API line-probe generator checks candidate `api` and `publicApi` hosts with a GET to `/v1/timestamp/`; the web probe separately checks web/account-service availability. These are line-health checks, not Futures Combo detail requests. The bundle also exports the S3 probe path `common_s3_file/common_config.json`, but the inspected API-probe generator does not itself fetch that file, and no static origin for it has been established. A Firebase Remote Config wrapper is present, but no call site tying it to `rawConfig` was found in the inspected bytecode.
+
 This mobile analysis does not replace the main web application's `tradingBotApiHost` provider. The frontend detail route remains `GET {tradingBotApiHost}/futures_combo/{orderId}/`, and the actual host and compatible authenticated credential remain unresolved. No request has been sent to a guessed host.
 
 ## Local verification
