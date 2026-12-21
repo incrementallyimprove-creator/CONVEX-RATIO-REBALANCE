@@ -50,3 +50,5 @@ Resolve HBC string operands for runtime host, access auth and Combo converters. 
 Scan HBC98 function bytecode for exact Futures Combo API and runtime-host string references. 2026-12-21T21:07:00Z
 
 Trace mobile dependency injection, Combo export module and Android native host config. 2026-12-21T21:12:00Z
+
+Trace mobile Futures Combo detail provider hooks and their request dependencies. 2026-12-21T21:16:00Z
