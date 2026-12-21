@@ -13,6 +13,8 @@ The ranking used by this project is the ticker rolling return:
 
 The discovery summary ranks only currently trading USDT perpetuals. It does not use 1D candles or UTC day boundaries.
 
+**Live response note (2026-12-21):** the authenticated workflow successfully read 538 symbol rows and 537 ticker rows, but observed symbol objects did not include the OpenAPI-described `contractType` field. They did include `type`, `quoteCurrency` and `status`. Eligibility therefore accepts `type=PERP` (the value corresponding to the request filter) or `contractType=PERPETUAL` (the published schema form), while still requiring `status=TRADING` and `quoteCurrency=USDT`. A regression test covers this observed live shape.
+
 ## Confirmed generic Bot Orders contract
 
 The official `pionex-official/pionex-open-api` `openapi_bot.yaml` documents:
