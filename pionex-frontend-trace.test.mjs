@@ -10,7 +10,7 @@ const trace = await tracePionexFrontend({
       return {
         ok: true,
         status: 200,
-        text: async () => 'const h={kolFHost:"/kol-apis/fapi/v1",tradingBotApiHost:"/bot-api"}; const path="/api/v1/bot/orders/futuresCombo/order"; const combo="/futures_combo/check/"; const key="buOrderId";\\n//# sourceMappingURL=app.abc123.js.map',
+        text: async () => 'const h={kolFHost:"/kol-apis/fapi/v1",tradingBotApiHost:"/bot-api"}; const path="/api/v1/bot/orders/futuresCombo/order"; const combo="/futures_combo/check/"; const key="buOrderId";\n//# sourceMappingURL=app.abc123.js.map',
       };
     }
     if (String(url).endsWith("app.abc123.js.map")) {
