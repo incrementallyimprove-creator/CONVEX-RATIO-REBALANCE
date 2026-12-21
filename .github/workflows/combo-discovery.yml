@@ -60,6 +60,39 @@ jobs:
           echo "APK files containing relevant runtime/API strings:"
           grep -R -a -l -E 'tradingBotApiHost|futures_combo|futuresCombo|getRunTimeHost|pionex\\.com' /tmp/pionex-apk \
             | head -80 || true
+          echo "Hermes bundle format:"
+          file /tmp/pionex-apk/assets/index.android.bundle || true
+          python3 -m venv /tmp/hermes-venv
+          /tmp/hermes-venv/bin/pip install --quiet hermes-dec
+          /tmp/hermes-venv/bin/hbc-file-parser /tmp/pionex-apk/assets/index.android.bundle | head -80
+          /tmp/hermes-venv/bin/hbc-decompiler /tmp/pionex-apk/assets/index.android.bundle /tmp/pionex-mobile-decompiled.js
+          echo "Decompiled mobile bundle: Futures Combo API and host contexts"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("/tmp/pionex-mobile-decompiled.js")
+          data = path.read_text(errors="ignore")
+          print("DECOMPILED_BYTES", len(data))
+          terms = ["queryGridOrderBasicByIdWithRestApi", "convertToFuturesComboOrderInfo",
+                   "exchangeFuturesComboOrder", "futures_combo", "futuresCombo",
+                   "tradingBotApiHost", "getRunTimeHost", "brokerApiHost",
+                   "apiHost", "baseUrl", "pionex.com", "AuthType.Access"]
+          for term in terms:
+              hits = list(re.finditer(re.escape(term), data, re.I))
+              if not hits:
+                  continue
+              print("TERM", term, "COUNT", len(hits))
+              for match in hits[:10]:
+                  left, right = max(0, match.start()-700), min(len(data), match.end()+1200)
+                  snippet = data[left:right]
+                  snippet = re.sub(r"(?i)(authorization|access[_-]?token|refresh[_-]?token|api[_-]?secret|signature)(\\s*[:=]\\s*)[^,;\\s]+" ,
+                                   r"\\1\\2[REDACTED]", snippet)
+                  print("CONTEXT", snippet[:1900].replace("\\n", " "))
+          urls = sorted(set(re.findall(r"https?://[^\\s\"'<>]+", data)))
+          print("URLS", urls[:200])
+          routes = sorted(set(re.findall(r"""["']([^"'\\\\]{0,160}(?:futures_combo|futuresCombo|combo)[^"'\\\\]{0,160})["']""", data, re.I)))
+          print("ROUTE_LITERALS", routes[:200])
+          PY
           echo "Relevant bundle contexts (bounded and sanitized):"
           python3 - <<'PY'
           from pathlib import Path
