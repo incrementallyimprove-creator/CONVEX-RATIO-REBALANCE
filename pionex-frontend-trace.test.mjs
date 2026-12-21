@@ -10,8 +10,11 @@ const trace = await tracePionexFrontend({
       return {
         ok: true,
         status: 200,
-        text: async () => 'const h={kolFHost:"/kol-apis/fapi/v1",tradingBotApiHost:"/bot-api"}; const path="/api/v1/bot/orders/futuresCombo/order"; const combo="/futures_combo/check/"; const key="buOrderId";',
+        text: async () => 'const h={kolFHost:"/kol-apis/fapi/v1",tradingBotApiHost:"/bot-api"}; const path="/api/v1/bot/orders/futuresCombo/order"; const combo="/futures_combo/check/"; const key="buOrderId";\\n//# sourceMappingURL=app.abc123.js.map',
       };
+    }
+    if (String(url).endsWith("app.abc123.js.map")) {
+      return { ok: true, status: 200, text: async () => JSON.stringify({ sources: ["src/trade-runtime.ts"], sourcesContent: ['getTradeDependencyInstance().setTradeDependency({getRunTimeHost:()=>({tradingBotApiHost:"/private-bot"})})'] }) };
     }
     if (String(url).includes("/kol-apis/fapi/v1/trading_bot_order?")) {
       return { ok: true, status: 200, text: async () => JSON.stringify({ code: 0, data: { bu_order_id: "fixture-id", bu_order_type: "futures_combo", status: "running" } }) };
@@ -30,9 +33,12 @@ const trace = await tracePionexFrontend({
   },
 });
 
-assert.equal(calls.length, 3);
+assert.equal(calls.length, 4);
 assert.equal(trace.pages.length, 2);
-assert.equal(trace.assetsInspected, 1);
+assert.equal(trace.assetsInspected, 2);
+assert.equal(trace.sourceMapFindings.length, 1);
+assert.equal(trace.sourceMapFindings[0].sourcesInspected, 1);
+assert.equal(trace.sourceMapFindings[0].sourceFindings.length, 1);
 assert.equal(trace.publicOrderProbe.attempted, false);
 assert.match(trace.publicOrderProbe.reason, /HTTP 403/);
 assert.equal(trace.matchedTerms.includes("futures_combo"), true);
