@@ -44,6 +44,16 @@ The current public Pionex Bot OpenAPI documents a generic Bot Orders list but en
 
 The public HTML and static bundles may not reveal authenticated XHR calls. The workflow records this limitation rather than guessing that a candidate route is valid. The next step is to obtain the main application runtime-provider configuration and an authorized access-token source without exporting raw HAR files or session cookies. The current share-page runtime stub is not the main trading application provider. Internal application endpoints are not automatically supported public APIs; establish permission and stability before using one for automation.
 
+## Android frontend cross-check (read-only)
+
+The official Android application bundle independently confirms the Futures Combo order-type mapping: `futures_combo` maps to `exchangeFuturesComboOrder`. It also contains dedicated converters `_convertToFuturesComboOrderInfo` and `_convertToFuturesComboPortfolioItem`. These confirm the product-specific order model; they do not establish a public API route.
+
+The mobile `HostConfigManager` builds its runtime `HostConfig` from `shared.getSnapshot().rawConfig`, selecting `rawConfig.api[currentApiKey]` and `rawConfig.web[currentWebKey]`. Its API host map includes `tradingBotApi` and `futureApi`. The same module contains `loadFromStorage`, `readPersistedSnapshot`, `commitHostSnapshot`, `buildHostIndex`, `getSelectableLines` and `probeLine`. The persisted snapshot can be read and committed, but the code that initially supplies the raw configuration has not yet been identified.
+
+The APK does not contain a verified static trading API hostname. A native library exposes a `setHostConfig` method name, but no JavaScript call site connecting that method to the trading host has been established. Do not treat it as the source of `tradingBotApi` without tracing the configuration payload.
+
+This mobile analysis does not replace the main web application's `tradingBotApiHost` provider. The frontend detail route remains `GET {tradingBotApiHost}/futures_combo/{orderId}/`, and the actual host and compatible authenticated credential remain unresolved. No request has been sent to a guessed host.
+
 ## Local verification
 
 ```sh
