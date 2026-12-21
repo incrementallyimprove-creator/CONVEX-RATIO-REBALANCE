@@ -4,3 +4,4 @@ ID-first frontend reverse trace added; 2026-12-21.
 Fix frontend trace test mock and rerun ID-first investigation; 2026-12-21.
 Capture Futures Combo route literals and method names from share frontend bundle; 2026-12-21.
 Extract frontend Futures Combo API route/method insights; 2026-12-21.
+Run syntax-corrected route-insight scanner; 2026-12-21.
