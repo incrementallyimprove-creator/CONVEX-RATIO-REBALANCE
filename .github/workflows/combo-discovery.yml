@@ -39,7 +39,7 @@ jobs:
       - name: Trace the target bot ID backwards through public frontend resources
         run: |
           set -euo pipefail
-          node --input-type=module -e 'import { tracePionexFrontend } from "./pionex-frontend-trace.mjs"; const result = await tracePionexFrontend(); process.stdout.write(JSON.stringify(result, null, 2) + "\\n");' | tee frontend-trace-report.json
+          node --input-type=module -e 'import { tracePionexFrontend } from "./pionex-frontend-trace.mjs"; const result = await tracePionexFrontend(); process.stdout.write(JSON.stringify(result, null, 2) + "\n");' | tee frontend-trace-report.json
 
       - name: Inspect public perpetual market data and running bot orders
         env:
