@@ -16,9 +16,10 @@ The investigation is now **ID-first**. It starts with the known frontend order I
 1. Fetch the Pionex detail-page HTML containing the frontend `orderId` and `orderType=futures_combo`.
 2. Fetch the public share-page HTML for the same running bot.
 3. Extract and inspect referenced JavaScript bundles for the frontend's order-ID handling, bot-type discriminators, and API route/parameter strings.
-4. Report matching contexts with UUIDs and likely secret-like values redacted. This is a public unauthenticated GET-only inspection; it does not attempt to read browser cookies or authenticated session state.
-5. After the frontend trace, query the authenticated generic running-order list and the experimental dedicated detail endpoint. The latter remains a hypothesis, not a documented route.
-6. Query public perpetual market data for the rolling 24-hour top gainer/loser comparison.
+4. Report matching contexts with UUIDs and likely secret-like values redacted, including expanded contexts around likely order-detail service methods and the `/futures_combo/` route family. This is a public unauthenticated GET-only inspection; it does not read browser cookies or authenticated session state.
+5. Query the authenticated generic running-order list using the repository read-only Pionex client. The client now reuses the browser-origin headers already used by the separate Grid Restarter implementation.
+6. Do not retry the share-service detail endpoint: GitHub Actions received HTTP 403, and the workflow does not bypass Cloudflare challenges. Do not guess authenticated detail routes. The prior `/api/v1/bot/orders/futuresCombo/order` guess returned 404 and is disabled. A detail request is permitted only after the frontend trace identifies an exact authenticated GET operation and its runtime host.
+7. Query public perpetual market data for the rolling 24-hour top gainer/loser comparison.
 
 The rolling 24-hour return is calculated as `(close / open - 1) * 100`. Only trading USDT perpetuals are eligible for the displayed top gainer / top loser. This uses Pionex's rolling 24-hour ticker, not UTC daily candles.
 
@@ -41,7 +42,7 @@ The current public Pionex Bot OpenAPI documents a generic Bot Orders list but en
 
 ## If public frontend resources are insufficient
 
-The public HTML and static bundles may not reveal authenticated XHR calls. The workflow records this limitation rather than guessing that a candidate route is valid. The next automated step should be a browser-capable authenticated trace, if an authorized browser session is available. Do not export or upload raw HAR files or session cookies. Internal application endpoints are not automatically supported public APIs; establish permission and stability before using one for automation.
+The public HTML and static bundles may not reveal authenticated XHR calls. The workflow records this limitation rather than guessing that a candidate route is valid. The next automated step is to finish tracing the frontend component/service call chain and runtime host from the expanded bundle contexts. If the operation is still runtime-only, an authorized browser-capable trace may be needed. Do not export or upload raw HAR files or session cookies. Internal application endpoints are not automatically supported public APIs; establish permission and stability before using one for automation.
 
 ## Local verification
 
