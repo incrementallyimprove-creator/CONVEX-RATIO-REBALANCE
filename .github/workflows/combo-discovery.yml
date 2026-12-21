@@ -68,7 +68,11 @@ jobs:
           files = [root / "assets/index.android.bundle", root / "classes6.dex"]
           terms = ["tradingBotApiHost", "futures_combo", "futuresCombo", "getRunTimeHost",
                    "queryGridOrderBasicByIdWithRestApi", "exchangeFuturesComboOrder",
-                   "AuthType.Access", "api.pionex.com", "runtimeHost", "trading_bot_api"]
+                   "convertToFuturesComboOrderInfo", "futures_combo_detail_record",
+                   "FUTURES_COMBO_ORDER_TYPE", "futuresComboClose", "futuresComboCheck",
+                   "futuresComboCreate", "getOrderInfoByShareId", "AuthType.Access",
+                   "api.pionex.com", "brokerApiHost", "tradeApiHost", "apiHost",
+                   "baseUrl", "baseURL", "hostConfig", "trading_bot_api"]
           for path in files:
               if not path.exists():
                   continue
@@ -85,6 +89,8 @@ jobs:
                       snippet = re.sub(r"(?i)(authorization|access[_-]?token|refresh[_-]?token|api[_-]?secret|signature)(\\s*[:=]\\s*)[^,;\\s]+" ,
                                        r"\\1\\2[REDACTED]", snippet)
                       print("CONTEXT", snippet.replace("\\n", " ")[:900])
+              route_literals = sorted(set(re.findall(r"""["']([^"'\\\\]{0,180}(?:futures_combo|futuresCombo|combo)[^"'\\\\]{0,180})["']""", data, re.I)))
+              print("COMBO_ROUTE_LITERALS", route_literals[:160])
               hosts = sorted(set(re.findall(r"(?:https?://)?([A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+)", data)))
               hosts = [h for h in hosts if "pionex" in h.lower()]
               print("PIONEX_HOSTS", hosts[:120])
