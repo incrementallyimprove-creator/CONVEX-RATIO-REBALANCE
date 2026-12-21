@@ -22,3 +22,5 @@ Extract bounded Futures Combo/runtime host contexts from official Android app bu
 Inspect route literals and conversion functions from official Android bundle. 2026-12-21T20:12:00Z
 
 Correct host regexes and rerun mobile bundle host extraction. 2026-12-21T20:16:00Z
+
+Decompile official Android Hermes bundle and trace Futures Combo route/provider. 2026-12-21T20:20:00Z
