@@ -30,3 +30,5 @@ Use Talaria HBC98 disassembly to trace Futures Combo mobile functions and runtim
 Retry HBC98 Talaria installation from upstream and inspect mobile bot detail implementation. 2026-12-21T20:30:00Z
 
 Use direct HBC98 parsing to map Futures Combo API strings and function references. 2026-12-21T20:34:00Z
+
+Run direct Talaria HBC98 parser, superseding slow full disassembly. 2026-12-21T20:38:00Z
