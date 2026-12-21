@@ -58,3 +58,5 @@ Resolve HBC overflow string references and locate dependency provider functions.
 Trace mobile Futures Combo detail hooks and their request dependencies. 2026-12-21T21:24:00Z
 
 Inspect TradeDependency singleton and access-auth wrapper implementations in HBC98. 2026-12-21T21:29:00Z
+
+Trace TradeDependency class and request wrapper closures. 2026-12-21T21:32:00Z
