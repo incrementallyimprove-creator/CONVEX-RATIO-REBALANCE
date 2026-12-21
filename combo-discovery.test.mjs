@@ -34,6 +34,9 @@ const clientResponse = await client.request({ method: "GET", path: "/api/v1/bot/
 assert.equal(clientResponse.result, true);
 assert.equal(clientCalls.length, 1);
 assert.equal(clientCalls[0].options.method, "GET");
+assert.equal(clientCalls[0].options.headers.Origin, "https://www.pionex.com");
+assert.equal(clientCalls[0].options.headers.Referer, "https://www.pionex.com/");
+assert.match(clientCalls[0].options.headers["User-Agent"], /Pionex-ReadOnly-Discovery/);
 assert.equal(clientCalls[0].options.headers["PIONEX-KEY"], "unit-test-key");
 const expectedClientSignature = createHmac("sha256", "unit-test-secret")
   .update("GET/api/v1/bot/orders?status=running&timestamp=1700000000000")
@@ -253,7 +256,7 @@ assert.deepEqual(requestOrder, [
 assert.equal(reportWithoutRecognizedMarketFields.ok, true);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.count, 1);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.countsByBuOrderType.futures_combo, 1);
-assert.equal(reportWithoutRecognizedMarketFields.dedicatedDetailRouteHypothesis.requestAccepted, true);
+assert.equal(reportWithoutRecognizedMarketFields.dedicatedDetailRouteHypothesis.attempted, false);
 assert.equal(reportWithoutRecognizedMarketFields.market.ok, false);
 
 const rejectedDetailRouteReport = await runDiscovery({
@@ -277,10 +280,7 @@ const rejectedDetailRouteReport = await runDiscovery({
     throw new Error("Unexpected endpoint");
   },
 });
-assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.requestAccepted, false);
-assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.targetOrderIdMatched, null);
-assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.error.code, "NOT_FOUND");
-assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.error.status, 404);
+assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.attempted, false);
 
 assert.deepEqual(reportWithoutRecognizedMarketFields.market.symbolsResponse.observedValues.status, ["ONLINE"]);
 
