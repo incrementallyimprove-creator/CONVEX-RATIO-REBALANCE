@@ -62,3 +62,5 @@ Inspect TradeDependency singleton and access-auth wrapper implementations in HBC
 Trace TradeDependency class and request wrapper closures. 2026-12-21T21:32:00Z
 
 Scan resources.arsc, all DEX files and native libraries for runtime/API host constants. 2026-12-21T21:38:00Z
+
+Trace JS/native setHostConfig bridge payload for runtime API hosts. 2026-12-21T21:44:00Z
