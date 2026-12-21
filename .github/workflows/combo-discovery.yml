@@ -64,58 +64,44 @@ jobs:
           file /tmp/pionex-apk/assets/index.android.bundle || true
           python3 -m venv /tmp/talaria-venv
           /tmp/talaria-venv/bin/pip install --quiet "git+https://github.com/tuvior/Talaria.git"
-          echo "Talaria installed package:"
-          /tmp/talaria-venv/bin/pip show talaria
-          ls /tmp/talaria-venv/bin | grep -i talaria
-          /tmp/talaria-venv/bin/talaria disasm /tmp/pionex-apk/assets/index.android.bundle /tmp/pionex-talaria
-          echo "Talaria disassembly complete; locating Futures Combo string IDs and referencing functions."
-          python3 - <<'PY'
+          /tmp/talaria-venv/bin/python - <<'PY'
           from pathlib import Path
-          import json, re
-          root = Path("/tmp/pionex-talaria")
-          strings_path = root / "strings.json"
-          asm_path = root / "functions.tasm"
-          print("WORKSPACE_FILES", [p.name for p in root.iterdir()])
-          strings = json.loads(strings_path.read_text()) if strings_path.exists() else None
-          terms = ["futures_combo", "futuresCombo", "tradingBotApiHost",
-                   "queryGridOrderBasicByIdWithRestApi", "convertToFuturesComboOrderInfo",
-                   "exchangeFuturesComboOrder", "getRunTimeHost", "AuthType.Access",
-                   "futureApiHost", "publicApiHost", "api.pionex.com"]
-          found = []
-          def walk(value, path="root"):
-              if isinstance(value, dict):
-                  for k, v in value.items():
-                      walk(v, f"{path}.{k}")
-              elif isinstance(value, list):
-                  for i, v in enumerate(value):
-                      walk(v, f"{path}[{i}]")
-              elif isinstance(value, str):
-                  for term in terms:
-                      if term.lower() in value.lower():
-                          found.append((path, value[:300], term))
-          if strings is not None:
-              walk(strings)
-          print("STRING_TABLE_MATCHES", found[:300])
-          if asm_path.exists():
-              asm = asm_path.read_text(errors="ignore")
-              for term in terms:
-                  hits = list(re.finditer(re.escape(term), asm, re.I))
-                  if hits:
-                      print("ASM_TERM", term, "COUNT", len(hits))
-                      for m in hits[:6]:
-                          a = asm.rfind(".function", 0, m.start())
-                          b = asm.find(".end function", m.end())
-                          print("FUNCTION_BLOCK", asm[max(0,a):b+13 if b>=0 else m.end()+1200][:5000])
-              ids = set()
-              for path, value, term in found:
-                  for m in re.finditer(r"\\[(\\d+)\\]|(?:^|\\.)((?:0|[1-9]\\d*))$", path):
-                      ids.add(m.group(1) or m.group(2))
-              for sid in sorted(ids)[:100]:
-                  needle = f"s@{sid}"
-                  for m in list(re.finditer(re.escape(needle), asm))[:6]:
-                      a = asm.rfind(".function", 0, m.start())
-                      b = asm.find(".end function", m.end())
-                      print("STRING_REF_FUNCTION", sid, asm[max(0,a):b+13 if b>=0 else m.end()+800][:3500])
+          import re
+          from talaria.hbc import load
+          bundle = Path("/tmp/pionex-apk/assets/index.android.bundle")
+          with bundle.open("rb") as f:
+              hbco = load(f)
+          obj = hbco.getObj()
+          print("HBC_HEADER", hbco.getHeader())
+          print("FUNCTIONS", hbco.getFunctionCount(), "STRINGS", hbco.getStringCount())
+          terms = ["futures_combo", "futurescombo", "tradingbotapihost",
+                   "querygridorderbyidwithrestapi", "converttofuturescomboorderinfo",
+                   "exchangefuturescomboorder", "getruntimehost", "authtype.access",
+                   "futureapihost", "publicapihost", "api.pionex.com"]
+          print("RELEVANT_STRINGS:")
+          relevant_ids = set()
+          for sid in range(hbco.getStringCount()):
+              value, _ = hbco.getString(sid)
+              lower = value.lower()
+              if any(term in lower for term in terms) or re.search(r"(?:https?://|/api/|/futures|/bot/)", value, re.I):
+                  print("STRING", sid, repr(value[:400]))
+                  if any(term in lower for term in terms):
+                      relevant_ids.add(sid)
+          print("RELEVANT_FUNCTION_NAMES:")
+          candidate_functions = []
+          for fid, header in enumerate(obj["functionHeaders"]):
+              name, _ = hbco.getString(header["functionName"])
+              if re.search(r"futures|combo|bot|runtime|host|orderinfo", name, re.I):
+                  candidate_functions.append((fid, name, header))
+          for fid, name, header in candidate_functions[:350]:
+              print("FUNCTION", fid, repr(name), "params", header.get("paramCount"), "bytes", header.get("bytecodeSizeInBytes"))
+          print("DISASSEMBLED_CANDIDATE_FUNCTIONS:")
+          for fid, name, header in candidate_functions[:40]:
+              try:
+                  fn = hbco.getFunction(fid)
+                  print("FUNCTION_CODE", fid, repr(name), repr(fn[4])[:7000])
+              except Exception as exc:
+                  print("FUNCTION_CODE_ERROR", fid, repr(name), type(exc).__name__)
           PY
           echo "Relevant bundle contexts (bounded and sanitized):"
           python3 - <<'PY'
