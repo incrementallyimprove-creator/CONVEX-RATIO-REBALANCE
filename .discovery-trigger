@@ -82,3 +82,5 @@ Trace HostConfig snapshot commit callers and rawConfig loader entry point. 2026-
 Trace HostConfig bootstrap inputs, IP-country selection and environment host samples. 2026-12-21T22:32:00Z
 
 Inspect host bootstrap and extra-host modules for rawConfig source and remote config endpoint. 2026-12-21T22:39:00Z
+
+Trace common_s3_file/common_config.json fetch URL and host-config bootstrap response. 2026-12-21T22:44:00Z
