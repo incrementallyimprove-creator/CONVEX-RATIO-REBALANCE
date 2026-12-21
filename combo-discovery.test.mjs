@@ -81,6 +81,19 @@ assert.throws(
   /Duplicate eligible perpetual symbol/,
 );
 
+const liveSchemaRanking = rankRolling24h(
+  [
+    { symbol: "AAA_USDT_PERP", type: "PERP", quoteCurrency: "USDT", status: "TRADING" },
+    { symbol: "BBB_USDT_PERP", type: "PERP", quoteCurrency: "USDT", status: "TRADING" },
+  ],
+  [
+    { symbol: "AAA_USDT_PERP", open: "100", close: "101" },
+    { symbol: "BBB_USDT_PERP", open: "100", close: "99" },
+  ],
+);
+assert.deepEqual(liveSchemaRanking.topGainer, { symbol: "AAA_USDT_PERP", return24hPct: 1 });
+assert.deepEqual(liveSchemaRanking.topLoser, { symbol: "BBB_USDT_PERP", return24hPct: -1 });
+
 const rawOrders = [
   {
     buOrderId: "DO-NOT-LEAK-ORDER-ID",
