@@ -15,11 +15,12 @@ The probe reads:
 
 - `GET /api/v1/common/symbols?type=PERP&status=TRADING` (public)
 - `GET /api/v1/market/tickers?type=PERP` (public rolling 24-hour ticker)
-- `GET /api/v1/bot/orders?status=running` (authenticated, paginated, with no bot-type filter)
+- `GET /api/v1/bot/orders?status=running` (authenticated, paginated, unfiltered control)
+- `GET /api/v1/bot/orders?status=running&buOrderTypes=futures_combo` (authenticated, paginated, explicit test of the frontend identifier as an API filter)
 
 The rolling 24-hour return is calculated as `(close / open - 1) * 100`. Only trading USDT perpetuals are eligible for the displayed top gainer / top loser. This uses Pionex's rolling 24-hour ticker, not UTC daily candles.
 
-The Bot Orders report includes the observed `buOrderType`, safe order metadata, top-level field names and a sanitized recursive shape of `buOrderData`. Order IDs, account/key IDs, notes, custom names, investment amounts, balances and PnL are not emitted. A small allowlist exposes non-sensitive strategy metadata such as leg symbols/sides, leverage and rebalance/threshold settings when present.
+The workflow first queries the unfiltered Bot Orders list, then separately tests `buOrderTypes=futures_combo`. The report compares the filtered result with the unfiltered control and records whether the supplied running bot ID matched, without printing that ID. A rejected filter is reported as an API error rather than interpreted as proof that the bot is unsupported. The Bot Orders report includes the observed `buOrderType`, safe order metadata, top-level field names and a sanitized recursive shape of `buOrderData`. Order IDs, account/key IDs, notes, custom names, investment amounts, balances and PnL are not emitted. A small allowlist exposes non-sensitive strategy metadata such as leg symbols/sides, leverage and rebalance/threshold settings when present.
 
 ## Required repository secrets
 
@@ -34,7 +35,7 @@ The key needs **Bot reading** permission for the Bot Orders request. The public 
 
 The discovery client only permits HTTP `GET`. It has no create, cancel, close, edit, transfer or other trading-mutation methods. The workflow is manual-dispatch only; it has no cron schedule and does not create, change or close any bot. Do not add a trading schedule until the native Pair Futures API contract has been established and independently verified.
 
-The current public Pionex Bot OpenAPI documents a generic Bot Orders list but enumerates `futures_grid`, `future_hedge_grid`, `spot_grid` and `smart_copy` as supported bot types. Pair Futures / Futures Combo is not currently represented in that published schema. The unfiltered list is intentionally queried anyway, so if Pionex exposes a new `buOrderType` through that endpoint it can be observed without relying on an outdated type filter.
+The current public Pionex Bot OpenAPI documents a generic Bot Orders list but enumerates `futures_grid`, `future_hedge_grid`, `spot_grid` and `smart_copy` as supported bot types. Pair Futures / Futures Combo is not currently represented in that published schema. The unfiltered list remains the control, while the separate `futures_combo` filter probe tests whether the frontend identifier is accepted by the API. Neither query mutates bot state.
 
 ## If the new bot is not visible in Bot Orders
 
