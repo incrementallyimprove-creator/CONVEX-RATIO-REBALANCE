@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-hbc98-analysis
+  group: pionex-futures-combo-hbc98-parser-v2
   cancel-in-progress: true
 
 jobs:
