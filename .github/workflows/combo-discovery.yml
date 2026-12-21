@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-rawconfig-writer
+  group: pionex-futures-combo-rawconfig-opcode-scan
   cancel-in-progress: true
 
 jobs:
@@ -148,75 +148,56 @@ jobs:
           scan_names = {"rawConfig", "currentApiKey", "currentWebKey", "getHostConfig",
                         "getSnapshot", "tradingBotApi"}
           scan_strings = {sid: value for sid, value in target_strings.items() if value in scan_names}
-          patterns = {}
-          for sid in scan_strings:
-              encodings = [struct.pack("<I", sid)]
-              if sid <= 65535:
-                  encodings.append(struct.pack("<H", sid))
-              patterns[sid] = encodings
-          print("HOST_CONFIG_SCAN_STRINGS", scan_strings)
+          opcode_layout = {
+              69: (4, 2), 70: (4, 4), 71: (5, 4), 72: (4, 2), 73: (4, 4),
+              74: (4, 2), 75: (4, 2), 76: (4, 4), 77: (4, 4),
+              78: (4, 2), 79: (4, 2), 80: (4, 4), 81: (4, 4),
+              86: (4, 2), 87: (4, 4), 144: (2, 2), 145: (2, 4),
+          }
+          scan_ids = {sid: value for sid, value in target_strings.items() if value in scan_names}
+          print("HOST_CONFIG_OPCODE_SCAN_STRINGS", scan_ids)
           raw_inst = bytes(obj["inst"])
           ref_candidates = []
           for fid, header in enumerate(obj["functionHeaders"]):
               start = header["offset"] - obj["instOffset"]
               end = start + header["bytecodeSizeInBytes"]
               bc = raw_inst[start:end]
-              possible = [sid for sid, encodings in patterns.items() if any(pattern in bc for pattern in encodings)]
+              possible = set()
+              for pos, opcode in enumerate(bc):
+                  layout = opcode_layout.get(opcode)
+                  if not layout:
+                      continue
+                  operand_offset, width = layout
+                  if pos + operand_offset + width > len(bc):
+                      continue
+                  sid = int.from_bytes(bc[pos + operand_offset:pos + operand_offset + width], "little")
+                  if sid in scan_ids:
+                      possible.add(sid)
               if possible:
-                  ref_candidates.append((fid, possible))
-          print("HOST_CONFIG_RAW_REFERENCE_CANDIDATE_COUNT", len(ref_candidates))
-          for fid, possible in ref_candidates[:180]:
+                  ref_candidates.append((fid, sorted(possible)))
+          print("HOST_CONFIG_OPCODE_CANDIDATE_COUNT", len(ref_candidates))
+          for fid, possible in ref_candidates[:240]:
               fn = hbco.getFunction(fid)
               confirmed = []
               for opcode, operands in fn[4]:
                   for operand_type, is_string, value in operands:
-                      if is_string and value in target_strings:
-                          confirmed.append((opcode, operand_type, target_strings[value], value))
+                      if is_string and value in scan_ids:
+                          confirmed.append((opcode, operand_type, scan_ids[value], value))
               if confirmed:
-                  print("REF_FUNCTION", fid, repr(fn[0]), "STRING_REFS", confirmed)
                   rawconfig_write = any(
-                      target_strings.get(value) == "rawConfig" and opcode in {"PutByIdLoose", "PutByIdStrict", "PutByIdLooseLong", "PutByIdStrictLong", "DefineOwnById", "DefineOwnByIdLong"}
+                      scan_ids.get(value) == "rawConfig" and opcode in {"PutByIdLoose", "PutByIdStrict", "PutByIdLooseLong", "PutByIdStrictLong", "DefineOwnById", "DefineOwnByIdLong"}
                       for opcode, operands in fn[4]
                       for operand_type, is_string, value in operands if is_string
                   )
-                  if rawconfig_write:
-                      print("RAWCONFIG_WRITER", fid, repr(fn[0]), "STRING_REFS", confirmed)
-                  if any(target_strings.get(v) in scan_names for op, ops in fn[4] for typ, is_string, v in ops if is_string):
-                      print("REF_FUNCTION_FULL", fid)
-                      for op_full, operands_full in fn[4]:
-                          full = []
-                          for typ_full, is_str_full, value_full in operands_full:
-                              if is_str_full:
-                                  value_full = hbco.getString(value_full)[0]
-                              full.append((typ_full, value_full))
-                          print("REF_FULL_INSN", op_full, full)
+                  print("RAWCONFIG_WRITER" if rawconfig_write else "HOST_CONFIG_REF", fid, repr(fn[0]), "STRING_REFS", confirmed)
                   for opcode, operands in fn[4]:
-                      resolved = []
-                      for operand_type, is_string, value in operands:
-                          if is_string:
-                              try:
-                                  value = hbco.getString(value)[0]
-                              except Exception:
-                                  value = f"STRING_ID_{value}"
-                          resolved.append((operand_type, value))
-                      if any(is_string and value in target_strings for operand_type, is_string, value in operands):
-                          print("REF_INSN", opcode, resolved)
-          print("TARGETED_FUTURES_COMBO_DETAIL_HOOKS:")
-          target_names = {"useFuturesComboOrderDetailEnv", "FuturesComboOrderDetailProvider",
-                          "FuturesComboOrderDetail", "getFuturesComboOrderDetail",
-                          "queryFuturesComboOrderDetail", "exchangeFuturesComboOrder"}
-          for fid, header in enumerate(obj["functionHeaders"]):
-              name, _ = hbco.getString(header["functionName"])
-              if name in target_names or ("FuturesCombo" in name and ("Detail" in name or "Order" in name)):
-                  fn = hbco.getFunction(fid)
-                  print("DETAIL_FUNCTION", fid, repr(name), "PARAMS", fn[1], "BYTES", header["bytecodeSizeInBytes"])
-                  for opcode, operands in fn[4][:220]:
                       resolved = []
                       for operand_type, is_string, value in operands:
                           if is_string:
                               value = hbco.getString(value)[0]
                           resolved.append((operand_type, value))
-                      print("DETAIL_INS", opcode, resolved)
+                      if any(is_string and value in scan_ids for operand_type, is_string, value in operands):
+                          print("HOST_CONFIG_INSN", opcode, resolved)
           print("DISASSEMBLED_CANDIDATE_FUNCTIONS:")
           for fid, name, header in candidate_functions[:12]:
               try:
