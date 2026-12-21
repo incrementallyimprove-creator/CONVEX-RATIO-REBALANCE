@@ -28,3 +28,5 @@ Decompile official Android Hermes bundle and trace Futures Combo route/provider.
 Use Talaria HBC98 disassembly to trace Futures Combo mobile functions and runtime config. 2026-12-21T20:25:00Z
 
 Retry HBC98 Talaria installation from upstream and inspect mobile bot detail implementation. 2026-12-21T20:30:00Z
+
+Use direct HBC98 parsing to map Futures Combo API strings and function references. 2026-12-21T20:34:00Z
