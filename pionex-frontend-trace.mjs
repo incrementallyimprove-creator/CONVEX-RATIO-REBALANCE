@@ -38,13 +38,13 @@ function safeUrl(value) {
   }
 }
 
-function sanitizeSnippet(value) {
+function sanitizeSnippet(value, maxLength = 360) {
   return value
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, "[uuid]")
     .replace(/([?&](?:orderId|buOrderId|userId|uid|token|signature|sign|key)=)[^&"'\s]+/gi, "$1[redacted]")
     .replace(/[A-Za-z0-9_-]{48,}/g, "[long-value]")
     .replace(/\s+/g, " ")
-    .slice(0, 360);
+    .slice(0, maxLength);
 }
 
 function bundleInsights(source) {
@@ -63,13 +63,13 @@ function bundleInsights(source) {
   const routes = unique([...source.matchAll(/["'](\/futures_combo\/[^"']{0,180})["']/g)].map((match) => sanitizeSnippet(match[1]))).slice(0, 40);
   const methods = unique([...source.matchAll(/\\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
   const detailApiContexts = [];
-  const detailTerms = ["getOrderDetail", "queryOrderDetail", "getBotOrderDetail", "getBotDetail", "getOrderInfo", "fetchOrderDetail", "queryBotOrder", "getBotOrder", "futures_combo/"];
+  const detailTerms = ["futures_combo", "futuresCombo", "exchangeFuturesComboOrder", "getOrderDetail", "queryOrderDetail", "getBotOrderDetail", "getBotDetail", "getOrderInfo", "fetchOrderDetail", "queryBotOrder", "getBotOrder", "getOrderList", "getOrder"];
   for (const term of detailTerms) {
     let position = -1;
     let count = 0;
-    while ((position = source.indexOf(term, position + 1)) >= 0 && count < 8 && detailApiContexts.length < 48) {
+    while ((position = source.indexOf(term, position + 1)) >= 0 && count < 6 && detailApiContexts.length < 54) {
       const context = source.slice(Math.max(0, position - 900), Math.min(source.length, position + term.length + 1300));
-      detailApiContexts.push({ term, context: sanitizeSnippet(context).slice(0, 1500) });
+      detailApiContexts.push({ term, context: sanitizeSnippet(context, 1900) });
       count++;
     }
   }
