@@ -24,3 +24,5 @@ Inspect route literals and conversion functions from official Android bundle. 20
 Correct host regexes and rerun mobile bundle host extraction. 2026-12-21T20:16:00Z
 
 Decompile official Android Hermes bundle and trace Futures Combo route/provider. 2026-12-21T20:20:00Z
+
+Use Talaria HBC98 disassembly to trace Futures Combo mobile functions and runtime config. 2026-12-21T20:25:00Z
