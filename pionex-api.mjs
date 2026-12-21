@@ -1,6 +1,12 @@
 import { createHmac } from "node:crypto";
 
 const API_BASE_URL = "https://api.pionex.com";
+const DEFAULT_HEADERS = Object.freeze({
+  Accept: "application/json",
+  "User-Agent": "Mozilla/5.0 (compatible; Pionex-ReadOnly-Discovery/1.0)",
+  Origin: "https://www.pionex.com",
+  Referer: "https://www.pionex.com/",
+});
 const REQUEST_TIMEOUT_MS = 15_000;
 
 function asQueryString(query = {}) {
@@ -60,7 +66,7 @@ export function createPionexClient({
     await waitForRequestSlot();
 
     const queryText = asQueryString(query);
-    const headers = { Accept: "application/json" };
+    const headers = { ...DEFAULT_HEADERS };
     let url;
 
     if (signed) {
