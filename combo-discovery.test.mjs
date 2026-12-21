@@ -140,6 +140,7 @@ const report = buildDiscoveryReport({
   market: ranked,
   orders: rawOrders,
   pages: 1,
+  comboDetailProbe: { requestAccepted: true, returnedBuOrderType: "futures_combo" },
 });
 const reportText = JSON.stringify(report);
 assert.equal(report.runningBotOrders.countsByBuOrderType.futures_combo, 1);
@@ -192,6 +193,12 @@ const fullReport = await runDiscovery({
     if (request.path === "/api/v1/market/tickers") {
       return { result: true, data: { tickers: [{ symbol: "AAA_USDT_PERP", open: "10", close: "11" }] } };
     }
+    if (request.path === "/api/v1/bot/orders/futuresCombo/order") {
+      assert.equal(request.method, "GET");
+      assert.equal(request.signed, true);
+      assert.equal(request.query.buOrderId, "8cb99e89-c7bd-4bf5-ab09-11e3604d13ce");
+      return { result: true, data: { buOrderType: "futures_combo", status: "running", buOrderData: { rebalanceMinutes: 30 } } };
+    }
     if (request.path === "/api/v1/bot/orders") {
       return { result: true, data: { results: rawOrders, nextPageToken: null } };
     }
@@ -200,9 +207,9 @@ const fullReport = await runDiscovery({
 });
 assert.equal(fullReport.market.topGainer.symbol, "AAA_USDT_PERP");
 assert.equal(fullReport.runningBotOrders.count, 1);
-assert.equal(fullReport.frontendIdentifierHypothesis.filterValue, "futures_combo");
-assert.equal(fullReport.frontendIdentifierHypothesis.requestAccepted, true);
-assert.equal(fullReport.frontendIdentifierHypothesis.targetOrderIdMatched, false);
+assert.equal(fullReport.dedicatedDetailRouteHypothesis.endpoint, "/api/v1/bot/orders/futuresCombo/order");
+assert.equal(fullReport.dedicatedDetailRouteHypothesis.requestAccepted, true);
+assert.equal(fullReport.dedicatedDetailRouteHypothesis.returnedBuOrderType, "futures_combo");
 assert.equal(fullReport.ok, true);
 assert.equal(fullReport.market.ok, true);
 
@@ -211,6 +218,9 @@ const reportWithoutRecognizedMarketFields = await runDiscovery({
   now: () => new Date("2026-12-21T00:00:00.000Z"),
   request: async (request) => {
     requestOrder.push(request.path);
+    if (request.path === "/api/v1/bot/orders/futuresCombo/order") {
+      return { result: true, data: { buOrderType: "futures_combo", status: "running" } };
+    }
     if (request.path === "/api/v1/bot/orders") {
       return {
         result: true,
@@ -236,22 +246,23 @@ const reportWithoutRecognizedMarketFields = await runDiscovery({
 });
 assert.deepEqual(requestOrder, [
   "/api/v1/bot/orders",
-  "/api/v1/bot/orders",
+  "/api/v1/bot/orders/futuresCombo/order",
   "/api/v1/common/symbols",
   "/api/v1/market/tickers",
 ]);
 assert.equal(reportWithoutRecognizedMarketFields.ok, true);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.count, 1);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.countsByBuOrderType.futures_combo, 1);
-assert.equal(reportWithoutRecognizedMarketFields.frontendIdentifierHypothesis.requestAccepted, true);
+assert.equal(reportWithoutRecognizedMarketFields.dedicatedDetailRouteHypothesis.requestAccepted, true);
 assert.equal(reportWithoutRecognizedMarketFields.market.ok, false);
 
-const rejectedFilterReport = await runDiscovery({
+const rejectedDetailRouteReport = await runDiscovery({
   now: () => new Date("2026-12-21T00:00:00.000Z"),
   request: async (request) => {
-    if (request.path === "/api/v1/bot/orders" && request.query.buOrderTypes === "futures_combo") {
-      const error = new Error("Pionex API did not report result=true");
-      error.code = "BOT_INVALID_ARGUMENT";
+    if (request.path === "/api/v1/bot/orders/futuresCombo/order") {
+      const error = new Error("Pionex API route not found");
+      error.code = "NOT_FOUND";
+      error.status = 404;
       throw error;
     }
     if (request.path === "/api/v1/bot/orders") {
@@ -266,10 +277,11 @@ const rejectedFilterReport = await runDiscovery({
     throw new Error("Unexpected endpoint");
   },
 });
-assert.equal(rejectedFilterReport.frontendIdentifierHypothesis.requestAccepted, false);
-assert.equal(rejectedFilterReport.frontendIdentifierHypothesis.targetOrderIdMatched, null);
-assert.equal(rejectedFilterReport.frontendIdentifierHypothesis.error.code, "BOT_INVALID_ARGUMENT");
+assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.requestAccepted, false);
+assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.targetOrderIdMatched, null);
+assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.error.code, "NOT_FOUND");
+assert.equal(rejectedDetailRouteReport.dedicatedDetailRouteHypothesis.error.status, 404);
 
 assert.deepEqual(reportWithoutRecognizedMarketFields.market.symbolsResponse.observedValues.status, ["ONLINE"]);
 
-console.log("Pionex Combo discovery regression tests passed");
+console.log("Pionex Combo dedicated-detail-route discovery regression tests passed");
