@@ -60,9 +60,35 @@ jobs:
           echo "APK files containing relevant runtime/API strings:"
           grep -R -a -l -E 'tradingBotApiHost|futures_combo|futuresCombo|getRunTimeHost|pionex\\.com' /tmp/pionex-apk \
             | head -80 || true
-          echo "Sanitized host and route string candidates:"
-          grep -R -a -o -E '([A-Za-z0-9-]+\\.)*pionex\\.com|tradingBotApiHost|futures_combo' /tmp/pionex-apk \
-            | head -160 || true
+          echo "Relevant bundle contexts (bounded and sanitized):"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("/tmp/pionex-apk")
+          files = [root / "assets/index.android.bundle", root / "classes6.dex"]
+          terms = ["tradingBotApiHost", "futures_combo", "futuresCombo", "getRunTimeHost",
+                   "queryGridOrderBasicByIdWithRestApi", "exchangeFuturesComboOrder",
+                   "AuthType.Access", "api.pionex.com", "runtimeHost", "trading_bot_api"]
+          for path in files:
+              if not path.exists():
+                  continue
+              data = path.read_bytes().decode("latin1", errors="ignore")
+              print("FILE", path.name, "BYTES", len(data))
+              for term in terms:
+                  hits = list(re.finditer(re.escape(term), data))
+                  if not hits:
+                      continue
+                  print("TERM", term, "COUNT", len(hits))
+                  for match in hits[:8]:
+                      left, right = max(0, match.start()-320), min(len(data), match.end()+520)
+                      snippet = data[left:right]
+                      snippet = re.sub(r"(?i)(authorization|access[_-]?token|refresh[_-]?token|api[_-]?secret|signature)(\\s*[:=]\\s*)[^,;\\s]+" ,
+                                       r"\\1\\2[REDACTED]", snippet)
+                      print("CONTEXT", snippet.replace("\\n", " ")[:900])
+              hosts = sorted(set(re.findall(r"(?:https?://)?([A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+)", data)))
+              hosts = [h for h in hosts if "pionex" in h.lower()]
+              print("PIONEX_HOSTS", hosts[:120])
+          PY
           rm -rf /tmp/pionex-apk "$apk"
 
       - name: Inspect public perpetual market data and running bot orders
