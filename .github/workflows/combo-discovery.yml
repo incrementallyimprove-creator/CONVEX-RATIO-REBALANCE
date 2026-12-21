@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-s3-config-probe
+  group: pionex-futures-combo-s3-probe-callers
   cancel-in-progress: true
 
 jobs:
@@ -134,7 +134,9 @@ jobs:
                             "updateSnapshot", "savePersistedSnapshot", "resolveLineSelection",
                             "getSelectableLines", "probeLine", "snapshotBizHostSamplesForEnv",
                             "readIpavlCountry", "getWebAccountsHost", "extraHostsFrom",
-                            "useBetaApi", "isPicol", "configHost", "pushHost", "feedImageHost"]
+                            "useBetaApi", "isPicol", "configHost", "pushHost", "feedImageHost",
+                            "S3_CONFIG_PROBE_FILE", "common_s3_file/common_config.json",
+                            "probeApiProfile", "probeWebProfile", "fetchHostConfig", "getRemoteConfig"]
           target_strings = {
               127: "getRunTimeHost",
               1555: "_convertToFuturesComboOrderInfo",
@@ -156,7 +158,9 @@ jobs:
                         "updateSnapshot", "savePersistedSnapshot", "resolveLineSelection",
                         "getSelectableLines", "probeLine", "snapshotBizHostSamplesForEnv",
                         "readIpavlCountry", "getWebAccountsHost", "extraHostsFrom",
-                        "useBetaApi", "isPicol", "configHost", "pushHost", "feedImageHost"}
+                        "useBetaApi", "isPicol", "configHost", "pushHost", "feedImageHost",
+                        "S3_CONFIG_PROBE_FILE", "common_s3_file/common_config.json",
+                        "probeApiProfile", "probeWebProfile", "fetchHostConfig", "getRemoteConfig"}
           scan_strings = {sid: value for sid, value in target_strings.items() if value in scan_names}
           opcode_layout = {
               69: (4, 2), 70: (4, 4), 71: (5, 4), 72: (4, 2), 73: (4, 4),
