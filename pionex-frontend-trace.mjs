@@ -58,7 +58,7 @@ function bundleInsights(source) {
     if (contexts.length) hostContexts[term] = contexts;
   }
   const hostCandidates = [];
-  const hostPattern = /(?:kolFHost|kolTApi|tradingBotApiHost)\s*[:=]\s*["'](https?:\/\/[^"']+)["']/g;
+  const hostPattern = /(?:kolFHost|kolTApi|tradingBotApiHost)\s*[:=]\s*["']([^"']+)["']/g;
   for (const match of source.matchAll(hostPattern)) hostCandidates.push({ host: match[1] });
   const routes = unique([...source.matchAll(/["'](\/futures_combo\/[^"']{0,180})["']/g)].map((match) => sanitizeSnippet(match[1]))).slice(0, 40);
   const methods = unique([...source.matchAll(/\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
@@ -140,12 +140,12 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
   }
 
   const hostCandidates = unique(bundleFindings.flatMap((item) => item.hostCandidates || []).map((item) => item.host));
-  let publicOrderProbe = { attempted: false, reason: "Runtime kolFHost value was not found as a literal in the inspected public bundles." };
-  const host = hostCandidates.find((value) => /^https:\/\//i.test(value));
+  let publicOrderProbe = { attempted: false, reason: "Runtime kolFHost path was not found in the inspected public bundles." };
+  const host = hostCandidates.find((value) => value.startsWith("/kol-apis/fapi/")) || hostCandidates.find((value) => /^https:\/\//i.test(value));
   if (host) {
     try {
-      const url = new URL("/trading_bot_order", host);
-      url.searchParams.set("bu_order_id", "8cb99e89-c7bd-4bf5-ab09-11e3604d13ce");
+      const base = new URL(host, SHARE_PAGE);
+      const url = host.startsWith("/") ? new URL("trading_bot_order", base.href.endsWith("/") ? base.href : base.href + "/") : new URL("/trading_bot_order", base);
       url.searchParams.set("bu_order_type", "futures_combo");
       url.searchParams.set("app_lang", "en");
       const response = await fetchImpl(url.href, {
