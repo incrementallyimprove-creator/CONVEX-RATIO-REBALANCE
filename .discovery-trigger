@@ -60,3 +60,5 @@ Trace mobile Futures Combo detail hooks and their request dependencies. 2026-12-
 Inspect TradeDependency singleton and access-auth wrapper implementations in HBC98. 2026-12-21T21:29:00Z
 
 Trace TradeDependency class and request wrapper closures. 2026-12-21T21:32:00Z
+
+Scan resources.arsc, all DEX files and native libraries for runtime/API host constants. 2026-12-21T21:38:00Z
