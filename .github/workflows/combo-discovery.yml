@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-hbc98-string-scan
+  group: pionex-futures-combo-hbc98-string-scan-v2
   cancel-in-progress: true
 
 jobs:
@@ -79,13 +79,17 @@ jobs:
                    "futureapihost", "publicapihost", "api.pionex.com"]
           print("RELEVANT_STRINGS:")
           relevant_ids = set()
+          printed = 0
           for sid in range(hbco.getStringCount()):
               value, _ = hbco.getString(sid)
               lower = value.lower()
-              if any(term in lower for term in terms) or re.search(r"(?:https?://|/api/|/futures|/bot/)", value, re.I):
-                  print("STRING", sid, repr(value[:400]))
+              if any(term in lower for term in terms) or "pionex.com" in lower or "/futures_combo" in lower:
+                  if printed < 400:
+                      print("STRING", sid, repr(value[:400]))
+                  printed += 1
                   if any(term in lower for term in terms):
                       relevant_ids.add(sid)
+          print("MATCHING_STRING_COUNT", printed)
           print("RELEVANT_FUNCTION_NAMES:")
           candidate_functions = []
           for fid, header in enumerate(obj["functionHeaders"]):
