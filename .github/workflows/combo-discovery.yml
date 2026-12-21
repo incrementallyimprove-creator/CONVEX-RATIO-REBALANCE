@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-rawconfig-opcode-scan
+  group: pionex-futures-combo-hostconfig-lifecycle
   cancel-in-progress: true
 
 jobs:
@@ -99,7 +99,7 @@ jobs:
           for fid, name, header in candidate_functions[:350]:
               print("FUNCTION", fid, repr(name), "params", header.get("paramCount"), "bytes", header.get("bytecodeSizeInBytes"))
           print("TARGETED_FUNCTION_DISASSEMBLY:")
-          target_ids = [24816, 24818, 378, 1926, 19692, 25064, 20866, 21048, 21070, 22995, 68321, 65453, 65608, 65633, 1360, 1407, 23352, 23353]
+          target_ids = [24816, 24818, 24820, 24829, 24831, 24832, 49832, 49835, 49839, 49891, 49903, 49939, 49952, 49956, 60697, 60698, 378, 1926, 19692, 25064, 20866, 21048, 21070, 22995, 68321, 65453, 65608, 65633, 1360, 1407, 23352, 23353]
           for fid in target_ids:
               try:
                   fn = hbco.getFunction(fid)
