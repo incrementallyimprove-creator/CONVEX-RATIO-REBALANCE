@@ -12,3 +12,5 @@ Inspect explicitly referenced public JavaScript source maps for original shared 
 Fix source-map reference parsing regression and rerun read-only trace. 2026-12-21T19:44:00Z
 
 Fix test mock so source-map request reaches its own handler; rerun. 2026-12-21T19:47:00Z
+
+Inspect official Pionex Android APK for bundled host/runtime identifiers as an independent public-source route; no app install or execution. 2026-12-21T20:01:00Z
