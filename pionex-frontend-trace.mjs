@@ -118,6 +118,7 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
   const assets = [];
   const matches = [];
   const bundleFindings = [];
+  const sourceMapFindings = [];
   const pageUrls = [DETAIL_PAGE, SHARE_PAGE];
 
   for (const pageUrl of pageUrls) {
@@ -148,6 +149,43 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
           if (assetResponse.ok) {
             matches.push(...findMatches(source, safeUrl(assetUrl)));
             bundleFindings.push({ asset: safeUrl(assetUrl), ...bundleInsights(source) });
+
+            // Public source maps can retain original module boundaries and source
+            // text omitted from minified bundles. Inspect only explicit sourceMappingURL
+            // references; never guess map paths or retry blocked page/share endpoints.
+            const mapReference = source.match(/(?:\/\/[#@] sourceMappingURL=)([^\\s*]+)/);
+            if (mapReference && assets.length < MAX_ASSETS) {
+              try {
+                const mapUrl = new URL(mapReference[1], assetUrl);
+                if (mapUrl.protocol === "https:" && mapUrl.origin === new URL(assetUrl).origin) {
+                  const mapResponse = await fetchImpl(mapUrl.href, {
+                    method: "GET",
+                    headers: { Accept: "application/json,*/*" },
+                    signal: AbortSignal.timeout(12_000),
+                  });
+                  const mapText = await mapResponse.text();
+                  assets.push({ url: safeUrl(mapUrl.href), status: mapResponse.status, bytes: Buffer.byteLength(mapText), kind: "source-map" });
+                  if (mapResponse.ok) {
+                    const map = JSON.parse(mapText);
+                    const sourcesContent = Array.isArray(map.sourcesContent) ? map.sourcesContent : [];
+                    const sourceNames = Array.isArray(map.sources) ? map.sources : [];
+                    const findings = [];
+                    for (let sourceIndex = 0; sourceIndex < sourcesContent.length; sourceIndex++) {
+                      const sourceText = sourcesContent[sourceIndex];
+                      if (typeof sourceText !== "string") continue;
+                      const insight = bundleInsights(sourceText);
+                      if (insight.providerContexts.length || insight.detailApiContexts.length || insight.futuresComboRouteLiterals.length) {
+                        findings.push({ source: sanitizeSnippet(String(sourceNames[sourceIndex] || "source"), 180), ...insight });
+                      }
+                      matches.push(...findMatches(sourceText, safeUrl(mapUrl.href)));
+                    }
+                    sourceMapFindings.push({ map: safeUrl(mapUrl.href), sourcesInspected: sourcesContent.length, sourceFindings: findings.slice(0, 24) });
+                  }
+                }
+              } catch (error) {
+                sourceMapFindings.push({ asset: safeUrl(assetUrl), error: error?.name === "TimeoutError" ? "TIMEOUT" : "SOURCE_MAP_UNAVAILABLE_OR_INVALID" });
+              }
+            }
           }
         } catch (error) {
           assets.push({
@@ -181,6 +219,7 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
     assetsInspected: assets.length,
     assets,
     bundleFindings,
+    sourceMapFindings,
     runtimeHostCandidates: hostCandidates,
     publicOrderProbe,
     matchedTerms: unique(matches.map((item) => item.term)),
