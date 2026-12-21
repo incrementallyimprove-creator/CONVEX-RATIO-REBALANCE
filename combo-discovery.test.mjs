@@ -196,12 +196,6 @@ const fullReport = await runDiscovery({
     if (request.path === "/api/v1/market/tickers") {
       return { result: true, data: { tickers: [{ symbol: "AAA_USDT_PERP", open: "10", close: "11" }] } };
     }
-    if (request.path === "/api/v1/bot/orders/futuresCombo/order") {
-      assert.equal(request.method, "GET");
-      assert.equal(request.signed, true);
-      assert.equal(request.query.buOrderId, "8cb99e89-c7bd-4bf5-ab09-11e3604d13ce");
-      return { result: true, data: { buOrderType: "futures_combo", status: "running", buOrderData: { rebalanceMinutes: 30 } } };
-    }
     if (request.path === "/api/v1/bot/orders") {
       return { result: true, data: { results: rawOrders, nextPageToken: null } };
     }
@@ -210,9 +204,7 @@ const fullReport = await runDiscovery({
 });
 assert.equal(fullReport.market.topGainer.symbol, "AAA_USDT_PERP");
 assert.equal(fullReport.runningBotOrders.count, 1);
-assert.equal(fullReport.dedicatedDetailRouteHypothesis.endpoint, "/api/v1/bot/orders/futuresCombo/order");
-assert.equal(fullReport.dedicatedDetailRouteHypothesis.requestAccepted, true);
-assert.equal(fullReport.dedicatedDetailRouteHypothesis.returnedBuOrderType, "futures_combo");
+assert.equal(fullReport.dedicatedDetailRouteHypothesis.attempted, false);
 assert.equal(fullReport.ok, true);
 assert.equal(fullReport.market.ok, true);
 
@@ -221,9 +213,6 @@ const reportWithoutRecognizedMarketFields = await runDiscovery({
   now: () => new Date("2026-12-21T00:00:00.000Z"),
   request: async (request) => {
     requestOrder.push(request.path);
-    if (request.path === "/api/v1/bot/orders/futuresCombo/order") {
-      return { result: true, data: { buOrderType: "futures_combo", status: "running" } };
-    }
     if (request.path === "/api/v1/bot/orders") {
       return {
         result: true,
@@ -249,7 +238,6 @@ const reportWithoutRecognizedMarketFields = await runDiscovery({
 });
 assert.deepEqual(requestOrder, [
   "/api/v1/bot/orders",
-  "/api/v1/bot/orders/futuresCombo/order",
   "/api/v1/common/symbols",
   "/api/v1/market/tickers",
 ]);
@@ -262,12 +250,6 @@ assert.equal(reportWithoutRecognizedMarketFields.market.ok, false);
 const rejectedDetailRouteReport = await runDiscovery({
   now: () => new Date("2026-12-21T00:00:00.000Z"),
   request: async (request) => {
-    if (request.path === "/api/v1/bot/orders/futuresCombo/order") {
-      const error = new Error("Pionex API route not found");
-      error.code = "NOT_FOUND";
-      error.status = 404;
-      throw error;
-    }
     if (request.path === "/api/v1/bot/orders") {
       return { result: true, data: { results: [], nextPageToken: null } };
     }
