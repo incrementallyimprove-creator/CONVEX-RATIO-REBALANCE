@@ -61,8 +61,19 @@ function bundleInsights(source) {
   const hostPattern = /(?:kolFHost|kolTApi|tradingBotApiHost)\s*[:=]\s*["']([^"']+)["']/g;
   for (const match of source.matchAll(hostPattern)) hostCandidates.push({ host: match[1] });
   const routes = unique([...source.matchAll(/["'](\/futures_combo\/[^"']{0,180})["']/g)].map((match) => sanitizeSnippet(match[1]))).slice(0, 40);
-  const methods = unique([...source.matchAll(/\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
-  return { futuresComboRouteLiterals: routes, futuresComboMethodNames: methods, hostContexts, hostCandidates };
+  const methods = unique([...source.matchAll(/\\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
+  const detailApiContexts = [];
+  const detailTerms = ["getOrderDetail", "queryOrderDetail", "getBotOrderDetail", "getBotDetail", "getOrderInfo", "fetchOrderDetail", "queryBotOrder", "getBotOrder", "futures_combo/"];
+  for (const term of detailTerms) {
+    let position = -1;
+    let count = 0;
+    while ((position = source.indexOf(term, position + 1)) >= 0 && count < 8 && detailApiContexts.length < 48) {
+      const context = source.slice(Math.max(0, position - 900), Math.min(source.length, position + term.length + 1300));
+      detailApiContexts.push({ term, context: sanitizeSnippet(context).slice(0, 1500) });
+      count++;
+    }
+  }
+  return { futuresComboRouteLiterals: routes, futuresComboMethodNames: methods, hostContexts, hostCandidates, detailApiContexts };
 }
 
 function findMatches(text, source) {
