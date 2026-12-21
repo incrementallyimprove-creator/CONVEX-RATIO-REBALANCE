@@ -66,3 +66,5 @@ Scan resources.arsc, all DEX files and native libraries for runtime/API host con
 Trace JS/native setHostConfig bridge payload for runtime API hosts. 2026-12-21T21:44:00Z
 
 Narrow HBC scan to the setHostConfig/baseUrl bridge call site. 2026-12-21T21:48:00Z
+
+Trace rawConfig population and runtime tradingBotApi host source in mobile bundle. 2026-12-21T21:52:00Z
