@@ -153,7 +153,7 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
             // Public source maps can retain original module boundaries and source
             // text omitted from minified bundles. Inspect only explicit sourceMappingURL
             // references; never guess map paths or retry blocked page/share endpoints.
-            const mapReference = source.match(/(?:\/\/[#@] sourceMappingURL=)([^\\s*]+)/);
+            const mapReference = source.match(/(?:\/\/[#@] sourceMappingURL=)([^\s*]+)/);
             if (mapReference && assets.length < MAX_ASSETS) {
               try {
                 const mapUrl = new URL(mapReference[1], assetUrl);
