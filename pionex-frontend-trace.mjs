@@ -47,6 +47,17 @@ function sanitizeSnippet(value) {
     .slice(0, 360);
 }
 
+function bundleInsights(source) {
+  const routes = unique([...source.matchAll(/["'](\\/futures_combo\\/[^"']{0,180})["']/g)].map((match) => sanitizeSnippet(match[1]))).slice(0, 40);
+  const methods = unique([...source.matchAll(/\\bfuturesCombo[A-Z][A-Za-z0-9_]*/g)].map((match) => match[0])).slice(0, 60);
+  const hostContexts = [];
+  let at = -1;
+  while ((at = source.indexOf("tradingBotApiHost", at + 1)) >= 0 && hostContexts.length < 8) {
+    hostContexts.push(sanitizeSnippet(source.slice(Math.max(0, at - 240), Math.min(source.length, at + 340))));
+  }
+  return { futuresComboRouteLiterals: routes, futuresComboMethodNames: methods, tradingBotApiHostContexts: hostContexts };
+}
+
 function findMatches(text, source) {
   const matches = [];
   const lower = text.toLowerCase();
@@ -72,6 +83,7 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
   const pages = [];
   const assets = [];
   const matches = [];
+  const bundleFindings = [];
   const pageUrls = [DETAIL_PAGE, SHARE_PAGE];
 
   for (const pageUrl of pageUrls) {
@@ -99,7 +111,10 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
           });
           const source = await assetResponse.text();
           assets.push({ url: safeUrl(assetUrl), status: assetResponse.status, bytes: Buffer.byteLength(source) });
-          if (assetResponse.ok) matches.push(...findMatches(source, safeUrl(assetUrl)));
+          if (assetResponse.ok) {
+            matches.push(...findMatches(source, safeUrl(assetUrl)));
+            bundleFindings.push({ asset: safeUrl(assetUrl), ...bundleInsights(source) });
+          }
         } catch (error) {
           assets.push({
             url: safeUrl(assetUrl),
@@ -122,6 +137,7 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
     pages,
     assetsInspected: assets.length,
     assets,
+    bundleFindings,
     matchedTerms: unique(matches.map((item) => item.term)),
     matches: matches.slice(0, MAX_MATCHES),
     limitations: "This inspects publicly served HTML and static bundles only; it cannot see authenticated in-app XHR responses or browser session state.",
