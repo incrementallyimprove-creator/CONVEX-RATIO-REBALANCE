@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-android-resource-scan
+  group: pionex-futures-combo-hostconfig-trace
   cancel-in-progress: true
 
 jobs:
@@ -126,7 +126,7 @@ jobs:
                             "useFuturesComboOrderDetailEnv", "FuturesComboOrderDetailProvider",
                             "FuturesComboOrderDetail", "getFuturesComboOrderDetail",
                             "queryFuturesComboOrderDetail", "futures_combo_detail_record",
-                            "getOrderInfoById", "getOrderDetail", "queryGridOrderBasicByIdWithRestApi"]
+                            "getOrderInfoById", "getOrderDetail", "queryGridOrderBasicByIdWithRestApi", "setHostConfig", "HostConfig", "apiBaseUrl", "apiBaseURL", "tradeHost", "futuresHost"]
           target_strings = {
               127: "getRunTimeHost",
               1555: "_convertToFuturesComboOrderInfo",
