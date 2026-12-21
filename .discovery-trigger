@@ -38,3 +38,5 @@ Run HBC98 direct parser in isolated workflow concurrency group. 2026-12-21T20:42
 Run direct Talaria source parser without pip build dependencies. 2026-12-21T20:45:00Z
 
 Run HBC98 direct string/function extraction in separate parser concurrency group. 2026-12-21T20:48:00Z
+
+Limit HBC98 disassembly to Futures Combo-named functions for faster source extraction. 2026-12-21T20:51:00Z
