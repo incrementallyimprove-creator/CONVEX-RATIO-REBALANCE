@@ -49,14 +49,15 @@ function parseOrderPage(payload) {
   return { results, nextPageToken: nextPageToken || null };
 }
 
-export async function fetchAllRunningOrders(request, { buOrderTypes } = {}) {
+export async function fetchAllRunningOrders(request, { buOrderTypes, status = "running" } = {}) {
   if (typeof request !== "function") throw new Error("fetchAllRunningOrders requires a request function");
   const allOrders = [];
   const seenTokens = new Set();
   let pageToken = null;
 
   for (let page = 1; page <= MAX_ORDER_PAGES; page++) {
-    const query = { status: "running" };
+    const query = {};
+    if (status) query.status = status;
     if (buOrderTypes) query.buOrderTypes = buOrderTypes;
     if (pageToken) query.pageToken = pageToken;
     // Deliberately omit buOrderTypes: the discovery target may be a new type
@@ -215,7 +216,8 @@ export function buildDiscoveryReport({ checkedAt, market, orders, pages, comboDe
     queriedEndpoints: [
       `GET ${DISCOVERY_ENDPOINTS.symbols}?type=PERP&status=TRADING`,
       `GET ${DISCOVERY_ENDPOINTS.tickers}?type=PERP`,
-      `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running (paginated; unfiltered control)`,
+      `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running (paginated)`,
+      `GET ${DISCOVERY_ENDPOINTS.botOrders} (paginated; no status/type filters)`,
     ],
     safety: {
       exchangeRequestsMade: "GET only",
@@ -279,6 +281,17 @@ export async function runDiscovery({ request, now = () => new Date() }) {
   // Query the authenticated running-bot list first. Market-data parsing must
   // never prevent us from identifying an already-running dummy Combo bot.
   const listed = await fetchAllRunningOrders(request);
+  // Independently query the generic Bot API list with no status or type filters.
+  // This tests whether a closed Futures Combo appears in the generic collection.
+  const unfiltered = await fetchAllRunningOrders(request, { status: null });
+  const targetMatches = unfiltered.orders.filter((order) => order?.buOrderId === TARGET_ORDER_ID);
+  const unfilteredBotTypes = {};
+  for (const order of unfiltered.orders) {
+    const type = typeof order?.buOrderType === "string" && order.buOrderType.trim()
+      ? order.buOrderType.trim()
+      : "<missing>";
+    unfilteredBotTypes[type] = (unfilteredBotTypes[type] || 0) + 1;
+  }
 
   // Do not guess a detail route. The previous camel-case futuresCombo/order
   // hypothesis returned 404 and was not supported by frontend evidence. The
@@ -342,6 +355,18 @@ export async function runDiscovery({ request, now = () => new Date() }) {
       pages: listed.pages,
       comboDetailProbe,
     }),
+    genericBotListProbe: {
+      request: "GET /api/v1/bot/orders with no status or bot-type filters",
+      complete: unfiltered.complete,
+      pages: unfiltered.pages,
+      returnedOrderCount: unfiltered.orders.length,
+      countsByBuOrderType: unfilteredBotTypes,
+      targetBot: {
+        found: targetMatches.length > 0,
+        matchCount: targetMatches.length,
+        records: targetMatches.map(summarizeOrder),
+      },
+    },
   };
 }
 
