@@ -1,0 +1,124 @@
+const DETAIL_PAGE = "https://www.pionex.com/en/orders/bot/running/all?orderId=8cb99e89-c7bd-4bf5-ab09-11e3604d13ce&orderType=futures_combo";
+const SHARE_PAGE = "https://share.pionex.com/s/23kfstHl?l=en";
+const MAX_ASSETS = 24;
+const MAX_MATCHES = 36;
+const TERMS = ["futures_combo", "futuresCombo", "orderId", "buOrderId", "orderType", "bot/orders"];
+
+function unique(values) {
+  return [...new Set(values)];
+}
+
+function scriptUrls(html, baseUrl) {
+  const values = [];
+  const patterns = [
+    /<script\\b[^>]*?src=["']([^"']+)["']/gi,
+    /<link\\b[^>]*?href=["']([^"']+\\.m?js(?:\\?[^"']*)?)["']/gi,
+  ];
+  for (const pattern of patterns) {
+    for (const match of html.matchAll(pattern)) {
+      try {
+        const url = new URL(match[1], baseUrl);
+        if (url.protocol === "https:" && /\\.m?js(?:$|\\?)/i.test(url.href)) values.push(url.href);
+      } catch {}
+    }
+  }
+  return unique(values).slice(0, MAX_ASSETS);
+}
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.origin + url.pathname;
+  } catch {
+    return "<invalid-url>";
+  }
+}
+
+function sanitizeSnippet(value) {
+  return value
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, "[uuid]")
+    .replace(/([?&](?:orderId|buOrderId|userId|uid|token|signature|sign|key)=)[^&"'\\s]+/gi, "$1[redacted]")
+    .replace(/[A-Za-z0-9_-]{48,}/g, "[long-value]")
+    .replace(/\\s+/g, " ")
+    .slice(0, 360);
+}
+
+function findMatches(text, source) {
+  const matches = [];
+  const lower = text.toLowerCase();
+  for (const term of TERMS) {
+    let at = 0;
+    while ((at = lower.indexOf(term.toLowerCase(), at)) >= 0) {
+      matches.push({
+        source,
+        term,
+        context: sanitizeSnippet(text.slice(Math.max(0, at - 150), Math.min(text.length, at + term.length + 210))),
+      });
+      at += term.length;
+      if (matches.length >= MAX_MATCHES) return matches;
+    }
+  }
+  return matches;
+}
+
+export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {}) {
+  if (typeof fetchImpl !== "function") throw new Error("A Fetch-compatible implementation is required");
+  const pages = [];
+  const assets = [];
+  const matches = [];
+  const pageUrls = [DETAIL_PAGE, SHARE_PAGE];
+
+  for (const pageUrl of pageUrls) {
+    try {
+      const response = await fetchImpl(pageUrl, {
+        method: "GET",
+        headers: { Accept: "text/html" },
+        signal: AbortSignal.timeout(12_000),
+      });
+      const html = await response.text();
+      pages.push({
+        page: pageUrl.includes("share.pionex.com") ? "public-share" : "frontend-detail",
+        status: response.status,
+        htmlBytes: Buffer.byteLength(html),
+        scriptCount: scriptUrls(html, pageUrl).length,
+      });
+      matches.push(...findMatches(html, pageUrl.includes("share.pionex.com") ? "public-share-html" : "detail-html"));
+      for (const assetUrl of scriptUrls(html, pageUrl)) {
+        if (assets.length >= MAX_ASSETS) break;
+        try {
+          const assetResponse = await fetchImpl(assetUrl, {
+            method: "GET",
+            headers: { Accept: "application/javascript,text/javascript,*/*" },
+            signal: AbortSignal.timeout(12_000),
+          });
+          const source = await assetResponse.text();
+          assets.push({ url: safeUrl(assetUrl), status: assetResponse.status, bytes: Buffer.byteLength(source) });
+          if (assetResponse.ok) matches.push(...findMatches(source, safeUrl(assetUrl)));
+        } catch (error) {
+          assets.push({
+            url: safeUrl(assetUrl),
+            status: null,
+            error: error?.name === "TimeoutError" ? "TIMEOUT" : "FETCH_FAILED",
+          });
+        }
+        if (matches.length >= MAX_MATCHES) break;
+      }
+    } catch (error) {
+      pages.push({
+        page: pageUrl.includes("share.pionex.com") ? "public-share" : "frontend-detail",
+        status: null,
+        error: error?.name === "TimeoutError" ? "TIMEOUT" : "FETCH_FAILED",
+      });
+    }
+  }
+
+  return {
+    method: "Unauthenticated public GET of detail/share HTML and referenced JavaScript assets",
+    pages,
+    assetsInspected: assets.length,
+    assets,
+    matchedTerms: unique(matches.map((item) => item.term)),
+    matches: matches.slice(0, MAX_MATCHES),
+    limitations: "This inspects publicly served HTML and static bundles only; it cannot see authenticated in-app XHR responses or browser session state.",
+  };
+}
