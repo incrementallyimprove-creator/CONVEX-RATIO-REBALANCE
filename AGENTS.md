@@ -29,3 +29,14 @@ This repository is a production-sensitive Pionex project. Its first deliverable 
 - Run all local syntax checks and `node combo-discovery.test.mjs` before committing.
 - Inspect the final diff and verify the workflow has only `workflow_dispatch`, read-only permissions, the exact two secret references and no bot mutation endpoints.
 - Report the exact commit and tests run. Do not claim a dummy-bot schema is verified until the user has created the bot and the resulting exchange response has been inspected.
+
+
+## GitHub Actions Git object-format requirement
+
+This repository's Git remote uses SHA-256 object IDs. Every workflow that checks out repository source must configure the runner before `actions/checkout`:
+
+```sh
+git config --global init.defaultObjectFormat sha256
+```
+
+Keep the explicit `ref: main` checkout setting in the repository workflows. Removing the SHA-256 initialization caused the runner to fail with `mismatched algorithms: client sha1; server sha256`. Treat this as a repository compatibility requirement, not optional workflow decoration.
