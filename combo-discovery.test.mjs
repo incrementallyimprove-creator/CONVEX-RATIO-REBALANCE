@@ -163,7 +163,46 @@ const paginated = await fetchAllRunningOrders(async (request) => {
   return { result: true, data: { results: [{ buOrderType: "other_combo" }], nextPageToken: null } };
 });
 assert.equal(paginated.pages, 2);
+
 assert.equal(paginated.orders.length, 2);
+
+let targetScanCalls = 0;
+const targetScan = await fetchAllRunningOrders(async (request) => {
+  targetScanCalls++;
+  assert.equal(request.query.status, "finished");
+  return {
+    result: true,
+    data: {
+      results: targetScanCalls === 1
+        ? [{ buOrderId: "8cb99e89-c7bd-4bf5-ab09-11e3604d13ce", buOrderType: "futures_combo" }]
+        : [],
+      nextPageToken: "another-page",
+    },
+  };
+}, {
+  status: "finished",
+  stopWhen: (order) => order.buOrderId === "8cb99e89-c7bd-4bf5-ab09-11e3604d13ce",
+});
+assert.equal(targetScanCalls, 1);
+assert.equal(targetScan.stoppedOnMatch, true);
+assert.equal(targetScan.complete, false);
+assert.equal(targetScan.orders.length, 1);
+
+let cappedCalls = 0;
+const cappedScan = await fetchAllRunningOrders(async () => {
+  cappedCalls++;
+  return {
+    result: true,
+    data: {
+      results: [],
+      nextPageToken: `cursor-${cappedCalls}`,
+    },
+  };
+}, { status: "finished" });
+assert.equal(cappedCalls, 50);
+assert.equal(cappedScan.pages, 50);
+assert.equal(cappedScan.complete, false);
+assert.equal(cappedScan.stoppedOnMatch, false);
 
 const filteredProbe = await fetchAllRunningOrders(async (request) => {
   assert.equal(request.query.status, "running");
