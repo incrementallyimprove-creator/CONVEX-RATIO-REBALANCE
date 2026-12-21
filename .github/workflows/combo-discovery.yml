@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-detail-provider
+  group: pionex-futures-combo-dependency-resolved
   cancel-in-progress: true
 
 jobs:
@@ -94,7 +94,7 @@ jobs:
           candidate_functions = []
           for fid, header in enumerate(obj["functionHeaders"]):
               name, _ = hbco.getString(header["functionName"])
-              if re.search(r"futures|combo|runtimehost|orderinfo", name, re.I):
+              if re.search(r"futures|combo|runtimehost|orderinfo|tradedependency|accessandtrader|exchangefutures", name, re.I):
                   candidate_functions.append((fid, name, header))
           for fid, name, header in candidate_functions[:350]:
               print("FUNCTION", fid, repr(name), "params", header.get("paramCount"), "bytes", header.get("bytecodeSizeInBytes"))
@@ -138,14 +138,19 @@ jobs:
               if value in wanted_strings:
                   target_strings[sid] = value
           print("DYNAMIC_TARGET_STRINGS", target_strings)
-          patterns = {sid: struct.pack("<H", sid) for sid in target_strings}
+          patterns = {}
+          for sid in target_strings:
+              encodings = [struct.pack("<I", sid)]
+              if sid <= 65535:
+                  encodings.append(struct.pack("<H", sid))
+              patterns[sid] = encodings
           raw_inst = bytes(obj["inst"])
           ref_candidates = []
           for fid, header in enumerate(obj["functionHeaders"]):
               start = header["offset"] - obj["instOffset"]
               end = start + header["bytecodeSizeInBytes"]
               bc = raw_inst[start:end]
-              possible = [sid for sid, pattern in patterns.items() if pattern in bc]
+              possible = [sid for sid, encodings in patterns.items() if any(pattern in bc for pattern in encodings)]
               if possible:
                   ref_candidates.append((fid, possible))
           print("RAW_REFERENCE_CANDIDATE_COUNT", len(ref_candidates))
