@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-trade-dependency-class
+  group: pionex-futures-combo-android-resource-scan
   cancel-in-progress: true
 
 jobs:
@@ -218,8 +218,8 @@ jobs:
           from pathlib import Path
           import re
           root = Path("/tmp/pionex-apk")
-          files = [root / "assets/index.android.bundle", root / "classes6.dex"]
-          terms = ["tradingBotApiHost", "futures_combo", "futuresCombo", "getRunTimeHost", "setTradeDependency", "pionex.com",
+          files = [root / "assets/index.android.bundle", root / "resources.arsc"] + list(root.glob("classes*.dex")) + list((root / "lib").rglob("*.so"))
+          terms = ["tradingBotApiHost", "futures_combo", "futuresCombo", "getRunTimeHost", "setTradeDependency", "pionex.com", "pionex.co", "api.pionex", "bot-api", "futureApiHost",
                    "queryGridOrderBasicByIdWithRestApi", "exchangeFuturesComboOrder",
                    "convertToFuturesComboOrderInfo", "futures_combo_detail_record",
                    "FUTURES_COMBO_ORDER_TYPE", "futuresComboClose", "futuresComboCheck",
