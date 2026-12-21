@@ -78,3 +78,5 @@ Run opcode-aware HBC scan for rawConfig and environment-selector writers. 2026-1
 Disassemble host config persistence, snapshot commit and line-selection functions. 2026-12-21T22:17:00Z
 
 Trace HostConfig snapshot commit callers and rawConfig loader entry point. 2026-12-21T22:24:00Z
+
+Trace HostConfig bootstrap inputs, IP-country selection and environment host samples. 2026-12-21T22:32:00Z
