@@ -11,14 +11,14 @@ function unique(values) {
 function scriptUrls(html, baseUrl) {
   const values = [];
   const patterns = [
-    /<script\\b[^>]*?src=["']([^"']+)["']/gi,
-    /<link\\b[^>]*?href=["']([^"']+\\.m?js(?:\\?[^"']*)?)["']/gi,
+    /<script\b[^>]*?src=["']([^"']+)["']/gi,
+    /<link\b[^>]*?href=["']([^"']+\.m?js(?:\?[^"']*)?)["']/gi,
   ];
   for (const pattern of patterns) {
     for (const match of html.matchAll(pattern)) {
       try {
         const url = new URL(match[1], baseUrl);
-        if (url.protocol === "https:" && /\\.m?js(?:$|\\?)/i.test(url.href)) values.push(url.href);
+        if (url.protocol === "https:" && /\.m?js(?:$|\?)/i.test(url.href)) values.push(url.href);
       } catch {}
     }
   }
@@ -37,9 +37,9 @@ function safeUrl(value) {
 function sanitizeSnippet(value) {
   return value
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, "[uuid]")
-    .replace(/([?&](?:orderId|buOrderId|userId|uid|token|signature|sign|key)=)[^&"'\\s]+/gi, "$1[redacted]")
+    .replace(/([?&](?:orderId|buOrderId|userId|uid|token|signature|sign|key)=)[^&"'\s]+/gi, "$1[redacted]")
     .replace(/[A-Za-z0-9_-]{48,}/g, "[long-value]")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .slice(0, 360);
 }
 
