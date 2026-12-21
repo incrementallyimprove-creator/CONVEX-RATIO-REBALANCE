@@ -74,3 +74,5 @@ Resolve rawConfig/currentApiKey/currentWebKey function references to find runtim
 Identify functions that populate rawConfig and runtime API host configuration. 2026-12-21T22:04:00Z
 
 Run opcode-aware HBC scan for rawConfig and environment-selector writers. 2026-12-21T22:10:00Z
+
+Disassemble host config persistence, snapshot commit and line-selection functions. 2026-12-21T22:17:00Z
