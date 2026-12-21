@@ -4,3 +4,4 @@ Fix detail-context extraction after run #16 regression failure.
 
 Fixture correction for detail-call context regression.
 Expanded exact Futures Combo API-call contexts after run #18.
+Trace runtime host provider, resolved API host, and access-token auth path.
