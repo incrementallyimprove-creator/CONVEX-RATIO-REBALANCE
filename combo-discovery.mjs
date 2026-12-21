@@ -217,13 +217,13 @@ export function buildDiscoveryReport({ checkedAt, market, orders, pages, comboDe
       `GET ${DISCOVERY_ENDPOINTS.symbols}?type=PERP&status=TRADING`,
       `GET ${DISCOVERY_ENDPOINTS.tickers}?type=PERP`,
       `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=running (paginated)`,
-      `GET ${DISCOVERY_ENDPOINTS.botOrders} (paginated; no status/type filters)`,
+      `GET ${DISCOVERY_ENDPOINTS.botOrders}?status=finished (paginated; no type filter)`,
     ],
     safety: {
       exchangeRequestsMade: "GET only",
       tradingMutations: 0,
       botOrderTypeFilterApplied: false,
-      unfilteredControlAlsoQueried: true,
+      finishedHistoryQueried: true,
       dedicatedDetailRouteProbe: "not attempted: no authenticated frontend GET detail operation has been verified",
       orderIdentifiersAndAccountIdentifiers: "redacted",
       financialAmountsAndPnL: "redacted",
@@ -283,10 +283,10 @@ export async function runDiscovery({ request, now = () => new Date() }) {
   const listed = await fetchAllRunningOrders(request);
   // Independently query the generic Bot API list with no status or type filters.
   // This tests whether a closed Futures Combo appears in the generic collection.
-  const unfiltered = await fetchAllRunningOrders(request, { status: null });
-  const targetMatches = unfiltered.orders.filter((order) => order?.buOrderId === TARGET_ORDER_ID);
+  const finished = await fetchAllRunningOrders(request, { status: "finished" });
+  const targetMatches = finished.orders.filter((order) => order?.buOrderId === TARGET_ORDER_ID);
   const unfilteredBotTypes = {};
-  for (const order of unfiltered.orders) {
+  for (const order of finished.orders) {
     const type = typeof order?.buOrderType === "string" && order.buOrderType.trim()
       ? order.buOrderType.trim()
       : "<missing>";
@@ -355,11 +355,11 @@ export async function runDiscovery({ request, now = () => new Date() }) {
       pages: listed.pages,
       comboDetailProbe,
     }),
-    genericBotListProbe: {
-      request: "GET /api/v1/bot/orders with no status or bot-type filters",
-      complete: unfiltered.complete,
-      pages: unfiltered.pages,
-      returnedOrderCount: unfiltered.orders.length,
+    finishedBotListProbe: {
+      request: "GET /api/v1/bot/orders?status=finished with no bot-type filter",
+      complete: finished.complete,
+      pages: finished.pages,
+      returnedOrderCount: finished.orders.length,
       countsByBuOrderType: unfilteredBotTypes,
       targetBot: {
         found: targetMatches.length > 0,
