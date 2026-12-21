@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-dependency-trace
+  group: pionex-futures-combo-detail-provider
   cancel-in-progress: true
 
 jobs:
@@ -178,6 +178,22 @@ jobs:
                           resolved.append((operand_type, value))
                       if any(is_string and value in target_strings for operand_type, is_string, value in operands):
                           print("REF_INSN", opcode, resolved)
+          print("TARGETED_FUTURES_COMBO_DETAIL_HOOKS:")
+          target_names = {"useFuturesComboOrderDetailEnv", "FuturesComboOrderDetailProvider",
+                          "FuturesComboOrderDetail", "getFuturesComboOrderDetail",
+                          "queryFuturesComboOrderDetail", "exchangeFuturesComboOrder"}
+          for fid, header in enumerate(obj["functionHeaders"]):
+              name, _ = hbco.getString(header["functionName"])
+              if name in target_names or ("FuturesCombo" in name and ("Detail" in name or "Order" in name)):
+                  fn = hbco.getFunction(fid)
+                  print("DETAIL_FUNCTION", fid, repr(name), "PARAMS", fn[1], "BYTES", header["bytecodeSizeInBytes"])
+                  for opcode, operands in fn[4][:220]:
+                      resolved = []
+                      for operand_type, is_string, value in operands:
+                          if is_string:
+                              value = hbco.getString(value)[0]
+                          resolved.append((operand_type, value))
+                      print("DETAIL_INS", opcode, resolved)
           print("DISASSEMBLED_CANDIDATE_FUNCTIONS:")
           for fid, name, header in candidate_functions[:12]:
               try:
