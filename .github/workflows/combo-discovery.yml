@@ -1,0 +1,52 @@
+name: Pionex Futures Combo discovery — READ ONLY
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pionex-futures-combo-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+
+      - name: Run local safety tests
+        run: node combo-discovery.test.mjs
+
+      - name: Inspect public perpetual market data and running bot orders
+        env:
+          PIONEX_API_KEY: ${{ secrets.PIONEX_API_KEY }}
+          PIONEX_API_SECRET: ${{ secrets.PIONEX_API_SECRET }}
+        run: |
+          set -euo pipefail
+          node combo-discovery.mjs 2>&1 | tee discovery-report.json
+
+      - name: Publish sanitized report
+        if: always()
+        run: |
+          {
+            echo "## Pionex Futures Combo discovery (read only)"
+            echo
+            if [ -f discovery-report.json ]; then
+              echo '```json'
+              cat discovery-report.json
+              echo '```'
+            else
+              echo "The probe did not produce a report. Inspect the preceding step for the sanitized error code."
+            fi
+            echo
+            echo "No bot was created, modified, cancelled or closed by this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
