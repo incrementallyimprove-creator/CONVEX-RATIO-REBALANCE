@@ -16,3 +16,5 @@ Fix test mock so source-map request reaches its own handler; rerun. 2026-12-21T1
 Inspect official Pionex Android APK for bundled host/runtime identifiers as an independent public-source route; no app install or execution. 2026-12-21T20:01:00Z
 
 Inspect official APK with measured size and bounded extraction; no install or execution. 2026-12-21T20:04:00Z
+
+Extract bounded Futures Combo/runtime host contexts from official Android app bundle. 2026-12-21T20:08:00Z
