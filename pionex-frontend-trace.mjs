@@ -1,8 +1,12 @@
 const DETAIL_PAGE = "https://www.pionex.com/en/orders/bot/running/all?orderId=8cb99e89-c7bd-4bf5-ab09-11e3604d13ce&orderType=futures_combo";
 const SHARE_PAGE = "https://share.pionex.com/s/23kfstHl?l=en";
 const MAX_ASSETS = 24;
-const MAX_MATCHES = 36;
-const TERMS = ["futures_combo", "futuresCombo", "orderId", "buOrderId", "orderType", "bot/orders"];
+const MAX_MATCHES = 48;
+const TERMS = [
+  "futuresComboCheck", "futuresComboClose", "futuresComboTransfer",
+  "futures_combo/", "exchangeFuturesComboOrder", "tradingBotApiHost",
+  "bu_order_id", "buOrderId", "orderId", "orderType", "futuresCombo", "futures_combo",
+];
 
 function unique(values) {
   return [...new Set(values)];
@@ -48,13 +52,15 @@ function findMatches(text, source) {
   const lower = text.toLowerCase();
   for (const term of TERMS) {
     let at = 0;
-    while ((at = lower.indexOf(term.toLowerCase(), at)) >= 0) {
+    let perTerm = 0;
+    while ((at = lower.indexOf(term.toLowerCase(), at)) >= 0 && perTerm < 3) {
       matches.push({
         source,
         term,
-        context: sanitizeSnippet(text.slice(Math.max(0, at - 150), Math.min(text.length, at + term.length + 210))),
+        context: sanitizeSnippet(text.slice(Math.max(0, at - 320), Math.min(text.length, at + term.length + 420))),
       });
       at += term.length;
+      perTerm++;
       if (matches.length >= MAX_MATCHES) return matches;
     }
   }
@@ -101,7 +107,6 @@ export async function tracePionexFrontend({ fetchImpl = globalThis.fetch } = {})
             error: error?.name === "TimeoutError" ? "TIMEOUT" : "FETCH_FAILED",
           });
         }
-        if (matches.length >= MAX_MATCHES) break;
       }
     } catch (error) {
       pages.push({
