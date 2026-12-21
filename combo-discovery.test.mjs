@@ -245,6 +245,31 @@ assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.count, 1);
 assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.countsByBuOrderType.futures_combo, 1);
 assert.equal(reportWithoutRecognizedMarketFields.frontendIdentifierHypothesis.requestAccepted, true);
 assert.equal(reportWithoutRecognizedMarketFields.market.ok, false);
+
+const rejectedFilterReport = await runDiscovery({
+  now: () => new Date("2026-12-21T00:00:00.000Z"),
+  request: async (request) => {
+    if (request.path === "/api/v1/bot/orders" && request.query.buOrderTypes === "futures_combo") {
+      const error = new Error("Pionex API did not report result=true");
+      error.code = "BOT_INVALID_ARGUMENT";
+      throw error;
+    }
+    if (request.path === "/api/v1/bot/orders") {
+      return { result: true, data: { results: [], nextPageToken: null } };
+    }
+    if (request.path === "/api/v1/common/symbols") {
+      return { result: true, data: { symbols: [{ symbol: "AAA_USDT_PERP", contractType: "PERPETUAL", quoteCurrency: "USDT", status: "TRADING" }] } };
+    }
+    if (request.path === "/api/v1/market/tickers") {
+      return { result: true, data: { tickers: [{ symbol: "AAA_USDT_PERP", open: "10", close: "11" }] } };
+    }
+    throw new Error("Unexpected endpoint");
+  },
+});
+assert.equal(rejectedFilterReport.frontendIdentifierHypothesis.requestAccepted, false);
+assert.equal(rejectedFilterReport.frontendIdentifierHypothesis.targetOrderIdMatched, null);
+assert.equal(rejectedFilterReport.frontendIdentifierHypothesis.error.code, "BOT_INVALID_ARGUMENT");
+
 assert.deepEqual(reportWithoutRecognizedMarketFields.market.symbolsResponse.observedValues.status, ["ONLINE"]);
 
 console.log("Pionex Combo discovery regression tests passed");
