@@ -6,7 +6,7 @@ const trace = await tracePionexFrontend({
   fetchImpl: async (url, options) => {
     calls.push({ url: String(url), options });
     assert.equal(options.method, "GET");
-    if (String(url).includes("app.abc123.js")) {
+    if (String(url).endsWith("/assets/app.abc123.js")) {
       return {
         ok: true,
         status: 200,
