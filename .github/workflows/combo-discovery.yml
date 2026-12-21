@@ -63,7 +63,10 @@ jobs:
           echo "Hermes bundle format:"
           file /tmp/pionex-apk/assets/index.android.bundle || true
           python3 -m venv /tmp/talaria-venv
-          /tmp/talaria-venv/bin/pip install --quiet talaria
+          /tmp/talaria-venv/bin/pip install --quiet "git+https://github.com/tuvior/Talaria.git"
+          echo "Talaria installed package:"
+          /tmp/talaria-venv/bin/pip show talaria
+          ls /tmp/talaria-venv/bin | grep -i talaria
           /tmp/talaria-venv/bin/talaria disasm /tmp/pionex-apk/assets/index.android.bundle /tmp/pionex-talaria
           echo "Talaria disassembly complete; locating Futures Combo string IDs and referencing functions."
           python3 - <<'PY'
