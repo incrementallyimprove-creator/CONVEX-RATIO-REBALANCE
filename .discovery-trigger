@@ -92,3 +92,5 @@ Disassemble getRemoteConfig and API/Web profile probe modules to identify raw ho
 Inspect API/Web line probe implementations and remote-config wrapper methods. 2026-12-21T23:02:00Z
 
 Disassemble API/Web profile probe closure implementations (102341/102344). 2026-12-21T23:10:00Z
+
+Disassemble async generator bodies behind API/Web host probes to recover probe URL. 2026-12-21T23:15:00Z
