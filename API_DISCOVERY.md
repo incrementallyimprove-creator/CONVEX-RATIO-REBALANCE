@@ -49,3 +49,16 @@ The dummy bot experiment must determine:
 5. If the application uses undocumented internal endpoints, whether Pionex explicitly permits their use for external automation and supplies a stable contract.
 
 No unsupported endpoint is guessed in this repository. A successful discovery report is not evidence that the full management API is available.
+
+
+## Live account discovery — 2026-12-21
+
+The indirect-commit-triggered read-only run [#3](https://github.com/incrementallyimprove-creator/CONVEX-RATIO-REBALANCE/actions/runs/50859872336) completed successfully.
+
+- The unfiltered authenticated running-order list returned exactly one order.
+- Its `buOrderType` was `futures_grid`, status `open`, base `ETH.PERP`, quote `BTC`.
+- Its `buOrderData` contained grid-style fields such as `gridType`, `gapGridData`, `bottom`, `gridProfit`, and `leverage`; the visible schema did not contain explicit Combo / pair-leg / rebalance-interval fields.
+- This identifies the order exposed by Bot Orders. It does **not** conclusively prove whether it is the user's manually created Futures Combo dummy; the user must confirm whether the displayed ETH.PERP/BTC pair matches that dummy. Do not treat this one order as proof that the Combo product is represented by the Futures Grid API.
+- Rolling 24-hour market ranking succeeded with 482 eligible trading USDT perpetuals, 481 matching tickers and one eligible symbol without a valid matching ticker. At the run's observation time, the top gainer was `XDP_USDT_PERP` (+19.67509025%) and the worst loser was `INIT_USDT_PERP` (-51.11782477%). These are a timestamped snapshot, not durable strategy assumptions.
+
+The Bot Orders discovery and market-data ranking were read-only. No bot was created, modified, cancelled or closed.
