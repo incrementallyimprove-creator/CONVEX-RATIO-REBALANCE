@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-hostconfig-trace
+  group: pionex-futures-combo-sethostconfig-callsite
   cancel-in-progress: true
 
 jobs:
@@ -142,12 +142,15 @@ jobs:
               if value in wanted_strings:
                   target_strings[sid] = value
           print("DYNAMIC_TARGET_STRINGS", target_strings)
+          scan_names = {"setHostConfig", "baseUrl", "HostConfig"}
+          scan_strings = {sid: value for sid, value in target_strings.items() if value in scan_names}
           patterns = {}
-          for sid in target_strings:
+          for sid in scan_strings:
               encodings = [struct.pack("<I", sid)]
               if sid <= 65535:
                   encodings.append(struct.pack("<H", sid))
               patterns[sid] = encodings
+          print("HOST_CONFIG_SCAN_STRINGS", scan_strings)
           raw_inst = bytes(obj["inst"])
           ref_candidates = []
           for fid, header in enumerate(obj["functionHeaders"]):
@@ -157,8 +160,8 @@ jobs:
               possible = [sid for sid, encodings in patterns.items() if any(pattern in bc for pattern in encodings)]
               if possible:
                   ref_candidates.append((fid, possible))
-          print("RAW_REFERENCE_CANDIDATE_COUNT", len(ref_candidates))
-          for fid, possible in ref_candidates[:240]:
+          print("HOST_CONFIG_RAW_REFERENCE_CANDIDATE_COUNT", len(ref_candidates))
+          for fid, possible in ref_candidates[:80]:
               fn = hbco.getFunction(fid)
               confirmed = []
               for opcode, operands in fn[4]:
@@ -167,7 +170,7 @@ jobs:
                           confirmed.append((opcode, operand_type, target_strings[value], value))
               if confirmed:
                   print("REF_FUNCTION", fid, repr(fn[0]), "STRING_REFS", confirmed)
-                  if fid in [1360, 1407] or any(target_strings.get(v) == "tradingBotApiHost" for op, ops in fn[4] for typ, is_string, v in ops if is_string):
+                  if any(target_strings.get(v) in scan_names for op, ops in fn[4] for typ, is_string, v in ops if is_string):
                       print("REF_FUNCTION_FULL", fid)
                       for op_full, operands_full in fn[4]:
                           full = []
