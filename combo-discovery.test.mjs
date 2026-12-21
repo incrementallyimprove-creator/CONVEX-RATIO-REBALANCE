@@ -173,5 +173,46 @@ const fullReport = await runDiscovery({
 });
 assert.equal(fullReport.market.topGainer.symbol, "AAA_USDT_PERP");
 assert.equal(fullReport.runningBotOrders.count, 1);
+assert.equal(fullReport.ok, true);
+assert.equal(fullReport.market.ok, true);
+
+const requestOrder = [];
+const reportWithoutRecognizedMarketFields = await runDiscovery({
+  now: () => new Date("2026-12-21T00:00:00.000Z"),
+  request: async (request) => {
+    requestOrder.push(request.path);
+    if (request.path === "/api/v1/bot/orders") {
+      return {
+        result: true,
+        data: {
+          results: [{ buOrderType: "futures_combo", status: "running", buOrderData: { rebalanceMinutes: 30 } }],
+          nextPageToken: null,
+        },
+      };
+    }
+    if (request.path === "/api/v1/common/symbols") {
+      return {
+        result: true,
+        data: {
+          symbols: [{ symbol: "X_USDT_PERP", contractType: "PERPETUAL", quoteCurrency: "USDT", status: "ONLINE" }],
+        },
+      };
+    }
+    if (request.path === "/api/v1/market/tickers") {
+      return { result: true, data: { tickers: [{ symbol: "X_USDT_PERP", open: "10", close: "11" }] } };
+    }
+    throw new Error("Unexpected endpoint");
+  },
+});
+assert.deepEqual(requestOrder, [
+  "/api/v1/bot/orders",
+  "/api/v1/common/symbols",
+  "/api/v1/market/tickers",
+]);
+assert.equal(reportWithoutRecognizedMarketFields.ok, true);
+assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.count, 1);
+assert.equal(reportWithoutRecognizedMarketFields.runningBotOrders.countsByBuOrderType.futures_combo, 1);
+assert.equal(reportWithoutRecognizedMarketFields.market.ok, false);
+assert.deepEqual(reportWithoutRecognizedMarketFields.market.symbolsResponse.observedValues.status, ["ONLINE"]);
 
 console.log("Pionex Combo discovery regression tests passed");
