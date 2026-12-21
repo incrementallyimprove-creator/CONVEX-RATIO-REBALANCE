@@ -17,7 +17,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Configure Git for this repository's SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
@@ -42,6 +42,25 @@ jobs:
         run: |
           set -euo pipefail
           node --input-type=module -e 'import { tracePionexFrontend } from "./pionex-frontend-trace.mjs"; const result = await tracePionexFrontend(); process.stdout.write(JSON.stringify(result, null, 2) + "\n");' | tee frontend-trace-report.json
+
+      - name: Inspect official Android app package for runtime host strings
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          apk=/tmp/pionex-official.apk
+          mkdir -p /tmp/pionex-apk
+          curl -L --fail --silent --show-error --max-time 240 --max-filesize 250000000 \
+            "https://static.pionex.com/apk/pionex.apk" -o "$apk"
+          size=$(stat -c '%s' "$apk")
+          echo "Official APK bytes: $size"
+          unzip -q "$apk" -d /tmp/pionex-apk
+          echo "APK files containing relevant runtime/API strings:"
+          grep -R -a -l -E 'tradingBotApiHost|futures_combo|futuresCombo|getRunTimeHost|pionex\\.com' /tmp/pionex-apk \
+            | head -80 || true
+          echo "Sanitized host and route string candidates:"
+          grep -R -a -o -E '([A-Za-z0-9-]+\\.)*pionex\\.com|tradingBotApiHost|futures_combo' /tmp/pionex-apk \
+            | head -160 || true
+          rm -rf /tmp/pionex-apk "$apk"
 
       - name: Inspect public perpetual market data and running bot orders
         env:
