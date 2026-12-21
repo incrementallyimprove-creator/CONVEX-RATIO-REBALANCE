@@ -18,3 +18,5 @@ Inspect official Pionex Android APK for bundled host/runtime identifiers as an i
 Inspect official APK with measured size and bounded extraction; no install or execution. 2026-12-21T20:04:00Z
 
 Extract bounded Futures Combo/runtime host contexts from official Android app bundle. 2026-12-21T20:08:00Z
+
+Inspect route literals and conversion functions from official Android bundle. 2026-12-21T20:12:00Z
