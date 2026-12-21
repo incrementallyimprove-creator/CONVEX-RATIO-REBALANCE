@@ -11,16 +11,18 @@ This repository is currently in the **read-only Pair Futures API discovery stage
 5. Choose **Run workflow** on `main`.
 6. Open the completed run and inspect its **Pionex Futures Combo discovery (read only)** job summary.
 
-The probe reads:
+The investigation is now **ID-first**. It starts with the known frontend order ID and works backwards before making API type assumptions:
 
-- `GET /api/v1/common/symbols?type=PERP&status=TRADING` (public)
-- `GET /api/v1/market/tickers?type=PERP` (public rolling 24-hour ticker)
-- `GET /api/v1/bot/orders?status=running` (authenticated, paginated, unfiltered control)
-- `GET /api/v1/bot/orders?status=running&buOrderTypes=futures_combo` (authenticated, paginated, explicit test of the frontend identifier as an API filter)
+1. Fetch the Pionex detail-page HTML containing the frontend `orderId` and `orderType=futures_combo`.
+2. Fetch the public share-page HTML for the same running bot.
+3. Extract and inspect referenced JavaScript bundles for the frontend's order-ID handling, bot-type discriminators, and API route/parameter strings.
+4. Report matching contexts with UUIDs and likely secret-like values redacted. This is a public unauthenticated GET-only inspection; it does not attempt to read browser cookies or authenticated session state.
+5. After the frontend trace, query the authenticated generic running-order list and the experimental dedicated detail endpoint. The latter remains a hypothesis, not a documented route.
+6. Query public perpetual market data for the rolling 24-hour top gainer/loser comparison.
 
 The rolling 24-hour return is calculated as `(close / open - 1) * 100`. Only trading USDT perpetuals are eligible for the displayed top gainer / top loser. This uses Pionex's rolling 24-hour ticker, not UTC daily candles.
 
-The workflow first queries the unfiltered Bot Orders list, then separately tests `buOrderTypes=futures_combo`. The report compares the filtered result with the unfiltered control and records whether the supplied running bot ID matched, without printing that ID. A rejected filter is reported as an API error rather than interpreted as proof that the bot is unsupported. The Bot Orders report includes the observed `buOrderType`, safe order metadata, top-level field names and a sanitized recursive shape of `buOrderData`. Order IDs, account/key IDs, notes, custom names, investment amounts, balances and PnL are not emitted. A small allowlist exposes non-sensitive strategy metadata such as leg symbols/sides, leverage and rebalance/threshold settings when present.
+The Bot Orders report includes the observed `buOrderType`, safe order metadata, top-level field names and a sanitized recursive shape of `buOrderData`. Order IDs, account/key IDs, notes, custom names, investment amounts, balances and PnL are not emitted. A small allowlist exposes non-sensitive strategy metadata such as leg symbols/sides, leverage and rebalance/threshold settings when present.
 
 ## Required repository secrets
 
@@ -35,19 +37,11 @@ The key needs **Bot reading** permission for the Bot Orders request. The public 
 
 The discovery client only permits HTTP `GET`. It has no create, cancel, close, edit, transfer or other trading-mutation methods. The workflow is manual-dispatch only; it has no cron schedule and does not create, change or close any bot. Do not add a trading schedule until the native Pair Futures API contract has been established and independently verified.
 
-The current public Pionex Bot OpenAPI documents a generic Bot Orders list but enumerates `futures_grid`, `future_hedge_grid`, `spot_grid` and `smart_copy` as supported bot types. Pair Futures / Futures Combo is not currently represented in that published schema. The unfiltered list remains the control, while the separate `futures_combo` filter probe tests whether the frontend identifier is accepted by the API. Neither query mutates bot state.
+The current public Pionex Bot OpenAPI documents a generic Bot Orders list but enumerates `futures_grid`, `future_hedge_grid`, `spot_grid` and `smart_copy` as supported bot types. Pair Futures / Futures Combo is not currently represented in that published schema. The unfiltered list remains a secondary control. The primary investigation follows the known bot ID through the public frontend and share-page resources; the dedicated detail-route request is experimental. Neither query mutates bot state.
 
-## If the new bot is not visible in Bot Orders
+## If public frontend resources are insufficient
 
-Use Pionex's web application in a desktop browser:
-
-1. Open browser Developer Tools → **Network** and select **Fetch/XHR**.
-2. Create the dummy bot manually and inspect the requests made by the application.
-3. Record the request method, URL path, query parameter names, JSON request field names and response field names for list/detail/create operations. Do not record request headers containing cookies, API keys, signatures or authorization tokens.
-4. If testing close is necessary, close the dummy bot manually in Pionex and capture the request in the same sanitized way.
-5. Share the sanitized endpoint/method/payload schema or a carefully redacted capture. Never upload an unredacted HAR file: HAR files often contain live session cookies and authorization headers.
-
-Internal application endpoints are not automatically supported public APIs. Before using one for automation, establish that Pionex permits the integration and that the observed request is stable and authorized for API use.
+The public HTML and static bundles may not reveal authenticated XHR calls. The workflow records this limitation rather than guessing that a candidate route is valid. The next automated step should be a browser-capable authenticated trace, if an authorized browser session is available. Do not export or upload raw HAR files or session cookies. Internal application endpoints are not automatically supported public APIs; establish permission and stability before using one for automation.
 
 ## Local verification
 
