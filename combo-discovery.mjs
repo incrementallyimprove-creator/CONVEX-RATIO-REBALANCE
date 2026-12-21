@@ -13,6 +13,7 @@ const DOCUMENTED_BOT_TYPES = new Set([
   "smart_copy",
 ]);
 const MAX_ORDER_PAGES = 50;
+const TARGET_ORDER_ID = "8cb99e89-c7bd-4bf5-ab09-11e3604d13ce";
 const SAFE_VALUE_KEYS = new Set([
   "buOrderType", "status", "base", "quote", "symbol", "symbols", "contractType",
   "side", "direction", "positionSide", "strategyType", "rebalanceType", "rebalanceMode",
@@ -48,7 +49,7 @@ function parseOrderPage(payload) {
   return { results, nextPageToken: nextPageToken || null };
 }
 
-export async function fetchAllRunningOrders(request) {
+export async function fetchAllRunningOrders(request, { buOrderTypes } = {}) {
   if (typeof request !== "function") throw new Error("fetchAllRunningOrders requires a request function");
   const allOrders = [];
   const seenTokens = new Set();
@@ -56,6 +57,7 @@ export async function fetchAllRunningOrders(request) {
 
   for (let page = 1; page <= MAX_ORDER_PAGES; page++) {
     const query = { status: "running" };
+    if (buOrderTypes) query.buOrderTypes = buOrderTypes;
     if (pageToken) query.pageToken = pageToken;
     // Deliberately omit buOrderTypes: the discovery target may be a new type
     // unknown to the public API schema or its current filter enumeration.
@@ -199,7 +201,7 @@ export function rankRolling24h(symbolRows, tickerRows, quoteCurrency = "USDT") {
   };
 }
 
-export function buildDiscoveryReport({ checkedAt, market, orders, pages }) {
+export function buildDiscoveryReport({ checkedAt, market, orders, pages, comboFilterProbe }) {
   const botTypes = {};
   for (const order of orders) {
     const type = typeof order?.buOrderType === "string" && order.buOrderType.trim()
@@ -223,6 +225,7 @@ export function buildDiscoveryReport({ checkedAt, market, orders, pages }) {
       financialAmountsAndPnL: "redacted",
     },
     market,
+    frontendIdentifierHypothesis: comboFilterProbe ?? { notRun: true },
     runningBotOrders: {
       complete: true,
       pages,
@@ -275,6 +278,40 @@ export async function runDiscovery({ request, now = () => new Date() }) {
   // never prevent us from identifying an already-running dummy Combo bot.
   const listed = await fetchAllRunningOrders(request);
 
+  // Test the frontend route identifier as the API bot-type filter. Keep the
+  // unfiltered listing as the control: an unsupported filter must not hide a
+  // Combo order that the generic endpoint otherwise returns.
+  let comboFilterProbe;
+  try {
+    const filtered = await fetchAllRunningOrders(request, { buOrderTypes: "futures_combo" });
+    const countsByBuOrderType = {};
+    for (const order of filtered.orders) {
+      const type = typeof order?.buOrderType === "string" && order.buOrderType.trim()
+        ? order.buOrderType.trim()
+        : "<missing>";
+      countsByBuOrderType[type] = (countsByBuOrderType[type] || 0) + 1;
+    }
+    comboFilterProbe = {
+      filterValue: "futures_combo",
+      requestAccepted: true,
+      pages: filtered.pages,
+      count: filtered.orders.length,
+      countsByBuOrderType,
+      targetOrderIdMatched: filtered.orders.some((order) => order?.buOrderId === TARGET_ORDER_ID),
+    };
+  } catch (error) {
+    comboFilterProbe = {
+      filterValue: "futures_combo",
+      requestAccepted: false,
+      targetOrderIdMatched: false,
+      error: {
+        code: typeof error?.code === "string" ? error.code : "FILTER_PROBE_FAILED",
+        status: Number.isInteger(error?.status) ? error.status : null,
+        message: error?.message || "Filtered bot-order query failed",
+      },
+    };
+  }
+
   const symbolsPayload = await request({
     method: "GET",
     path: DISCOVERY_ENDPOINTS.symbols,
@@ -325,6 +362,7 @@ export async function runDiscovery({ request, now = () => new Date() }) {
       market,
       orders: listed.orders,
       pages: listed.pages,
+      comboFilterProbe,
     }),
   };
 }
