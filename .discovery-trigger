@@ -46,3 +46,5 @@ Bound HBC98 scan output and rerun focused mobile host extraction. 2026-12-21T20:
 Disassemble exact Pionex readRunTimeHost, access-auth and Futures Combo converter functions. 2026-12-21T20:59:00Z
 
 Resolve HBC string operands for runtime host, access auth and Combo converters. 2026-12-21T21:03:00Z
+
+Scan HBC98 function bytecode for exact Futures Combo API and runtime-host string references. 2026-12-21T21:07:00Z
