@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-function-detail
+  group: pionex-futures-combo-function-detail-resolved
   cancel-in-progress: true
 
 jobs:
@@ -104,7 +104,17 @@ jobs:
               try:
                   fn = hbco.getFunction(fid)
                   print("TARGET_FUNCTION", fid, repr(fn[0]), "PARAMS", fn[1], "HEADER", fn[5])
-                  print("TARGET_FUNCTION_CODE", fid, repr(fn[4])[:18000])
+                  print("TARGET_FUNCTION_CODE", fid)
+                  for opcode, operands in fn[4][:260]:
+                      resolved = []
+                      for operand_type, is_string, value in operands:
+                          if is_string:
+                              try:
+                                  value = hbco.getString(value)[0]
+                              except Exception:
+                                  value = f"STRING_ID_{value}"
+                          resolved.append((operand_type, value))
+                      print("INS", opcode, resolved)
               except Exception as exc:
                   print("TARGET_FUNCTION_ERROR", fid, type(exc).__name__, str(exc)[:300])
           print("DISASSEMBLED_CANDIDATE_FUNCTIONS:")
