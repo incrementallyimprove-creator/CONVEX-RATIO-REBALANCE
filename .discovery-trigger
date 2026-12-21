@@ -80,3 +80,5 @@ Disassemble host config persistence, snapshot commit and line-selection function
 Trace HostConfig snapshot commit callers and rawConfig loader entry point. 2026-12-21T22:24:00Z
 
 Trace HostConfig bootstrap inputs, IP-country selection and environment host samples. 2026-12-21T22:32:00Z
+
+Inspect host bootstrap and extra-host modules for rawConfig source and remote config endpoint. 2026-12-21T22:39:00Z
