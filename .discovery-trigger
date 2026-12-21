@@ -3,3 +3,4 @@ Read-only discovery update: reuse Grid Restarter request headers, disable specul
 Fix detail-context extraction after run #16 regression failure.
 
 Fixture correction for detail-call context regression.
+Expanded exact Futures Combo API-call contexts after run #18.
