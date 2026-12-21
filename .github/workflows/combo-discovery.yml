@@ -34,6 +34,8 @@ jobs:
         run: |
           node combo-discovery.test.mjs
           node pionex-frontend-trace.test.mjs
+          node --check pionex-api.mjs
+          node --check combo-discovery.mjs
           node --check pionex-frontend-trace.mjs
 
       - name: Trace the target bot ID backwards through public frontend resources
