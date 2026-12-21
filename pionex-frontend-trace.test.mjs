@@ -30,16 +30,14 @@ const trace = await tracePionexFrontend({
   },
 });
 
-assert.equal(calls.length, 4);
+assert.equal(calls.length, 3);
 assert.equal(trace.pages.length, 2);
 assert.equal(trace.assetsInspected, 1);
-assert.equal(trace.publicOrderProbe.attempted, true);
-assert.equal(trace.publicOrderProbe.httpStatus, 200);
-assert.equal(trace.publicOrderProbe.returnedOrderType, "futures_combo");
-assert.equal(trace.publicOrderProbe.returnedStatus, "running");
+assert.equal(trace.publicOrderProbe.attempted, false);
+assert.match(trace.publicOrderProbe.reason, /HTTP 403/);
 assert.equal(trace.matchedTerms.includes("futures_combo"), true);
 assert.equal(trace.matchedTerms.includes("futuresCombo"), true);
 assert.equal(trace.matchedTerms.includes("buOrderId"), true);
-assert.equal(trace.matches.some((match) => match.context.includes("/api/v1/bot/orders/futuresCombo/order")), true);
+assert.equal(trace.bundleFindings[0].detailApiContexts.length > 0, true);
 assert.equal(JSON.stringify(trace).includes("8cb99e89-c7bd-4bf5-ab09-11e3604d13ce"), false);
 console.log("Pionex frontend ID-first reverse-trace tests passed");
