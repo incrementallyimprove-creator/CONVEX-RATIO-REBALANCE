@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-futures-combo-hostconfig-source-trace
+  group: pionex-futures-combo-rawconfig-writer
   cancel-in-progress: true
 
 jobs:
@@ -145,9 +145,8 @@ jobs:
               if value in wanted_strings:
                   target_strings[sid] = value
           print("DYNAMIC_TARGET_STRINGS", target_strings)
-          scan_names = {"rawConfig", "currentApiKey", "currentWebKey", "getHostConfig", "getHost",
-                        "setState", "getSnapshot", "HostConfig", "tradingBotApi", "futureApi",
-                        "tradeService", "webHost", "shareWebHost"}
+          scan_names = {"rawConfig", "currentApiKey", "currentWebKey", "getHostConfig",
+                        "getSnapshot", "tradingBotApi"}
           scan_strings = {sid: value for sid, value in target_strings.items() if value in scan_names}
           patterns = {}
           for sid in scan_strings:
@@ -166,7 +165,7 @@ jobs:
               if possible:
                   ref_candidates.append((fid, possible))
           print("HOST_CONFIG_RAW_REFERENCE_CANDIDATE_COUNT", len(ref_candidates))
-          for fid, possible in ref_candidates[:80]:
+          for fid, possible in ref_candidates[:180]:
               fn = hbco.getFunction(fid)
               confirmed = []
               for opcode, operands in fn[4]:
@@ -175,6 +174,13 @@ jobs:
                           confirmed.append((opcode, operand_type, target_strings[value], value))
               if confirmed:
                   print("REF_FUNCTION", fid, repr(fn[0]), "STRING_REFS", confirmed)
+                  rawconfig_write = any(
+                      target_strings.get(value) == "rawConfig" and opcode in {"PutByIdLoose", "PutByIdStrict", "PutByIdLooseLong", "PutByIdStrictLong", "DefineOwnById", "DefineOwnByIdLong"}
+                      for opcode, operands in fn[4]
+                      for operand_type, is_string, value in operands if is_string
+                  )
+                  if rawconfig_write:
+                      print("RAWCONFIG_WRITER", fid, repr(fn[0]), "STRING_REFS", confirmed)
                   if any(target_strings.get(v) in scan_names for op, ops in fn[4] for typ, is_string, v in ops if is_string):
                       print("REF_FUNCTION_FULL", fid)
                       for op_full, operands_full in fn[4]:
