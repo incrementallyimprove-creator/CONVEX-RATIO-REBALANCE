@@ -62,9 +62,8 @@ jobs:
             | head -80 || true
           echo "Hermes bundle format:"
           file /tmp/pionex-apk/assets/index.android.bundle || true
-          python3 -m venv /tmp/talaria-venv
-          /tmp/talaria-venv/bin/pip install --quiet "git+https://github.com/tuvior/Talaria.git"
-          /tmp/talaria-venv/bin/python - <<'PY'
+          git clone --depth 1 https://github.com/tuvior/Talaria.git /tmp/talaria-src
+          PYTHONPATH=/tmp/talaria-src/src python3 - <<'PY'
           from pathlib import Path
           import re
           from talaria.hbc import load
