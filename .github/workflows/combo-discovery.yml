@@ -30,8 +30,16 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run local safety tests
-        run: node combo-discovery.test.mjs
+      - name: Run local safety and frontend-trace tests
+        run: |
+          node combo-discovery.test.mjs
+          node pionex-frontend-trace.test.mjs
+          node --check pionex-frontend-trace.mjs
+
+      - name: Trace the target bot ID backwards through public frontend resources
+        run: |
+          set -euo pipefail
+          node --input-type=module -e 'import { tracePionexFrontend } from "./pionex-frontend-trace.mjs"; const result = await tracePionexFrontend(); process.stdout.write(JSON.stringify(result, null, 2) + "\\n");' | tee frontend-trace-report.json
 
       - name: Inspect public perpetual market data and running bot orders
         env:
@@ -47,6 +55,13 @@ jobs:
           {
             echo "## Pionex Futures Combo discovery (read only)"
             echo
+            if [ -f frontend-trace-report.json ]; then
+              echo "### Frontend reverse trace — target bot ID first"
+              echo '```json'
+              cat frontend-trace-report.json
+              echo '```'
+              echo
+            fi
             if [ -f discovery-report.json ]; then
               echo '```json'
               cat discovery-report.json
