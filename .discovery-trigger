@@ -6,3 +6,5 @@ Fixture correction for detail-call context regression.
 Expanded exact Futures Combo API-call contexts after run #18.
 Trace runtime host provider, resolved API host, and access-token auth path.
 Record verified detail route and unresolved runtime host/authentication boundary.
+
+Inspect explicitly referenced public JavaScript source maps for original shared runtime/provider modules; no guessed map URLs, no challenge bypass, GET only. 2026-12-21T18:58:00Z
