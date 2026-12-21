@@ -238,6 +238,7 @@ const reportWithoutRecognizedMarketFields = await runDiscovery({
 });
 assert.deepEqual(requestOrder, [
   "/api/v1/bot/orders",
+  "/api/v1/bot/orders",
   "/api/v1/common/symbols",
   "/api/v1/market/tickers",
 ]);
