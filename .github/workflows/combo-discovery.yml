@@ -126,7 +126,10 @@ jobs:
                             "useFuturesComboOrderDetailEnv", "FuturesComboOrderDetailProvider",
                             "FuturesComboOrderDetail", "getFuturesComboOrderDetail",
                             "queryFuturesComboOrderDetail", "futures_combo_detail_record",
-                            "getOrderInfoById", "getOrderDetail", "queryGridOrderBasicByIdWithRestApi", "setHostConfig", "HostConfig", "apiBaseUrl", "apiBaseURL", "tradeHost", "futuresHost"]
+                            "getOrderInfoById", "getOrderDetail", "queryGridOrderBasicByIdWithRestApi", "setHostConfig", "HostConfig", "apiBaseUrl", "apiBaseURL", "tradeHost", "futuresHost",
+                            "rawConfig", "currentApiKey", "currentWebKey", "getHostConfig", "getHost",
+                            "setState", "getSnapshot", "tradingBotApi", "futureApi", "tradeService",
+                            "webHost", "shareWebHost"]
           target_strings = {
               127: "getRunTimeHost",
               1555: "_convertToFuturesComboOrderInfo",
