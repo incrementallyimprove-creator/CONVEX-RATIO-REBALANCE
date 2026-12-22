@@ -29,10 +29,10 @@ assert.equal(result.ok, true);
 assert.equal(result.executionMode, "ACCOUNT_SETTINGS_ONLY");
 assert.equal(result.exchangeOrdersPlaced, 0);
 assert.deepEqual(posts, [
-  { path: "/uapi/v1/account/leverage", body: { symbol: "AAA_USDT_PERP", leverage: "1" } },
+  { path: "/uapi/v1/account/leverage", body: { symbol: "AAA_USDT_PERP", leverage: "5" } },
   { path: "/uapi/v1/trade/isolatedMode", body: { symbol: "BBB_USDT_PERP", isolatedMode: "CROSS" } },
 ]);
-assert.equal(settings.get("AAA_USDT_PERP").leverage, "1");
+assert.equal(settings.get("AAA_USDT_PERP").leverage, "5");
 assert.equal(settings.get("BBB_USDT_PERP").margin, "CROSS");
 assert.equal(gets.length, 8);
 await assert.rejects(configureSortinoAccount({ getRequest, postRequest, symbols: ["AAA_USDT_PERP"] }), /Exactly two/);
@@ -40,5 +40,5 @@ await assert.rejects(configureSortinoAccount({
   getRequest: async () => ({ result: true, data: { leverage: "2", isolatedMode: "CROSS" } }),
   postRequest: async () => ({ result: true, data: {} }),
   symbols: ["AAA_USDT_PERP", "BBB_USDT_PERP"],
-}), /did not confirm 1x cross-margin settings/);
+}), /did not confirm 5x cross-margin settings/);
 console.log("Sortino account configuration tests passed");
