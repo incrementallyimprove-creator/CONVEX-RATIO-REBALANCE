@@ -319,7 +319,12 @@ export async function runSortinoLiveDeploy({
         }
       }
     }
-    throw new Error("Both strategy legs did not fill completely; any confirmed partial fills were flattened");
+    const rollback = await getRequest({ method: "GET", path: "/uapi/v1/account/positions", query: {}, signed: true });
+    const residual = rollback?.data?.positions;
+    if (!Array.isArray(residual) || residual.some(position => symbols.includes(position?.symbol) && Number(position?.netSize) !== 0)) {
+      throw new Error("A strategy leg remains open after rollback; immediate account review is required");
+    }
+    throw new Error("Both strategy legs did not fill completely; confirmed partial fills were flattened and verified");
   }
 
   const finalPositions = await getRequest({
