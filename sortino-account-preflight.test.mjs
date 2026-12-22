@@ -8,13 +8,6 @@ const position = (symbol, side = "LONG") => ({
   netSize: "0.01",
   unrealizedPnL: "123.45",
 });
-const bot = {
-  buOrderId: "PRIVATE-BOT-ID",
-  buOrderType: "futures_grid",
-  status: "running",
-  buOrderData: { symbols: ["AAA_USDT_PERP"] },
-  privateNote: "DO-NOT-LEAK",
-};
 
 const calls = [];
 const request = async ({ method, path, signed }) => {
@@ -22,50 +15,56 @@ const request = async ({ method, path, signed }) => {
   assert.equal(method, "GET");
   assert.equal(signed, true);
   if (path === "/uapi/v1/account/positions") {
-    return { result: true, data: { positions: [
-      position("AAA_USDT_PERP"),
-      position("BBB_USDT_PERP", "SHORT"),
-    ] } };
+    return { result: true, data: { positions: [] } };
   }
   if (path === "/uapi/v1/account/positionMode") {
-    return { result: true, data: { positionMode: "OPENCLOSE" } };
+    return { result: true, data: { positionMode: "BUYSELL" } };
   }
-  if (path === "/api/v1/bot/orders") {
-    return { result: true, data: { results: [bot], nextPageToken: null } };
-  }
-  throw new Error("Unexpected endpoint");
+  throw new Error("Unexpected endpoint; bot endpoints must not be called");
 };
 
-const report = await runSortinoAccountPreflight({ request });
-assert.equal(report.ok, true);
-assert.equal(report.exchangeMutations, 0);
-assert.equal(report.positionMode, "OPENCLOSE");
-assert.equal(report.activePositionCount, 2);
-assert.equal(report.runningBotOrderCount, 1);
-assert.equal(report.positionsMatchingBotSymbolsOrSharedContracts, 1);
-assert.equal(report.positionsNotMatchingAnyBotSymbol, 1);
-assert.equal(report.closeNonBotCandidatesPermitted, true);
-assert.equal(calls.length, 3);
-const encoded = JSON.stringify(report);
-for (const secret of ["PRIVATE-POSITION-ID", "PRIVATE-BOT-ID", "123.45", "DO-NOT-LEAK", "AAA_USDT_PERP"]) {
-  assert.equal(encoded.includes(secret), false);
-}
+const empty = await runSortinoAccountPreflight({ request });
+assert.equal(empty.ok, true);
+assert.equal(empty.exchangeMutations, 0);
+assert.equal(empty.botInteractions, 0);
+assert.equal(empty.positionMode, "BUYSELL");
+assert.equal(empty.activePositionCount, 0);
+assert.equal(empty.positionOwnershipInspected, false);
+assert.equal(empty.manualPositionClosureRequired, false);
+assert.equal(empty.positionClosurePermitted, true);
+assert.equal(calls.length, 2);
+assert.deepEqual(calls.map((call) => call.path), [
+  "/uapi/v1/account/positions",
+  "/uapi/v1/account/positionMode",
+]);
 
-const ambiguous = await runSortinoAccountPreflight({
+const openPosition = await runSortinoAccountPreflight({
   request: async ({ path }) => {
-    if (path === "/uapi/v1/account/positions") return { result: true, data: { positions: [position("BBB_USDT_PERP")] } };
-    if (path === "/uapi/v1/account/positionMode") return { result: true, data: { positionMode: "BUYSELL" } };
-    return { result: true, data: { results: [{ buOrderType: "unknown_bot", buOrderData: { base: "XYZ" } }], nextPageToken: null } };
+    if (path === "/uapi/v1/account/positions") {
+      return { result: true, data: { positions: [position("AAA_USDT_PERP")] } };
+    }
+    if (path === "/uapi/v1/account/positionMode") {
+      return { result: true, data: { positionMode: "OPENCLOSE" } };
+    }
+    throw new Error("Bot endpoints must not be called");
   },
 });
-assert.equal(ambiguous.ownershipClassificationComplete, false);
-assert.equal(ambiguous.closeNonBotCandidatesPermitted, false);
+assert.equal(openPosition.activePositionCount, 1);
+assert.equal(openPosition.botInteractions, 0);
+assert.equal(openPosition.positionOwnershipInspected, false);
+assert.equal(openPosition.manualPositionClosureRequired, true);
+assert.equal(openPosition.positionClosurePermitted, false);
+
+const encoded = JSON.stringify(openPosition);
+for (const secret of ["PRIVATE-POSITION-ID", "123.45", "AAA_USDT_PERP"]) {
+  assert.equal(encoded.includes(secret), false);
+}
 
 await assert.rejects(() => runSortinoAccountPreflight({
   request: async ({ path }) => {
     if (path === "/uapi/v1/account/positions") return { result: true, data: { positions: [] } };
     if (path === "/uapi/v1/account/positionMode") return { result: true, data: { positionMode: "UNKNOWN" } };
-    return { result: true, data: { results: [], nextPageToken: null } };
+    throw new Error("Unexpected endpoint");
   },
 }), /Unknown futures position mode/);
 
