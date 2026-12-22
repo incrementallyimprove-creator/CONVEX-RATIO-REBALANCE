@@ -29,7 +29,21 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
+      - name: Gate deployment to a newly processed UTC daily close
+        id: gate
+        run: |
+          set -euo pipefail
+          day="$(date -u +%F)"
+          processed="$(cut -c1-10 state/last-sortino-utc-day.txt 2>/dev/null || true)"
+          attempted="$(cat state/last-sortino-live-attempt.txt 2>/dev/null || true)"
+          deployed="$(cat state/last-sortino-live-deployed.txt 2>/dev/null || true)"
+          ready=false
+          if [ "$attempted" != "$day" ] && [ "$deployed" != "$day" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || [ "$processed" = "$day" ]; then ready=true; fi
+          fi
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
       - name: Run regression tests
+        if: steps.gate.outputs.ready == 'true'
         run: |
           node combo-discovery.test.mjs
           node pionex-frontend-trace.test.mjs
@@ -47,6 +61,7 @@ jobs:
           node --check sortino-account-configure.mjs
           node --check sortino-live-deploy.mjs
       - name: Calculate, fund, configure and open the daily Sortino portfolio
+        if: steps.gate.outputs.ready == 'true'
         env:
           PIONEX_API_KEY: ${{ secrets.PIONEX_API_KEY }}
           PIONEX_API_SECRET: ${{ secrets.PIONEX_API_SECRET }}
@@ -73,6 +88,9 @@ jobs:
         run: |
           {
             echo "## Pionex Sortino live deployment"
+            if [ "${{ steps.gate.outputs.ready }}" != "true" ]; then
+              echo "Skipped: no newly processed UTC daily close, or today's deployment was already attempted."
+            fi
             echo
             if [ -f sortino-live-deploy-report.json ]; then
               cat sortino-live-deploy-report.json
