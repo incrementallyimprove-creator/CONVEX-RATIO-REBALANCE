@@ -42,7 +42,7 @@ assert.ok(portfolio.long.inverseVolWeight > 0 && portfolio.short.inverseVolWeigh
 assert.throws(() => buildDailySortinoPortfolio({
   asOf,
   symbols: [{ symbol: "DUP_USDT_PERP" }, { symbol: "DUP_USDT_PERP" }],
-  candlesBySymbol: {},
+  candlesBySymbol: { DUP_USDT_PERP: candlesFromCloses([100, 103, 101, 106, 104, 109, 107, 112]) },
 }), /Duplicate eligible perpetual symbol/);
 
 console.log("Daily Sortino strategy tests passed");
