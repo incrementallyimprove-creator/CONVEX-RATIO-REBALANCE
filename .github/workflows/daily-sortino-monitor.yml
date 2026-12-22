@@ -1,7 +1,5 @@
 name: Pionex daily Sortino monitor — READ ONLY
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
