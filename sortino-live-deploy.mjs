@@ -189,7 +189,10 @@ async function closeOwnFill({ postRequest, getRequest, symbol, positionMode, pos
     clientOrderId: `${clientOrderId}-close`,
   };
   await postRequest({ method: "POST", path: "/uapi/v1/trade/order", body });
-  await pollOrder({ getRequest, symbol, clientOrderId: body.clientOrderId });
+  const closeRecord = await pollOrder({ getRequest, symbol, clientOrderId: body.clientOrderId });
+  if (Number(closeRecord.filledSize) < Number(filledSize) * (1 - 1e-8)) {
+    throw new Error("Automatic flattening order did not fully close the confirmed partial fill");
+  }
 }
 
 export async function runSortinoLiveDeploy({
