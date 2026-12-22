@@ -348,6 +348,8 @@ async function main() {
   const postClient = createPionexTradingClient({ apiKey, apiSecret, minRequestGapMs: 350 });
   const report = await runSortinoLiveDeploy({
     getRequest: getClient.request, postRequest: postClient.request,
+    attemptStatePath: "state/last-sortino-live-attempt.txt",
+    successStatePath: "state/last-sortino-live-deployed.txt",
   });
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
