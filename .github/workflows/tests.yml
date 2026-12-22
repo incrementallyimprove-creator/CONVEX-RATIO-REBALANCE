@@ -31,6 +31,8 @@ jobs:
       - name: Syntax checks
         run: |
           node --check pionex-api.mjs
+          node --check pionex-trading-api.mjs
+          node --check sortino-account-configure.mjs
           node --check combo-discovery.mjs
           node --check combo-discovery.test.mjs
           node --check sortino-strategy.mjs
@@ -43,3 +45,5 @@ jobs:
           node pionex-frontend-trace.test.mjs
           node sortino-strategy.test.mjs
           node sortino-monitor.test.mjs
+          node pionex-trading-api.test.mjs
+          node sortino-account-configure.test.mjs
