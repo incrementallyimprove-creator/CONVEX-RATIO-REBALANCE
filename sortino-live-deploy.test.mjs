@@ -13,11 +13,12 @@ assert.throws(() => allocateNotionals({ grossNotional: 4, longWeight: 0.8, short
 assert.throws(() => orderSize({
   notional: 0.1, price: 10, baseStep: "0.01", basePrecision: 2,
   minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "100",
-}), /market-order minimum/);
+}), /exchange order minimum/);
 
 const pairMeta = Object.fromEntries(["AAA_USDT_PERP", "BBB_USDT_PERP", "CCC_USDT_PERP", "DDD_USDT_PERP"].map(symbol => [symbol, {
   markPrice: 10, baseStep: "0.01", basePrecision: 2, minSizeMarket: "0.01",
-  minNotional: symbol === "CCC_USDT_PERP" ? "20" : "1", maxSizeMarket: "1000",
+  minSizeLimit: "0.01", quoteStep: "0.01", quotePrecision: 2,
+  minNotional: symbol === "CCC_USDT_PERP" ? "20" : "1", maxSizeMarket: "1000", maxSizeLimit: "1000",
 }]));
 const affordablePair = await chooseAffordablePair({
   signal: {
@@ -62,7 +63,8 @@ const getRequest = async ({ path, query = {} }) => {
   if (path === "/api/v1/common/symbols") {
     if (query.symbols) return { result: true, data: { symbols: query.symbols.split(",").map(symbol => ({
       symbol, status: "TRADING", quoteCurrency: "USDT", baseStep: "0.01",
-      basePrecision: 2, minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "1000",
+      basePrecision: 2, minNotional: "1", minSizeMarket: "0.01", minSizeLimit: "0.01",
+      quoteStep: "0.01", quotePrecision: 2, maxSizeMarket: "1000", maxSizeLimit: "1000",
     })) } };
     return { result: true, data: { symbols: symbols.map(symbol => ({
       symbol, status: "TRADING", quoteCurrency: "USDT", type: "PERP",
