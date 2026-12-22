@@ -8,7 +8,7 @@ import { createPionexTradingClient } from "./pionex-trading-api.mjs";
 
 const DAY = 86_400_000;
 const COLLATERAL_RESERVE = 0.02;
-const MAIN_TRANSFER_RESERVE = 0.10;
+const MAIN_TRANSFER_RESERVE = 0;
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const finitePositive = value => Number.isFinite(Number(value)) && Number(value) > 0;
 
@@ -78,7 +78,7 @@ async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
   const amount = amountToEightDecimals(mainFree * (1 - MAIN_TRANSFER_RESERVE));
   if (!(Number(amount) > 0)) return { transferred: false };
   const day = new Date(Math.floor(now() / DAY) * DAY).toISOString().slice(0, 10).replaceAll("-", "");
-  const clientId = `sortino-fund-${day}`;
+  const clientId = `sortino-fund-final-${day}`;
 
   const readTransfer = async () => {
     try {
