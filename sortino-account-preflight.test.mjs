@@ -21,7 +21,7 @@ const settings=await runSortinoAccountPreflight({request:async({path,query})=>{
  throw new Error("Unexpected endpoint");
 },symbols:["HPEX_USDT_PERP"]});
 assert.deepEqual(settings.symbolSettings,[{symbol:"HPEX_USDT_PERP",leverageOneX:true,crossMargin:true,marginModeRecognized:true,activeTriggerCount:1,triggerSummary:[{type:"CLOSE",triggerType:"TRAILING_UP_BACK",triggerFunction:"POSITION",state:"WAITING",side:"SELL",positionSide:"LONG"}]}]);
-assert.equal(settingsCalls.length,9);
+assert.equal(settingsCalls.length,10);
 assert.equal(settingsCalls.some(x=>x.query?.pageCursor==="cursor/2+"),true);
 const open=await runSortinoAccountPreflight({request:async({path})=>{if(path==="/uapi/v1/account/positions")return{result:true,data:{positions:[{positionId:"PRIVATE",symbol:"AAA_USDT_PERP",positionSide:"LONG",netSize:"0.01",unrealizedPnL:"123.45"}]}};if(path==="/uapi/v1/account/positionMode")return{result:true,data:{positionMode:"OPENCLOSE"}};if(path==="/uapi/v1/account/detail"||path==="/uapi/v1/account/balances"||path==="/api/v1/account/balances")return{result:true,data:{balances:[]}};throw new Error("Bot endpoints must not be called");}});
 assert.equal(open.activePositionCount,1);assert.equal(open.botInteractions,0);assert.equal(open.positionOwnershipInspected,false);assert.equal(open.manualPositionClosureRequired,true);assert.equal(open.positionClosurePermitted,false);assert.equal(open.availableUsdtPositive,false);assert.equal(open.mainAccountAvailableUsdtPositive,false);
