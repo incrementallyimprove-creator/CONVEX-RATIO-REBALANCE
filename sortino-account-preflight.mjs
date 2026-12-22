@@ -3,6 +3,7 @@ import { createPionexClient } from "./pionex-api.mjs";
 const ENDPOINTS = Object.freeze({
   positions: "/uapi/v1/account/positions",
   positionMode: "/uapi/v1/account/positionMode",
+  accountDetail: "/uapi/v1/account/detail",
 });
 const CONTRACT = /^[A-Z0-9]+_USDT_PERP$/;
 
@@ -29,19 +30,27 @@ function parsePositions(rows) {
   });
 }
 
+function hasAvailableUsdt(payload) {
+  const balances = payload?.data?.balances;
+  if (!Array.isArray(balances)) throw new Error("Invalid Pionex account detail balance response");
+  const usdt = balances.find((row) => row?.coin === "USDT");
+  if (!usdt) return false;
+  const available = Number(usdt.available);
+  return Number.isFinite(available) && available > 0;
+}
+
 export async function runSortinoAccountPreflight({ request }) {
   if (typeof request !== "function") throw new Error("GET-only Pionex request function required");
 
-  // This preflight deliberately does not inspect, classify, or interact with trading bots.
-  // Position ownership is not inferred from symbols or bot-order metadata.
+  // Bots are intentionally out of scope: no bot endpoints or bot ownership inference.
   const positionsPayload = await request({ method: "GET", path: ENDPOINTS.positions, query: {}, signed: true });
   const modePayload = await request({ method: "GET", path: ENDPOINTS.positionMode, query: {}, signed: true });
+  const accountPayload = await request({ method: "GET", path: ENDPOINTS.accountDetail, query: {}, signed: true });
 
   const positions = parsePositions(requireRows(positionsPayload, "positions", "positions"));
   const mode = modePayload?.data?.positionMode;
-  if (!["BUYSELL", "OPENCLOSE"].includes(mode)) {
-    throw new Error("Unknown futures position mode; no position may be closed");
-  }
+  if (!["BUYSELL", "OPENCLOSE"].includes(mode)) throw new Error("Unknown futures position mode; no position may be closed");
+  const availableUsdt = hasAvailableUsdt(accountPayload);
 
   return {
     ok: true,
@@ -54,6 +63,7 @@ export async function runSortinoAccountPreflight({ request }) {
     positionOwnershipInspected: false,
     manualPositionClosureRequired: positions.length > 0,
     positionClosurePermitted: positions.length === 0,
+    availableUsdtPositive: availableUsdt,
     positionPolicy: positions.length === 0
       ? "No open futures positions exist; no closure is needed. Trading bots are outside scope and remain untouched."
       : "Open positions exist, but this preflight does not inspect bots or infer ownership. Do not close any position until its non-bot ownership is independently established. Trading bots remain untouched.",
