@@ -31,7 +31,9 @@ export async function runSortinoAccountPreflight({request,symbols=[]}){
   const marginValue=margin?.data?.isolatedMode;
   const marginRecognized=["CROSS","ISOLATED"].includes(marginValue);
   if(!["string","number"].includes(typeof leverageValue)||!Number.isFinite(Number(leverageValue))||typeof marginValue!=="string"){
-   throw new Error("Unrecognized account-setting response shape");
+   const levKeys=Object.keys(lev?.data||{}).sort().join(",");
+   const marginKeys=Object.keys(margin?.data||{}).sort().join(",");
+   throw new Error(`Unrecognized account-setting response shape (leverage fields: ${levKeys||"none"}; leverage type: ${typeof leverageValue}; margin fields: ${marginKeys||"none"}; margin value type: ${typeof marginValue})`);
   }
   symbolSettings.push({symbol,leverageOneX:Number(leverageValue)===1,crossMargin:marginValue==="CROSS",marginModeRecognized:marginRecognized,marginModeValue:["CROSS","ISOLATED","ISOLATED_BOTH","ISOLATED_LONG","ISOLATED_SHORT"].includes(marginValue)?marginValue:"UNRECOGNIZED",leverageFieldType:typeof leverageValue});
  }
