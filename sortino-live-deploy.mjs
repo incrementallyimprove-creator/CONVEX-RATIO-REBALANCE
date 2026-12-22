@@ -8,6 +8,7 @@ import { createPionexTradingClient } from "./pionex-trading-api.mjs";
 
 const DAY = 86_400_000;
 const COLLATERAL_RESERVE = 0.10;
+const ENTRY_SLIPPAGE = 0.005;
 const MAIN_TRANSFER_RESERVE = 0;
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const finitePositive = value => Number.isFinite(Number(value)) && Number(value) > 0;
@@ -235,8 +236,8 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
       const longInfo = longBase;
       const shortInfo = shortBase;
       if (!finitePositive(longInfo.markPrice) || !finitePositive(shortInfo.markPrice)) continue;
-      const longPrice = buildLimitPrice(longInfo, "BUY");
-      const shortPrice = buildLimitPrice(shortInfo, "SELL");
+      const longPrice = buildLimitPrice(longInfo, "BUY", ENTRY_SLIPPAGE);
+      const shortPrice = buildLimitPrice(shortInfo, "SELL", ENTRY_SLIPPAGE);
       const longMinimum = requiredLimitNotional(longInfo, Number(longPrice));
       const shortMinimum = requiredLimitNotional(shortInfo, Number(shortPrice));
       const combinedMinimum = longMinimum + shortMinimum;
@@ -475,7 +476,16 @@ export async function runSortinoLiveDeploy({
     if (!Array.isArray(residual) || residual.some(position => symbols.includes(position?.symbol) && Number(position?.netSize) !== 0)) {
       throw new Error("A strategy leg remains open after rollback; immediate account review is required");
     }
-    throw new Error("Both strategy legs did not fill completely; confirmed partial fills were flattened and verified");
+    await assertNoOpenOrders({ getRequest, symbols });
+    const outcomes = settled.map((item, index) => ({
+      symbol: plans[index].symbol,
+      state: item.state,
+      status: item.record?.status || null,
+      fillRatio: Number.isFinite(Number(item.record?.filledSize))
+        ? Math.max(0, Math.min(1, Number(item.record.filledSize) / Number(plans[index].size)))
+        : null,
+    }));
+    throw new Error("Both strategy legs did not fill completely; rollback and open-order checks passed (" + JSON.stringify(outcomes) + ")");
   }
 
   const finalPositions = await getRequest({
