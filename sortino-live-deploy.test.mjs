@@ -2,16 +2,18 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
+import { allocateNotionals, orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
 
 assert.equal(orderSize({
   notional: 100, price: 10, baseStep: "0.01", basePrecision: 2,
   minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "100",
 }).size, "10.00");
+assert.deepEqual(allocateNotionals({ grossNotional: 10, longWeight: 0.8, shortWeight: 0.2, longMinimum: 1, shortMinimum: 4 }), { longNotional: 5, shortNotional: 5 });
+assert.throws(() => allocateNotionals({ grossNotional: 4, longWeight: 0.8, shortWeight: 0.2, longMinimum: 1, shortMinimum: 4 }), /cannot meet both/);
 assert.throws(() => orderSize({
   notional: 0.1, price: 10, baseStep: "0.01", basePrecision: 2,
   minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "100",
-}), /below .*minimum/);
+}), /market-order minimum/);
 
 const DAY = Date.UTC(2026, 11, 22);
 const symbols = ["AAA_USDT_PERP", "BBB_USDT_PERP", "CCC_USDT_PERP"];
