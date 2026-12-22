@@ -1,4 +1,5 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 import { runSortinoMonitor } from "./sortino-monitor.mjs";
 import { runSortinoAccountPreflight } from "./sortino-account-preflight.mjs";
 import { configureSortinoAccount } from "./sortino-account-configure.mjs";
@@ -260,8 +261,8 @@ export async function runSortinoLiveDeploy({
     size: plan.size, clientOrderId: `sortino-${day}-${plan.label}`,
   }));
 
-  await mkdir(new URL(".", `file://${attemptStatePath.startsWith("/") ? "" : "/"}${attemptStatePath}`).pathname, { recursive: true }).catch(() => {});
-  await writeFile(attemptStatePath, dayKey + "\\n", "utf8");
+  await mkdir(dirname(attemptStatePath), { recursive: true });
+  await writeFile(attemptStatePath, dayKey + "\n", "utf8");
   const results = await Promise.allSettled(orders.map(body =>
     postRequest({ method: "POST", path: "/uapi/v1/trade/order", body }),
   ));
@@ -327,7 +328,7 @@ export async function runSortinoLiveDeploy({
     throw new Error("Order fills were confirmed but final positions did not reconcile to both strategy legs");
   }
 
-  await mkdir(successStatePath.slice(0, successStatePath.lastIndexOf("/")) || ".", { recursive: true });
+  await mkdir(dirname(successStatePath), { recursive: true });
   await writeFile(successStatePath, dayKey + "\\n", "utf8");
   return {
     ok: true, skipped: false, executionMode: "LIVE_SORTINO_PORTFOLIO",
