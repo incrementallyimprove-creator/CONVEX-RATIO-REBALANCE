@@ -1,0 +1,19 @@
+{
+  "signalVersion": 1,
+  "asOfUtc": "2026-12-22T00:00:00.000Z",
+  "symbolRequestsCompleted": 482,
+  "eligibleUniverseCount": 482,
+  "rankedCount": 475,
+  "long": {
+    "symbol": "HPEX_USDT_PERP",
+    "sortino": 95.94157098862144,
+    "volatility": 0.023729024255184392,
+    "inverseVolWeight": 0.8017012779725771
+  },
+  "short": {
+    "symbol": "UP_USDT_PERP",
+    "sortino": -0.8395609911691024,
+    "volatility": 0.09593399733455069,
+    "inverseVolWeight": 0.198298722027423
+  }
+}
