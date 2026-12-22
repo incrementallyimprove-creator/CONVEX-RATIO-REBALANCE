@@ -127,13 +127,14 @@ try {
   const result = await runSortinoLiveDeploy({ getRequest, postRequest, now, statePath, attemptStatePath, successStatePath, signalSnapshotPath });
   assert.equal(result.ok, true);
   assert.equal(result.executionMode, "LIVE_SORTINO_PORTFOLIO");
-  assert.equal(result.leverageOneX, true);
+  assert.equal(result.leverageFiveX, true);
+  assert.equal(result.leverage, 5);
   assert.equal(result.crossMargin, true);
   assert.equal(result.positionCountVerified, 2);
   assert.equal(result.botInteractions, 0);
   assert.equal(transferCount, 1);
   assert.equal(futuresFree > 0, true);
-  assert.equal(["AAA_USDT_PERP", "CCC_USDT_PERP"].every(symbol => settings.get(symbol).leverage === "1" && settings.get(symbol).margin === "CROSS"), true);
+  assert.equal(["AAA_USDT_PERP", "CCC_USDT_PERP"].every(symbol => settings.get(symbol).leverage === "5" && settings.get(symbol).margin === "CROSS"), true);
   assert.equal(orders.size, 2);
   assert.equal(candleRequests, 0, "valid daily signal snapshot should avoid a duplicate full-universe scan");
   assert.equal((await readFile(attemptStatePath, "utf8")).trim(), "2026-12-22");
