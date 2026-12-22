@@ -329,7 +329,7 @@ export async function runSortinoLiveDeploy({
   }
 
   await mkdir(dirname(successStatePath), { recursive: true });
-  await writeFile(successStatePath, dayKey + "\\n", "utf8");
+  await writeFile(successStatePath, dayKey + "\n", "utf8");
   return {
     ok: true, skipped: false, executionMode: "LIVE_SORTINO_PORTFOLIO",
     signalAsOfUtc: signal.asOfUtc,
