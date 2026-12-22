@@ -12,6 +12,13 @@ function requireResult(payload, label) {
   return payload.data;
 }
 
+function readLeverage(payload, symbol, label) {
+  const data = requireResult(payload, label);
+  const row = data.leverage !== undefined ? data
+    : Array.isArray(data.leverages) ? data.leverages.find(item => item?.symbol === symbol) : null;
+  return row?.leverage;
+}
+
 export async function configureSortinoAccount({ getRequest, postRequest, symbols }) {
   if (typeof getRequest !== "function" || typeof postRequest !== "function") {
     throw new Error("Separate read-only GET and allowlisted POST request functions are required");
@@ -27,7 +34,7 @@ export async function configureSortinoAccount({ getRequest, postRequest, symbols
       getRequest({ method: "GET", path: LEVERAGE_PATH, query: { symbol }, signed: true }),
       getRequest({ method: "GET", path: MARGIN_PATH, query: { symbol }, signed: true }),
     ]);
-    const leverage = requireResult(levBefore, "leverage").leverage;
+    const leverage = readLeverage(levBefore, symbol, "leverage");
     const marginMode = requireResult(marginBefore, "margin mode").isolatedMode;
     if (!["string", "number"].includes(typeof leverage) || !Number.isFinite(Number(leverage))) {
       throw new Error("Unrecognized leverage response; account settings left unchanged");
@@ -56,7 +63,7 @@ export async function configureSortinoAccount({ getRequest, postRequest, symbols
       getRequest({ method: "GET", path: LEVERAGE_PATH, query: { symbol }, signed: true }),
       getRequest({ method: "GET", path: MARGIN_PATH, query: { symbol }, signed: true }),
     ]);
-    const verifiedLeverage = requireResult(levAfter, "leverage verification").leverage;
+    const verifiedLeverage = readLeverage(levAfter, symbol, "leverage verification");
     const verifiedMargin = requireResult(marginAfter, "margin verification").isolatedMode;
     if (Number(verifiedLeverage) !== 1 || verifiedMargin !== "CROSS") {
       throw new Error("Pionex did not confirm 1x cross-margin settings; trading must remain disabled");
