@@ -41,7 +41,7 @@ jobs:
           node --check sortino-strategy.mjs
           node --check sortino-monitor.mjs
           node --check sortino-account-preflight.mjs
-      - name: Read positions, position mode, selected-symbol leverage and cross-margin mode (bots excluded)
+      - name: Read positions, position mode, selected-symbol leverage, cross-margin mode and trigger-order shape (bots excluded)
         env:
           SORTINO_LONG_SYMBOL: HPEX_USDT_PERP
           SORTINO_SHORT_SYMBOL: UP_USDT_PERP
