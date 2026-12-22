@@ -33,5 +33,13 @@ jobs:
           node --check pionex-api.mjs
           node --check combo-discovery.mjs
           node --check combo-discovery.test.mjs
+          node --check sortino-strategy.mjs
+          node --check sortino-monitor.mjs
+          node --check sortino-strategy.test.mjs
+          node --check sortino-monitor.test.mjs
       - name: Regression tests
-        run: node combo-discovery.test.mjs
+        run: |
+          node combo-discovery.test.mjs
+          node pionex-frontend-trace.test.mjs
+          node sortino-strategy.test.mjs
+          node sortino-monitor.test.mjs
