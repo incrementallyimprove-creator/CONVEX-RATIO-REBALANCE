@@ -76,7 +76,7 @@ const getRequest = async ({ path, query = {} }) => {
     })).reverse() } };
   }
   if (path === "/api/v1/market/indexes") {
-    return { result: true, data: { indexes: [{ symbol: query.symbol, markPrice: "10", updateTime: Date.now() }] } };
+    return { result: true, data: { indexes: symbols.map(symbol => ({ symbol, markPrice: "10", updateTime: Date.now() })) } };
   }
   if (path === "/api/v1/account/balances") return { result: true, data: { balances: [{ coin: "USDT", free: String(mainFree) }] } };
   if (path === "/uapi/v1/account/balances") return { result: true, data: { balances: [{ coin: "USDT", free: String(futuresFree) }] } };
