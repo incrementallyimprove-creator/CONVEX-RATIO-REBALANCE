@@ -116,6 +116,2281 @@
       "symbol": "SMCIX_USDT_PERP",
       "sortino": 6.0782975525467196,
       "volatility": 0.04344725991932568
+    },
+    {
+      "symbol": "CRWVX_USDT_PERP",
+      "sortino": 5.772159644046173,
+      "volatility": 0.068890741086549
+    },
+    {
+      "symbol": "ONX_USDT_PERP",
+      "sortino": 5.723965699043156,
+      "volatility": 0.039807728478590994
+    },
+    {
+      "symbol": "AMDX_USDT_PERP",
+      "sortino": 5.694071571363944,
+      "volatility": 0.04725808208019274
+    },
+    {
+      "symbol": "MRVLX_USDT_PERP",
+      "sortino": 5.28484117707638,
+      "volatility": 0.03683120756378724
+    },
+    {
+      "symbol": "3SOXXX_USDT_PERP",
+      "sortino": 5.183349020487433,
+      "volatility": 0.03929005357246301
+    },
+    {
+      "symbol": "ARX_USDT_PERP",
+      "sortino": 5.135760412007447,
+      "volatility": 0.10246634789177206
+    },
+    {
+      "symbol": "BEX_USDT_PERP",
+      "sortino": 5.024017120236975,
+      "volatility": 0.04174841297340587
+    },
+    {
+      "symbol": "URAX_USDT_PERP",
+      "sortino": 4.991228923095573,
+      "volatility": 0.01915925509117648
+    },
+    {
+      "symbol": "ASTSX_USDT_PERP",
+      "sortino": 4.820871070606032,
+      "volatility": 0.07616795545524273
+    },
+    {
+      "symbol": "USUAL_USDT_PERP",
+      "sortino": 4.763874593734874,
+      "volatility": 0.026684154929071387
+    },
+    {
+      "symbol": "SOXXX_USDT_PERP",
+      "sortino": 4.592978732629358,
+      "volatility": 0.039571607697089055
+    },
+    {
+      "symbol": "ONDSX_USDT_PERP",
+      "sortino": 4.498109989872018,
+      "volatility": 0.055633738577161584
+    },
+    {
+      "symbol": "EDGE_USDT_PERP",
+      "sortino": 3.88685479039826,
+      "volatility": 0.07330905648095545
+    },
+    {
+      "symbol": "KERNEL_USDT_PERP",
+      "sortino": 3.849383982923976,
+      "volatility": 0.034809754336507896
+    },
+    {
+      "symbol": "NOKX_USDT_PERP",
+      "sortino": 3.726443573550959,
+      "volatility": 0.023118440383200333
+    },
+    {
+      "symbol": "3SITMX_USDT_PERP",
+      "sortino": 3.6583237863499236,
+      "volatility": 0.06645676242306198
+    },
+    {
+      "symbol": "METAX_USDT_PERP",
+      "sortino": 3.5727106686888073,
+      "volatility": 0.01636017748720794
+    },
+    {
+      "symbol": "DELLX_USDT_PERP",
+      "sortino": 3.2255739556433825,
+      "volatility": 0.04462190988742335
+    },
+    {
+      "symbol": "LIGHT_USDT_PERP",
+      "sortino": 3.206675917145825,
+      "volatility": 0.020310699096031816
+    },
+    {
+      "symbol": "HIMSX_USDT_PERP",
+      "sortino": 3.1604741001964514,
+      "volatility": 0.02703379361932803
+    },
+    {
+      "symbol": "FLNCX_USDT_PERP",
+      "sortino": 3.110266613640497,
+      "volatility": 0.07329262293956254
+    },
+    {
+      "symbol": "IONQX_USDT_PERP",
+      "sortino": 2.8951615795817798,
+      "volatility": 0.058278978503930365
+    },
+    {
+      "symbol": "WDCX_USDT_PERP",
+      "sortino": 2.806001531553285,
+      "volatility": 0.049688569666430926
+    },
+    {
+      "symbol": "KII_USDT_PERP",
+      "sortino": 2.761604706385532,
+      "volatility": 0.03168400750110238
+    },
+    {
+      "symbol": "CSCOX_USDT_PERP",
+      "sortino": 2.6789686830716093,
+      "volatility": 0.022185701173655717
+    },
+    {
+      "symbol": "TXNX_USDT_PERP",
+      "sortino": 2.656316543227443,
+      "volatility": 0.03148607054883275
+    },
+    {
+      "symbol": "RGTIX_USDT_PERP",
+      "sortino": 2.632340283862002,
+      "volatility": 0.07335203526421584
+    },
+    {
+      "symbol": "CRDOX_USDT_PERP",
+      "sortino": 2.561479518520279,
+      "volatility": 0.058209284387721875
+    },
+    {
+      "symbol": "币安人生_USDT_PERP",
+      "sortino": 2.560438409657413,
+      "volatility": 0.02029345753671633
+    },
+    {
+      "symbol": "SOXLX_USDT_PERP",
+      "sortino": 2.386370968439651,
+      "volatility": 0.10350358294917944
+    },
+    {
+      "symbol": "KAT_USDT_PERP",
+      "sortino": 2.359558748229569,
+      "volatility": 0.08391065400679569
+    },
+    {
+      "symbol": "USELESS_USDT_PERP",
+      "sortino": 2.288150286948965,
+      "volatility": 0.10755002473434618
+    },
+    {
+      "symbol": "ANTHROPIC_USDT_PERP",
+      "sortino": 2.1827529675775157,
+      "volatility": 0.04772132132649388
+    },
+    {
+      "symbol": "ANT_USDT_PERP",
+      "sortino": 2.1786587672934776,
+      "volatility": 0.047729808579970834
+    },
+    {
+      "symbol": "XDP_USDT_PERP",
+      "sortino": 2.0661247817462947,
+      "volatility": 0.08502783195265412
+    },
+    {
+      "symbol": "MOONSHOT_USDT_PERP",
+      "sortino": 2.061984060728171,
+      "volatility": 0.004718333061578836
+    },
+    {
+      "symbol": "FIL_USDT_PERP",
+      "sortino": 2.04982608045092,
+      "volatility": 0.048770704816407426
+    },
+    {
+      "symbol": "INTCX_USDT_PERP",
+      "sortino": 2.0381593365229125,
+      "volatility": 0.030694566410689794
+    },
+    {
+      "symbol": "LINK_USDT_PERP",
+      "sortino": 2.0058510617930003,
+      "volatility": 0.03284099236868401
+    },
+    {
+      "symbol": "NOT_USDT_PERP",
+      "sortino": 1.9808745453209837,
+      "volatility": 0.13464484143223368
+    },
+    {
+      "symbol": "WTI_USDT_PERP",
+      "sortino": 1.9382321533710156,
+      "volatility": 0.016758369214586438
+    },
+    {
+      "symbol": "HYUNDAI_USDT_PERP",
+      "sortino": 1.9090321878995278,
+      "volatility": 0.05723398820035399
+    },
+    {
+      "symbol": "CPERX_USDT_PERP",
+      "sortino": 1.8985076888451562,
+      "volatility": 0.011983940411186972
+    },
+    {
+      "symbol": "MOSX_USDT_PERP",
+      "sortino": 1.862765019192776,
+      "volatility": 0.016997962775115096
+    },
+    {
+      "symbol": "GSGX_USDT_PERP",
+      "sortino": 1.8421558921246848,
+      "volatility": 0.009592813551128412
+    },
+    {
+      "symbol": "VVV_USDT_PERP",
+      "sortino": 1.7916035714684537,
+      "volatility": 0.056066058856280375
+    },
+    {
+      "symbol": "BRENTOIL_USDT_PERP",
+      "sortino": 1.7865633552609914,
+      "volatility": 0.01761393796922947
+    },
+    {
+      "symbol": "PENGX_USDT_PERP",
+      "sortino": 1.783235245605637,
+      "volatility": 0.04857328459304922
+    },
+    {
+      "symbol": "CATI_USDT_PERP",
+      "sortino": 1.7823245193688553,
+      "volatility": 0.039056161023513176
+    },
+    {
+      "symbol": "AXTIX_USDT_PERP",
+      "sortino": 1.7730839430204655,
+      "volatility": 0.0683108515311736
+    },
+    {
+      "symbol": "SPCX_USDT_PERP",
+      "sortino": 1.7296676545425231,
+      "volatility": 0.013900943647088805
+    },
+    {
+      "symbol": "ANTOX_USDT_PERP",
+      "sortino": 1.7129376255693647,
+      "volatility": 0.10822358797284244
+    },
+    {
+      "symbol": "BASED_USDT_PERP",
+      "sortino": 1.6863252958637014,
+      "volatility": 0.10694237770621194
+    },
+    {
+      "symbol": "SMHX_USDT_PERP",
+      "sortino": 1.6671199349179424,
+      "volatility": 0.03297551039463892
+    },
+    {
+      "symbol": "QQQX_USDT_PERP",
+      "sortino": 1.6307926882635402,
+      "volatility": 0.017658932374535277
+    },
+    {
+      "symbol": "CC_USDT_PERP",
+      "sortino": 1.6281511159624966,
+      "volatility": 0.030684873860259504
+    },
+    {
+      "symbol": "TQQQX_USDT_PERP",
+      "sortino": 1.609199092876883,
+      "volatility": 0.05254053584177105
+    },
+    {
+      "symbol": "PHA_USDT_PERP",
+      "sortino": 1.5329948752872093,
+      "volatility": 0.04333983930917748
+    },
+    {
+      "symbol": "BMNRX_USDT_PERP",
+      "sortino": 1.499216118315297,
+      "volatility": 0.052277915934581566
+    },
+    {
+      "symbol": "XMR_USDT_PERP",
+      "sortino": 1.4846136588776881,
+      "volatility": 0.029045689122372983
+    },
+    {
+      "symbol": "NFLXX_USDT_PERP",
+      "sortino": 1.4836955643401495,
+      "volatility": 0.015167120149822315
+    },
+    {
+      "symbol": "ASMLX_USDT_PERP",
+      "sortino": 1.4746617381086649,
+      "volatility": 0.02890661783104025
+    },
+    {
+      "symbol": "TSMX_USDT_PERP",
+      "sortino": 1.4332651003232548,
+      "volatility": 0.029386882827698014
+    },
+    {
+      "symbol": "USOX_USDT_PERP",
+      "sortino": 1.4246545025458692,
+      "volatility": 0.01879115814366575
+    },
+    {
+      "symbol": "BNOX_USDT_PERP",
+      "sortino": 1.4027175676957846,
+      "volatility": 0.020891235410711896
+    },
+    {
+      "symbol": "OPENAI_USDT_PERP",
+      "sortino": 1.3826306371860015,
+      "volatility": 0.02709969368220282
+    },
+    {
+      "symbol": "STXX_USDT_PERP",
+      "sortino": 1.3372208957095884,
+      "volatility": 0.05777959655098843
+    },
+    {
+      "symbol": "BLUAI_USDT_PERP",
+      "sortino": 1.3036992433869479,
+      "volatility": 0.03414502091599451
+    },
+    {
+      "symbol": "FARTCOIN_USDT_PERP",
+      "sortino": 1.2913183371315113,
+      "volatility": 0.05180272247638022
+    },
+    {
+      "symbol": "AMZNX_USDT_PERP",
+      "sortino": 1.2859068993061196,
+      "volatility": 0.017476389922736087
+    },
+    {
+      "symbol": "UNHX_USDT_PERP",
+      "sortino": 1.2837552862880248,
+      "volatility": 0.01202401416551325
+    },
+    {
+      "symbol": "NVDAX_USDT_PERP",
+      "sortino": 1.2770958485364317,
+      "volatility": 0.04159592908580758
+    },
+    {
+      "symbol": "KAVA_USDT_PERP",
+      "sortino": 1.2751669659978753,
+      "volatility": 0.04777661422116216
+    },
+    {
+      "symbol": "QCOMX_USDT_PERP",
+      "sortino": 1.271092166801595,
+      "volatility": 0.03911650155493012
+    },
+    {
+      "symbol": "MSFTX_USDT_PERP",
+      "sortino": 1.269705155873124,
+      "volatility": 0.019673887390866774
+    },
+    {
+      "symbol": "NVDLX_USDT_PERP",
+      "sortino": 1.2658979684890719,
+      "volatility": 0.08061912633754956
+    },
+    {
+      "symbol": "MANTA_USDT_PERP",
+      "sortino": 1.2649108912249356,
+      "volatility": 0.03167117750571113
+    },
+    {
+      "symbol": "GOOGLX_USDT_PERP",
+      "sortino": 1.2642694910654173,
+      "volatility": 0.020877612224687515
+    },
+    {
+      "symbol": "XPT_USDT_PERP",
+      "sortino": 1.253073716851057,
+      "volatility": 0.010694934300721704
+    },
+    {
+      "symbol": "NBISX_USDT_PERP",
+      "sortino": 1.2095901092419168,
+      "volatility": 0.055931722655806516
+    },
+    {
+      "symbol": "AERO_USDT_PERP",
+      "sortino": 1.1915461063512514,
+      "volatility": 0.059371899210964786
+    },
+    {
+      "symbol": "ENA_USDT_PERP",
+      "sortino": 1.1887872185537876,
+      "volatility": 0.07322245326523759
+    },
+    {
+      "symbol": "UNI_USDT_PERP",
+      "sortino": 1.1608632776890746,
+      "volatility": 0.044133197737520224
+    },
+    {
+      "symbol": "IRENX_USDT_PERP",
+      "sortino": 1.154647435388949,
+      "volatility": 0.05325069566723088
+    },
+    {
+      "symbol": "GLWX_USDT_PERP",
+      "sortino": 1.149454148235597,
+      "volatility": 0.03663990747721001
+    },
+    {
+      "symbol": "FLOKI_USDT_PERP",
+      "sortino": 1.1489212210019766,
+      "volatility": 0.03777553172150837
+    },
+    {
+      "symbol": "LIT_USDT_PERP",
+      "sortino": 1.1362160650334463,
+      "volatility": 0.05186174254641938
+    },
+    {
+      "symbol": "HOODX_USDT_PERP",
+      "sortino": 1.1353847904189025,
+      "volatility": 0.03871919389861421
+    },
+    {
+      "symbol": "PEPE_USDT_PERP",
+      "sortino": 1.12607746684963,
+      "volatility": 0.036470853542365615
+    },
+    {
+      "symbol": "SNX_USDT_PERP",
+      "sortino": 1.1161560444217198,
+      "volatility": 0.019760505721250706
+    },
+    {
+      "symbol": "ALABX_USDT_PERP",
+      "sortino": 1.1093714695603736,
+      "volatility": 0.06552645922261509
+    },
+    {
+      "symbol": "OPEN_USDT_PERP",
+      "sortino": 1.100771205741613,
+      "volatility": 0.05868371875741991
+    },
+    {
+      "symbol": "FOGO_USDT_PERP",
+      "sortino": 1.0920540253197952,
+      "volatility": 0.04529384911020481
+    },
+    {
+      "symbol": "TAO_USDT_PERP",
+      "sortino": 1.0757217302882387,
+      "volatility": 0.04689275812344953
+    },
+    {
+      "symbol": "RAY_USDT_PERP",
+      "sortino": 1.059764436280506,
+      "volatility": 0.05053899935986794
+    },
+    {
+      "symbol": "ALLO_USDT_PERP",
+      "sortino": 1.0277650441619777,
+      "volatility": 0.05862095522638928
+    },
+    {
+      "symbol": "MARSCOIN_USDT_PERP",
+      "sortino": 1.0208850147571336,
+      "volatility": 0.06804039155005823
+    },
+    {
+      "symbol": "CT_USDT_PERP",
+      "sortino": 1.0127644907653983,
+      "volatility": 0.02367415513289251
+    },
+    {
+      "symbol": "SPYX_USDT_PERP",
+      "sortino": 0.9988431323951665,
+      "volatility": 0.014065514265984676
+    },
+    {
+      "symbol": "牛来_USDT_PERP",
+      "sortino": 0.9843378663577372,
+      "volatility": 0.036099230308327075
+    },
+    {
+      "symbol": "APR_USDT_PERP",
+      "sortino": 0.9622082233986645,
+      "volatility": 0.0708226415231306
+    },
+    {
+      "symbol": "CRV_USDT_PERP",
+      "sortino": 0.9614470557398286,
+      "volatility": 0.034943526225181994
+    },
+    {
+      "symbol": "EGLD_USDT_PERP",
+      "sortino": 0.9587880883965698,
+      "volatility": 0.13452148018492416
+    },
+    {
+      "symbol": "FLUID_USDT_PERP",
+      "sortino": 0.9353620128999619,
+      "volatility": 0.08453194026951096
+    },
+    {
+      "symbol": "AAX_USDT_PERP",
+      "sortino": 0.9337595626681359,
+      "volatility": 0.020953718357919336
+    },
+    {
+      "symbol": "COHRX_USDT_PERP",
+      "sortino": 0.9193113142117841,
+      "volatility": 0.041365892338174115
+    },
+    {
+      "symbol": "WLD_USDT_PERP",
+      "sortino": 0.9144953651646434,
+      "volatility": 0.08520340013944316
+    },
+    {
+      "symbol": "VET_USDT_PERP",
+      "sortino": 0.9131775051032895,
+      "volatility": 0.05909037784513279
+    },
+    {
+      "symbol": "LRCXX_USDT_PERP",
+      "sortino": 0.908267865664724,
+      "volatility": 0.0395397428718436
+    },
+    {
+      "symbol": "CIFRX_USDT_PERP",
+      "sortino": 0.8957455401727392,
+      "volatility": 0.06179071712125346
+    },
+    {
+      "symbol": "NIGHT_USDT_PERP",
+      "sortino": 0.8849269680502639,
+      "volatility": 0.05517971571880991
+    },
+    {
+      "symbol": "BNCX_USDT_PERP",
+      "sortino": 0.8610070979296542,
+      "volatility": 0.04649577406480647
+    },
+    {
+      "symbol": "GWEI_USDT_PERP",
+      "sortino": 0.8508077744032367,
+      "volatility": 0.06231504018452741
+    },
+    {
+      "symbol": "MUX_USDT_PERP",
+      "sortino": 0.8350841963771223,
+      "volatility": 0.039670887950234206
+    },
+    {
+      "symbol": "AUCTION_USDT_PERP",
+      "sortino": 0.8290187161105633,
+      "volatility": 0.022979880623584543
+    },
+    {
+      "symbol": "NMR_USDT_PERP",
+      "sortino": 0.8162565933531868,
+      "volatility": 0.08681295105839429
+    },
+    {
+      "symbol": "XPD_USDT_PERP",
+      "sortino": 0.8042106172345995,
+      "volatility": 0.017523100678391076
+    },
+    {
+      "symbol": "HYPE_USDT_PERP",
+      "sortino": 0.7846432423598664,
+      "volatility": 0.029743522368805425
+    },
+    {
+      "symbol": "ZKSYNC_USDT_PERP",
+      "sortino": 0.7809359112126014,
+      "volatility": 0.03506292536887008
+    },
+    {
+      "symbol": "HUMA_USDT_PERP",
+      "sortino": 0.7806001150377028,
+      "volatility": 0.030373182884662706
+    },
+    {
+      "symbol": "BEAT_USDT_PERP",
+      "sortino": 0.7686226534322421,
+      "volatility": 0.04730570581033724
+    },
+    {
+      "symbol": "IBMX_USDT_PERP",
+      "sortino": 0.7641573512487861,
+      "volatility": 0.015583681017914157
+    },
+    {
+      "symbol": "CFG_USDT_PERP",
+      "sortino": 0.7617509083541445,
+      "volatility": 0.09985724886819951
+    },
+    {
+      "symbol": "SPX_USDT_PERP",
+      "sortino": 0.7573076975213663,
+      "volatility": 0.03839413739704526
+    },
+    {
+      "symbol": "CAKE_USDT_PERP",
+      "sortino": 0.752144049148002,
+      "volatility": 0.015073391519972595
+    },
+    {
+      "symbol": "VIRTUAL_USDT_PERP",
+      "sortino": 0.7509511590966396,
+      "volatility": 0.0794322844079458
+    },
+    {
+      "symbol": "AR_USDT_PERP",
+      "sortino": 0.7475335298597364,
+      "volatility": 0.050296569037206945
+    },
+    {
+      "symbol": "ORDI_USDT_PERP",
+      "sortino": 0.7337373267159472,
+      "volatility": 0.04560074718499792
+    },
+    {
+      "symbol": "BARD_USDT_PERP",
+      "sortino": 0.7239164043203217,
+      "volatility": 0.09372218430043039
+    },
+    {
+      "symbol": "ETH_USDT_PERP",
+      "sortino": 0.7026506540936515,
+      "volatility": 0.03656883042248658
+    },
+    {
+      "symbol": "NTRX_USDT_PERP",
+      "sortino": 0.7010824353499766,
+      "volatility": 0.012389383021964386
+    },
+    {
+      "symbol": "GIGGLE_USDT_PERP",
+      "sortino": 0.6999090889642641,
+      "volatility": 0.03791158145243564
+    },
+    {
+      "symbol": "YFI_USDT_PERP",
+      "sortino": 0.6952830196139702,
+      "volatility": 0.034323571792036316
+    },
+    {
+      "symbol": "FF_USDT_PERP",
+      "sortino": 0.6951313209265755,
+      "volatility": 0.09942371731371606
+    },
+    {
+      "symbol": "EIGEN_USDT_PERP",
+      "sortino": 0.6951010165513531,
+      "volatility": 0.07249191948761333
+    },
+    {
+      "symbol": "BANK_USDT_PERP",
+      "sortino": 0.6891815457510125,
+      "volatility": 0.08911179986037138
+    },
+    {
+      "symbol": "GPS_USDT_PERP",
+      "sortino": 0.6841667193528492,
+      "volatility": 0.021567290989425395
+    },
+    {
+      "symbol": "DODO_USDT_PERP",
+      "sortino": 0.6815184446719822,
+      "volatility": 0.06995248344822136
+    },
+    {
+      "symbol": "RKLBX_USDT_PERP",
+      "sortino": 0.6548647043437384,
+      "volatility": 0.038512392242343166
+    },
+    {
+      "symbol": "ALT_USDT_PERP",
+      "sortino": 0.639068074417207,
+      "volatility": 0.03192797238305664
+    },
+    {
+      "symbol": "BREV_USDT_PERP",
+      "sortino": 0.6315048168177422,
+      "volatility": 0.0290748168283959
+    },
+    {
+      "symbol": "MRNAX_USDT_PERP",
+      "sortino": 0.6267931165514293,
+      "volatility": 0.047030988507613704
+    },
+    {
+      "symbol": "AAVE_USDT_PERP",
+      "sortino": 0.6264515064265566,
+      "volatility": 0.03514555314720302
+    },
+    {
+      "symbol": "CLO_USDT_PERP",
+      "sortino": 0.6245721194625339,
+      "volatility": 0.48452010004619855
+    },
+    {
+      "symbol": "COLLECT_USDT_PERP",
+      "sortino": 0.6172164110482338,
+      "volatility": 0.049166286546437975
+    },
+    {
+      "symbol": "OGN_USDT_PERP",
+      "sortino": 0.6156674757402619,
+      "volatility": 0.03470896303223057
+    },
+    {
+      "symbol": "MPX_USDT_PERP",
+      "sortino": 0.6136776947776049,
+      "volatility": 0.028469824473139012
+    },
+    {
+      "symbol": "RUNE_USDT_PERP",
+      "sortino": 0.6082498583174405,
+      "volatility": 0.02863099981771736
+    },
+    {
+      "symbol": "LDO_USDT_PERP",
+      "sortino": 0.6031900030993901,
+      "volatility": 0.05923872573249806
+    },
+    {
+      "symbol": "UAI_USDT_PERP",
+      "sortino": 0.5993470532439398,
+      "volatility": 0.024723660647843523
+    },
+    {
+      "symbol": "ENSO_USDT_PERP",
+      "sortino": 0.5975994901656476,
+      "volatility": 0.031008030347972938
+    },
+    {
+      "symbol": "SENT_USDT_PERP",
+      "sortino": 0.5964508821058627,
+      "volatility": 0.08192081621672427
+    },
+    {
+      "symbol": "TWT_USDT_PERP",
+      "sortino": 0.5931532712706441,
+      "volatility": 0.034345849811458246
+    },
+    {
+      "symbol": "PUMP_USDT_PERP",
+      "sortino": 0.5781511964861434,
+      "volatility": 0.05698660732462775
+    },
+    {
+      "symbol": "SAHARA_USDT_PERP",
+      "sortino": 0.5709087091514464,
+      "volatility": 0.0257538051605111
+    },
+    {
+      "symbol": "KLACX_USDT_PERP",
+      "sortino": 0.5708354848366528,
+      "volatility": 0.039914853453943674
+    },
+    {
+      "symbol": "EWJX_USDT_PERP",
+      "sortino": 0.5657061751886494,
+      "volatility": 0.014225634707864575
+    },
+    {
+      "symbol": "APT_USDT_PERP",
+      "sortino": 0.5607274545011088,
+      "volatility": 0.04319601211481186
+    },
+    {
+      "symbol": "ADA_USDT_PERP",
+      "sortino": 0.558717842635325,
+      "volatility": 0.032369826460323894
+    },
+    {
+      "symbol": "KGEN_USDT_PERP",
+      "sortino": 0.5445593301072711,
+      "volatility": 0.028012349325105088
+    },
+    {
+      "symbol": "CVXX_USDT_PERP",
+      "sortino": 0.5326742947210001,
+      "volatility": 0.01709505572974975
+    },
+    {
+      "symbol": "MMT_USDT_PERP",
+      "sortino": 0.5322871173165928,
+      "volatility": 0.1284747020542802
+    },
+    {
+      "symbol": "DRAMX_USDT_PERP",
+      "sortino": 0.524077916181537,
+      "volatility": 0.041469432306297696
+    },
+    {
+      "symbol": "AIXBT_USDT_PERP",
+      "sortino": 0.521428403465869,
+      "volatility": 0.04310430208901829
+    },
+    {
+      "symbol": "PEOPLE_USDT_PERP",
+      "sortino": 0.5212407350195045,
+      "volatility": 0.03306566278872745
+    },
+    {
+      "symbol": "AAPLX_USDT_PERP",
+      "sortino": 0.5190692024379091,
+      "volatility": 0.013447755843905493
+    },
+    {
+      "symbol": "UB_USDT_PERP",
+      "sortino": 0.5166446978500785,
+      "volatility": 0.06242611711756061
+    },
+    {
+      "symbol": "CRCLX_USDT_PERP",
+      "sortino": 0.5124950850503434,
+      "volatility": 0.042453658268638096
+    },
+    {
+      "symbol": "PLAY_USDT_PERP",
+      "sortino": 0.5115575671887542,
+      "volatility": 0.02377868671817112
+    },
+    {
+      "symbol": "ARB_USDT_PERP",
+      "sortino": 0.5097031631225283,
+      "volatility": 0.037569751546805585
+    },
+    {
+      "symbol": "GMX_USDT_PERP",
+      "sortino": 0.5016100882596337,
+      "volatility": 0.03947367431238591
+    },
+    {
+      "symbol": "INJ_USDT_PERP",
+      "sortino": 0.4974547518953221,
+      "volatility": 0.0318459839061987
+    },
+    {
+      "symbol": "LTC_USDT_PERP",
+      "sortino": 0.49618026313046215,
+      "volatility": 0.028836646003490538
+    },
+    {
+      "symbol": "XTZ_USDT_PERP",
+      "sortino": 0.49493059073447115,
+      "volatility": 0.028320269003311683
+    },
+    {
+      "symbol": "TAKE_USDT_PERP",
+      "sortino": 0.4814260479148032,
+      "volatility": 0.10266043473299223
+    },
+    {
+      "symbol": "AIGENSYN_USDT_PERP",
+      "sortino": 0.48067841192140587,
+      "volatility": 0.02552162960544193
+    },
+    {
+      "symbol": "RIVER_USDT_PERP",
+      "sortino": 0.47989926366232555,
+      "volatility": 0.10571439592902247
+    },
+    {
+      "symbol": "STRK_USDT_PERP",
+      "sortino": 0.4684820042047553,
+      "volatility": 0.10969165084971191
+    },
+    {
+      "symbol": "ICNT_USDT_PERP",
+      "sortino": 0.4633558755921157,
+      "volatility": 0.07599631909563874
+    },
+    {
+      "symbol": "BONK_USDT_PERP",
+      "sortino": 0.46035154034487097,
+      "volatility": 0.03725313655139795
+    },
+    {
+      "symbol": "2Z_USDT_PERP",
+      "sortino": 0.4584334259670541,
+      "volatility": 0.03476796977218512
+    },
+    {
+      "symbol": "CF_USDT_PERP",
+      "sortino": 0.4535529698286543,
+      "volatility": 0.014300216293553334
+    },
+    {
+      "symbol": "POLYX_USDT_PERP",
+      "sortino": 0.44920108789173896,
+      "volatility": 0.030070320486909677
+    },
+    {
+      "symbol": "SPK_USDT_PERP",
+      "sortino": 0.4467119953306783,
+      "volatility": 0.05011228425294325
+    },
+    {
+      "symbol": "CLANKER_USDT_PERP",
+      "sortino": 0.44583483106851474,
+      "volatility": 0.02516603620776482
+    },
+    {
+      "symbol": "PROVE_USDT_PERP",
+      "sortino": 0.44548491445963784,
+      "volatility": 0.05143223909765797
+    },
+    {
+      "symbol": "AMATX_USDT_PERP",
+      "sortino": 0.44489180687021274,
+      "volatility": 0.03628605836299331
+    },
+    {
+      "symbol": "SOL_USDT_PERP",
+      "sortino": 0.4324690852547634,
+      "volatility": 0.029012952848379434
+    },
+    {
+      "symbol": "ETHFI_USDT_PERP",
+      "sortino": 0.40817605053258466,
+      "volatility": 0.04204671943576516
+    },
+    {
+      "symbol": "BOME_USDT_PERP",
+      "sortino": 0.40122604984864624,
+      "volatility": 0.040451847331586334
+    },
+    {
+      "symbol": "CYS_USDT_PERP",
+      "sortino": 0.3983436222770231,
+      "volatility": 0.1014743362690211
+    },
+    {
+      "symbol": "APE_USDT_PERP",
+      "sortino": 0.39458394904599453,
+      "volatility": 0.03915426710606802
+    },
+    {
+      "symbol": "ONT_USDT_PERP",
+      "sortino": 0.3771240182717452,
+      "volatility": 0.03829254226468692
+    },
+    {
+      "symbol": "MERL_USDT_PERP",
+      "sortino": 0.37112504311027555,
+      "volatility": 0.027819651693007083
+    },
+    {
+      "symbol": "GAS_USDT_PERP",
+      "sortino": 0.3692138506804561,
+      "volatility": 0.032256933716254356
+    },
+    {
+      "symbol": "ETC_USDT_PERP",
+      "sortino": 0.36060748028620526,
+      "volatility": 0.03538016344342229
+    },
+    {
+      "symbol": "COAI_USDT_PERP",
+      "sortino": 0.35731292731571296,
+      "volatility": 0.04275023189353607
+    },
+    {
+      "symbol": "WAL_USDT_PERP",
+      "sortino": 0.3555700141531005,
+      "volatility": 0.05867274860420808
+    },
+    {
+      "symbol": "PENGU_USDT_PERP",
+      "sortino": 0.35534144092013026,
+      "volatility": 0.03551484335017863
+    },
+    {
+      "symbol": "DASH_USDT_PERP",
+      "sortino": 0.3545873444702065,
+      "volatility": 0.03220115956960284
+    },
+    {
+      "symbol": "DOGE_USDT_PERP",
+      "sortino": 0.3502363009215821,
+      "volatility": 0.03677298620099607
+    },
+    {
+      "symbol": "TTEX_USDT_PERP",
+      "sortino": 0.34957265310762076,
+      "volatility": 0.016289444762129384
+    },
+    {
+      "symbol": "BROCCOLI_USDT_PERP",
+      "sortino": 0.34857752732257685,
+      "volatility": 0.028582475241712074
+    },
+    {
+      "symbol": "TUT_USDT_PERP",
+      "sortino": 0.3347057932027876,
+      "volatility": 0.0541627134293434
+    },
+    {
+      "symbol": "SNDKX_USDT_PERP",
+      "sortino": 0.33398848744512855,
+      "volatility": 0.0687585770425425
+    },
+    {
+      "symbol": "8SNDKX_USDT_PERP",
+      "sortino": 0.33362431594304626,
+      "volatility": 0.06882297631122268
+    },
+    {
+      "symbol": "LA_USDT_PERP",
+      "sortino": 0.3238003719971388,
+      "volatility": 0.036248379349547874
+    },
+    {
+      "symbol": "MAGIC_USDT_PERP",
+      "sortino": 0.3226246192911211,
+      "volatility": 0.038685821327124476
+    },
+    {
+      "symbol": "ZRO_USDT_PERP",
+      "sortino": 0.3219061173981089,
+      "volatility": 0.05755430049076882
+    },
+    {
+      "symbol": "ERA_USDT_PERP",
+      "sortino": 0.3143012575454037,
+      "volatility": 0.03762276082868711
+    },
+    {
+      "symbol": "NEO_USDT_PERP",
+      "sortino": 0.31268171715069953,
+      "volatility": 0.02829584782603132
+    },
+    {
+      "symbol": "COINX_USDT_PERP",
+      "sortino": 0.3038031833396241,
+      "volatility": 0.03299211639508298
+    },
+    {
+      "symbol": "SMSN_USDT_PERP",
+      "sortino": 0.2968211130564769,
+      "volatility": 0.03714926652330941
+    },
+    {
+      "symbol": "LUNA2_USDT_PERP",
+      "sortino": 0.29628459601545376,
+      "volatility": 0.03069823665925668
+    },
+    {
+      "symbol": "USDC_USDT_PERP",
+      "sortino": 0.2912032661989189,
+      "volatility": 0.00032989806424865215
+    },
+    {
+      "symbol": "INIT_USDT_PERP",
+      "sortino": 0.29041368637454174,
+      "volatility": 0.2379915420033269
+    },
+    {
+      "symbol": "MEME_USDT_PERP",
+      "sortino": 0.2895066118938059,
+      "volatility": 0.07063440943788613
+    },
+    {
+      "symbol": "AKT_USDT_PERP",
+      "sortino": 0.2849628555185035,
+      "volatility": 0.030521662334708235
+    },
+    {
+      "symbol": "ALGO_USDT_PERP",
+      "sortino": 0.2781982625852927,
+      "volatility": 0.05874658573313377
+    },
+    {
+      "symbol": "QNT_USDT_PERP",
+      "sortino": 0.27375079563742394,
+      "volatility": 0.038419329830580315
+    },
+    {
+      "symbol": "PONS_USDT_PERP",
+      "sortino": 0.26882958924756983,
+      "volatility": 0.053874654922905135
+    },
+    {
+      "symbol": "STAR_USDT_PERP",
+      "sortino": 0.26869025178588407,
+      "volatility": 0.11153086076180756
+    },
+    {
+      "symbol": "COTI_USDT_PERP",
+      "sortino": 0.2672004700513051,
+      "volatility": 0.04453874746313631
+    },
+    {
+      "symbol": "SAND_USDT_PERP",
+      "sortino": 0.2645085111964086,
+      "volatility": 0.03873945363752071
+    },
+    {
+      "symbol": "ENS_USDT_PERP",
+      "sortino": 0.2633402685128721,
+      "volatility": 0.030875769359993806
+    },
+    {
+      "symbol": "龙虾_USDT_PERP",
+      "sortino": 0.25919670135028067,
+      "volatility": 0.06260382027948458
+    },
+    {
+      "symbol": "CXMTX_USDT_PERP",
+      "sortino": 0.2516144637785006,
+      "volatility": 0.019001655537393407
+    },
+    {
+      "symbol": "URNMX_USDT_PERP",
+      "sortino": 0.25015576230533804,
+      "volatility": 0.01830767637921834
+    },
+    {
+      "symbol": "AVAX_USDT_PERP",
+      "sortino": 0.2501471513127395,
+      "volatility": 0.03136113373140892
+    },
+    {
+      "symbol": "DOS_USDT_PERP",
+      "sortino": 0.24903299544018437,
+      "volatility": 0.04098955060498366
+    },
+    {
+      "symbol": "BAT_USDT_PERP",
+      "sortino": 0.24584875903591608,
+      "volatility": 0.052456371644957187
+    },
+    {
+      "symbol": "NOWX_USDT_PERP",
+      "sortino": 0.23563261516294115,
+      "volatility": 0.0184056618294927
+    },
+    {
+      "symbol": "CFX_USDT_PERP",
+      "sortino": 0.2327190546001327,
+      "volatility": 0.0677530902415174
+    },
+    {
+      "symbol": "BNB_USDT_PERP",
+      "sortino": 0.2309803553905219,
+      "volatility": 0.016729418333915134
+    },
+    {
+      "symbol": "SKHY_USDT_PERP",
+      "sortino": 0.2303660450515138,
+      "volatility": 0.054225821163029195
+    },
+    {
+      "symbol": "AXS_USDT_PERP",
+      "sortino": 0.22327468060097297,
+      "volatility": 0.03228949696940425
+    },
+    {
+      "symbol": "SKHX_USDT_PERP",
+      "sortino": 0.21892462960490813,
+      "volatility": 0.05137097561132288
+    },
+    {
+      "symbol": "PIPPIN_USDT_PERP",
+      "sortino": 0.21595182824325235,
+      "volatility": 0.025549545873823236
+    },
+    {
+      "symbol": "BIO_USDT_PERP",
+      "sortino": 0.2149407494557252,
+      "volatility": 0.06265651849987418
+    },
+    {
+      "symbol": "SKY_USDT_PERP",
+      "sortino": 0.20739581893709455,
+      "volatility": 0.06495641262073426
+    },
+    {
+      "symbol": "SKYAI_USDT_PERP",
+      "sortino": 0.20547778843421352,
+      "volatility": 0.3460018254519461
+    },
+    {
+      "symbol": "ASTER_USDT_PERP",
+      "sortino": 0.20282173265863662,
+      "volatility": 0.023867880381982044
+    },
+    {
+      "symbol": "XPIN_USDT_PERP",
+      "sortino": 0.20125978452950258,
+      "volatility": 0.027274629027206003
+    },
+    {
+      "symbol": "FOLKS_USDT_PERP",
+      "sortino": 0.19886637472430085,
+      "volatility": 0.0526669920351224
+    },
+    {
+      "symbol": "TRADOOR_USDT_PERP",
+      "sortino": 0.19313509941698484,
+      "volatility": 0.029950926740068412
+    },
+    {
+      "symbol": "GRVT_USDT_PERP",
+      "sortino": 0.1928090391388833,
+      "volatility": 0.12422111928470336
+    },
+    {
+      "symbol": "ZKP_USDT_PERP",
+      "sortino": 0.19193461748521265,
+      "volatility": 0.034153238455417644
+    },
+    {
+      "symbol": "AAOIX_USDT_PERP",
+      "sortino": 0.1916812636168023,
+      "volatility": 0.049404828011187625
+    },
+    {
+      "symbol": "KORUX_USDT_PERP",
+      "sortino": 0.19037836036902553,
+      "volatility": 0.09037027484597782
+    },
+    {
+      "symbol": "RAVE_USDT_PERP",
+      "sortino": 0.18799191869340784,
+      "volatility": 0.045456708625773924
+    },
+    {
+      "symbol": "S_USDT_PERP",
+      "sortino": 0.18686376582133823,
+      "volatility": 0.05551391664315655
+    },
+    {
+      "symbol": "KSM_USDT_PERP",
+      "sortino": 0.18245292522719453,
+      "volatility": 0.03676740753212919
+    },
+    {
+      "symbol": "CVX_USDT_PERP",
+      "sortino": 0.18020558274575027,
+      "volatility": 0.032333656330049046
+    },
+    {
+      "symbol": "LAYER_USDT_PERP",
+      "sortino": 0.1800973859248805,
+      "volatility": 0.027086504752522958
+    },
+    {
+      "symbol": "MOVE_USDT_PERP",
+      "sortino": 0.1688777490549927,
+      "volatility": 0.02400814921464591
+    },
+    {
+      "symbol": "TIA_USDT_PERP",
+      "sortino": 0.1618224334848627,
+      "volatility": 0.04784954762966668
+    },
+    {
+      "symbol": "SKL_USDT_PERP",
+      "sortino": 0.16160009654996418,
+      "volatility": 0.02115809944779768
+    },
+    {
+      "symbol": "SLX_USDT_PERP",
+      "sortino": 0.16138721213719098,
+      "volatility": 0.031696789783346474
+    },
+    {
+      "symbol": "GRT_USDT_PERP",
+      "sortino": 0.15980133911494937,
+      "volatility": 0.0335802372355614
+    },
+    {
+      "symbol": "SEI_USDT_PERP",
+      "sortino": 0.15875937374399163,
+      "volatility": 0.03024414150102353
+    },
+    {
+      "symbol": "STABLE_USDT_PERP",
+      "sortino": 0.1550391500437365,
+      "volatility": 0.0398526107196613
+    },
+    {
+      "symbol": "ICP_USDT_PERP",
+      "sortino": 0.15497428535046193,
+      "volatility": 0.04753543376703814
+    },
+    {
+      "symbol": "POPCAT_USDT_PERP",
+      "sortino": 0.15373239983756679,
+      "volatility": 0.038451194305974636
+    },
+    {
+      "symbol": "IOST_USDT_PERP",
+      "sortino": 0.15247218491744924,
+      "volatility": 0.025625936347318072
+    },
+    {
+      "symbol": "BICO_USDT_PERP",
+      "sortino": 0.15203028968408006,
+      "volatility": 0.04009233138559417
+    },
+    {
+      "symbol": "DOT_USDT_PERP",
+      "sortino": 0.15183668391151128,
+      "volatility": 0.038678362297212464
+    },
+    {
+      "symbol": "FHE_USDT_PERP",
+      "sortino": 0.14678988009331287,
+      "volatility": 0.058692838538935005
+    },
+    {
+      "symbol": "BSPX_USDT_PERP",
+      "sortino": 0.14495236648070878,
+      "volatility": 0.0392868256328826
+    },
+    {
+      "symbol": "B_USDT_PERP",
+      "sortino": 0.1434069222527067,
+      "volatility": 0.027227414385262345
+    },
+    {
+      "symbol": "XAG_USDT_PERP",
+      "sortino": 0.14022684013359518,
+      "volatility": 0.01452021456502945
+    },
+    {
+      "symbol": "ALL_USDT_PERP",
+      "sortino": 0.1383438040164029,
+      "volatility": 0.02427617900180409
+    },
+    {
+      "symbol": "EDU_USDT_PERP",
+      "sortino": 0.13828765709447752,
+      "volatility": 0.03720764576915568
+    },
+    {
+      "symbol": "PREDICT_USDT_PERP",
+      "sortino": 0.13810874113252322,
+      "volatility": 0.029968729589089884
+    },
+    {
+      "symbol": "MON_USDT_PERP",
+      "sortino": 0.13378458830902087,
+      "volatility": 0.08536272714022598
+    },
+    {
+      "symbol": "XRP_USDT_PERP",
+      "sortino": 0.1325606474638771,
+      "volatility": 0.025878106109053407
+    },
+    {
+      "symbol": "CROSS_USDT_PERP",
+      "sortino": 0.12907801777785824,
+      "volatility": 0.021717622173759825
+    },
+    {
+      "symbol": "RENDER_USDT_PERP",
+      "sortino": 0.12777126893818577,
+      "volatility": 0.040966998212928894
+    },
+    {
+      "symbol": "CTR_USDT_PERP",
+      "sortino": 0.1273541534032916,
+      "volatility": 0.031787764073205896
+    },
+    {
+      "symbol": "MAGMA_USDT_PERP",
+      "sortino": 0.12557508601864842,
+      "volatility": 0.05561747781480643
+    },
+    {
+      "symbol": "POWR_USDT_PERP",
+      "sortino": 0.12554636720976334,
+      "volatility": 0.03971154113210012
+    },
+    {
+      "symbol": "ON_USDT_PERP",
+      "sortino": 0.12440875349951773,
+      "volatility": 0.03930728448256478
+    },
+    {
+      "symbol": "BRETT_USDT_PERP",
+      "sortino": 0.12222128627077401,
+      "volatility": 0.038088241078227274
+    },
+    {
+      "symbol": "DNA_USDT_PERP",
+      "sortino": 0.11312713527736105,
+      "volatility": 0.04054453731051602
+    },
+    {
+      "symbol": "ORCA_USDT_PERP",
+      "sortino": 0.10876037123112206,
+      "volatility": 0.031048442028853478
+    },
+    {
+      "symbol": "POWER_USDT_PERP",
+      "sortino": 0.10672297635960189,
+      "volatility": 0.09440443122787724
+    },
+    {
+      "symbol": "BTR_USDT_PERP",
+      "sortino": 0.10042616448168262,
+      "volatility": 0.02133102786459742
+    },
+    {
+      "symbol": "GMEX_USDT_PERP",
+      "sortino": 0.09768815218463467,
+      "volatility": 0.02483060803518558
+    },
+    {
+      "symbol": "SUI_USDT_PERP",
+      "sortino": 0.09758162398390943,
+      "volatility": 0.04680698228291477
+    },
+    {
+      "symbol": "WIF_USDT_PERP",
+      "sortino": 0.09712288576404648,
+      "volatility": 0.05690811399457659
+    },
+    {
+      "symbol": "PYTH_USDT_PERP",
+      "sortino": 0.0946411498671484,
+      "volatility": 0.047767135323085054
+    },
+    {
+      "symbol": "BILL_USDT_PERP",
+      "sortino": 0.09454158327438053,
+      "volatility": 0.041821208689997176
+    },
+    {
+      "symbol": "PORTAL_USDT_PERP",
+      "sortino": 0.0930822857196027,
+      "volatility": 0.08380452185651965
+    },
+    {
+      "symbol": "MET_USDT_PERP",
+      "sortino": 0.09076498440240055,
+      "volatility": 0.0628460546591812
+    },
+    {
+      "symbol": "INX_USDT_PERP",
+      "sortino": 0.09065567903020974,
+      "volatility": 0.056480284773374516
+    },
+    {
+      "symbol": "SKR_USDT_PERP",
+      "sortino": 0.08266145924285932,
+      "volatility": 0.045759987321257224
+    },
+    {
+      "symbol": "MSTRX_USDT_PERP",
+      "sortino": 0.06672944674188268,
+      "volatility": 0.0430219736191284
+    },
+    {
+      "symbol": "SLVX_USDT_PERP",
+      "sortino": 0.06543809321893683,
+      "volatility": 0.018141146332520244
+    },
+    {
+      "symbol": "PENDLE_USDT_PERP",
+      "sortino": 0.06526772869505075,
+      "volatility": 0.05351074516422521
+    },
+    {
+      "symbol": "VGKX_USDT_PERP",
+      "sortino": 0.06505971316106463,
+      "volatility": 0.009205503955904372
+    },
+    {
+      "symbol": "ZEN_USDT_PERP",
+      "sortino": 0.05911506197775378,
+      "volatility": 0.028121384582657758
+    },
+    {
+      "symbol": "EWZX_USDT_PERP",
+      "sortino": 0.05787371448145521,
+      "volatility": 0.023180768853115128
+    },
+    {
+      "symbol": "IMX_USDT_PERP",
+      "sortino": 0.057350997610111185,
+      "volatility": 0.04032049155563065
+    },
+    {
+      "symbol": "METIS_USDT_PERP",
+      "sortino": 0.055888289076015535,
+      "volatility": 0.03856607377388256
+    },
+    {
+      "symbol": "LSK_USDT_PERP",
+      "sortino": 0.053745659457889415,
+      "volatility": 0.05577329576091286
+    },
+    {
+      "symbol": "TNSR_USDT_PERP",
+      "sortino": 0.052995057863472625,
+      "volatility": 0.04086147930645814
+    },
+    {
+      "symbol": "JASMY_USDT_PERP",
+      "sortino": 0.05215198772138247,
+      "volatility": 0.036587699980955915
+    },
+    {
+      "symbol": "USTC_USDT_PERP",
+      "sortino": 0.04964065936496515,
+      "volatility": 0.039434964647700556
+    },
+    {
+      "symbol": "LNGX_USDT_PERP",
+      "sortino": 0.049203061316128956,
+      "volatility": 0.018516836990459796
+    },
+    {
+      "symbol": "LINEA_USDT_PERP",
+      "sortino": 0.04740894903668632,
+      "volatility": 0.04130616113610019
+    },
+    {
+      "symbol": "ATH_USDT_PERP",
+      "sortino": 0.04737499363297389,
+      "volatility": 0.03380096490669509
+    },
+    {
+      "symbol": "XYZX_USDT_PERP",
+      "sortino": 0.04541660729203398,
+      "volatility": 0.00882461770298926
+    },
+    {
+      "symbol": "DUSK_USDT_PERP",
+      "sortino": 0.04195458829874289,
+      "volatility": 0.0700769353073159
+    },
+    {
+      "symbol": "LUNC_USDT_PERP",
+      "sortino": 0.03913765970622907,
+      "volatility": 0.028317861389486238
+    },
+    {
+      "symbol": "RTXX_USDT_PERP",
+      "sortino": 0.03548704830164348,
+      "volatility": 0.018143165978401456
+    },
+    {
+      "symbol": "CASHCAT_USDT_PERP",
+      "sortino": 0.03369477188772849,
+      "volatility": 0.06173008749207881
+    },
+    {
+      "symbol": "PROS_USDT_PERP",
+      "sortino": 0.02758402179213817,
+      "volatility": 0.1162773134722939
+    },
+    {
+      "symbol": "HOLO_USDT_PERP",
+      "sortino": 0.02456497087987941,
+      "volatility": 0.03139974749713122
+    },
+    {
+      "symbol": "NIOX_USDT_PERP",
+      "sortino": 0.02366611121806483,
+      "volatility": 0.037740122544641444
+    },
+    {
+      "symbol": "CKB_USDT_PERP",
+      "sortino": 0.02198950888238986,
+      "volatility": 0.050082611752731813
+    },
+    {
+      "symbol": "AVNT_USDT_PERP",
+      "sortino": 0.021693354109909673,
+      "volatility": 0.04624532413493871
+    },
+    {
+      "symbol": "ARKM_USDT_PERP",
+      "sortino": 0.020277352287378658,
+      "volatility": 0.04520962332437376
+    },
+    {
+      "symbol": "LMTX_USDT_PERP",
+      "sortino": 0.013406943649958822,
+      "volatility": 0.021638388026353615
+    },
+    {
+      "symbol": "TRUMP_USDT_PERP",
+      "sortino": 0.012749787721695518,
+      "volatility": 0.032984861856735284
+    },
+    {
+      "symbol": "ARC_USDT_PERP",
+      "sortino": 0.007481060460101341,
+      "volatility": 0.029029634695488162
+    },
+    {
+      "symbol": "AGT_USDT_PERP",
+      "sortino": 0.00434954341989789,
+      "volatility": 0.10094482997319683
+    },
+    {
+      "symbol": "OPG_USDT_PERP",
+      "sortino": 0.002395561110330306,
+      "volatility": 0.050177697209142176
+    },
+    {
+      "symbol": "REZ_USDT_PERP",
+      "sortino": 0.0016534365793736045,
+      "volatility": 0.030595530516825495
+    },
+    {
+      "symbol": "ZRX_USDT_PERP",
+      "sortino": -0.00344374850680702,
+      "volatility": 0.029978588024575464
+    },
+    {
+      "symbol": "BEAMX_USDT_PERP",
+      "sortino": -0.008677889430741622,
+      "volatility": 0.03277986732904037
+    },
+    {
+      "symbol": "US_USDT_PERP",
+      "sortino": -0.01172566726136423,
+      "volatility": 0.0332569665045652
+    },
+    {
+      "symbol": "MOODENG_USDT_PERP",
+      "sortino": -0.012077144308539596,
+      "volatility": 0.03969940197226643
+    },
+    {
+      "symbol": "JUP_USDT_PERP",
+      "sortino": -0.013433853261978039,
+      "volatility": 0.039153953642302085
+    },
+    {
+      "symbol": "MUBARAK_USDT_PERP",
+      "sortino": -0.013444204776726993,
+      "volatility": 0.05044236886424389
+    },
+    {
+      "symbol": "我踏马来了_USDT_PERP",
+      "sortino": -0.013475523052975313,
+      "volatility": 0.0531572128014192
+    },
+    {
+      "symbol": "STX_USDT_PERP",
+      "sortino": -0.01437121076596178,
+      "volatility": 0.068613900112552
+    },
+    {
+      "symbol": "SHIB_USDT_PERP",
+      "sortino": -0.02213199965758433,
+      "volatility": 0.02293374304099342
+    },
+    {
+      "symbol": "UNITREEX_USDT_PERP",
+      "sortino": -0.03397503624580683,
+      "volatility": 0.03837978403799059
+    },
+    {
+      "symbol": "SAGA_USDT_PERP",
+      "sortino": -0.03672185332854188,
+      "volatility": 0.030359076044842333
+    },
+    {
+      "symbol": "USARX_USDT_PERP",
+      "sortino": -0.04822509721766751,
+      "volatility": 0.07300283508027208
+    },
+    {
+      "symbol": "A_USDT_PERP",
+      "sortino": -0.053779317905591414,
+      "volatility": 0.047674909314714374
+    },
+    {
+      "symbol": "QTUM_USDT_PERP",
+      "sortino": -0.054706930015946086,
+      "volatility": 0.026983783195288897
+    },
+    {
+      "symbol": "ROSE_USDT_PERP",
+      "sortino": -0.05701086237084774,
+      "volatility": 0.03711900310460066
+    },
+    {
+      "symbol": "TTWOX_USDT_PERP",
+      "sortino": -0.05777161061124412,
+      "volatility": 0.018504953143626136
+    },
+    {
+      "symbol": "LAB_USDT_PERP",
+      "sortino": -0.06475773862935225,
+      "volatility": 0.0495815764421007
+    },
+    {
+      "symbol": "TRX_USDT_PERP",
+      "sortino": -0.06481853555731079,
+      "volatility": 0.008060106095723137
+    },
+    {
+      "symbol": "HBAR_USDT_PERP",
+      "sortino": -0.06881440132377506,
+      "volatility": 0.03466580606558372
+    },
+    {
+      "symbol": "FET_USDT_PERP",
+      "sortino": -0.07053781589252572,
+      "volatility": 0.06600898406398503
+    },
+    {
+      "symbol": "CHZ_USDT_PERP",
+      "sortino": -0.07476134857857264,
+      "volatility": 0.020652159213964936
+    },
+    {
+      "symbol": "OP_USDT_PERP",
+      "sortino": -0.07547477661455128,
+      "volatility": 0.03551628203504501
+    },
+    {
+      "symbol": "BABAX_USDT_PERP",
+      "sortino": -0.07798254620466852,
+      "volatility": 0.014687566927482519
+    },
+    {
+      "symbol": "ENJ_USDT_PERP",
+      "sortino": -0.07833386461129599,
+      "volatility": 0.02084949018969619
+    },
+    {
+      "symbol": "NIL_USDT_PERP",
+      "sortino": -0.08020026165174704,
+      "volatility": 0.03604208299240098
+    },
+    {
+      "symbol": "WLFI_USDT_PERP",
+      "sortino": -0.0816012195970667,
+      "volatility": 0.05200469166274255
+    },
+    {
+      "symbol": "XLVX_USDT_PERP",
+      "sortino": -0.08165993797588877,
+      "volatility": 0.007221884378204733
+    },
+    {
+      "symbol": "GRAM_USDT_PERP",
+      "sortino": -0.08893115252500625,
+      "volatility": 0.03950823034219802
+    },
+    {
+      "symbol": "SXT_USDT_PERP",
+      "sortino": -0.09088569941062469,
+      "volatility": 0.02294136424611709
+    },
+    {
+      "symbol": "GRASS_USDT_PERP",
+      "sortino": -0.0911092779456099,
+      "volatility": 0.04819957231987444
+    },
+    {
+      "symbol": "API3_USDT_PERP",
+      "sortino": -0.09250644388795887,
+      "volatility": 0.03209756271490794
+    },
+    {
+      "symbol": "IOTA_USDT_PERP",
+      "sortino": -0.09710344943466433,
+      "volatility": 0.03105943992646848
+    },
+    {
+      "symbol": "AKE_USDT_PERP",
+      "sortino": -0.10207980547935662,
+      "volatility": 0.16153568420635359
+    },
+    {
+      "symbol": "AIO_USDT_PERP",
+      "sortino": -0.10892244928773817,
+      "volatility": 0.032829132795248864
+    },
+    {
+      "symbol": "BTC_USDT_PERP",
+      "sortino": -0.11149981633864614,
+      "volatility": 0.024754946305292472
+    },
+    {
+      "symbol": "PLUME_USDT_PERP",
+      "sortino": -0.12115310445867492,
+      "volatility": 0.05844388638690251
+    },
+    {
+      "symbol": "H_USDT_PERP",
+      "sortino": -0.12355481097105332,
+      "volatility": 0.038080999574211606
+    },
+    {
+      "symbol": "ZEC_USDT_PERP",
+      "sortino": -0.12629813009138788,
+      "volatility": 0.045152789075982774
+    },
+    {
+      "symbol": "SUPER_USDT_PERP",
+      "sortino": -0.12723884816541528,
+      "volatility": 0.04501563480728028
+    },
+    {
+      "symbol": "BABY_USDT_PERP",
+      "sortino": -0.12801520780316347,
+      "volatility": 0.045085388469568936
+    },
+    {
+      "symbol": "JELLYJELLY_USDT_PERP",
+      "sortino": -0.13342354127030004,
+      "volatility": 0.2935195591925311
+    },
+    {
+      "symbol": "MANA_USDT_PERP",
+      "sortino": -0.13724672723538126,
+      "volatility": 0.02902695858685353
+    },
+    {
+      "symbol": "BERA_USDT_PERP",
+      "sortino": -0.13779823492791998,
+      "volatility": 0.030374121198575337
+    },
+    {
+      "symbol": "TURBO_USDT_PERP",
+      "sortino": -0.13964743396605017,
+      "volatility": 0.035992252905807896
+    },
+    {
+      "symbol": "ACT_USDT_PERP",
+      "sortino": -0.14879757709393057,
+      "volatility": 0.03380806254583016
+    },
+    {
+      "symbol": "CHIP_USDT_PERP",
+      "sortino": -0.14902416156458126,
+      "volatility": 0.05957586950781275
+    },
+    {
+      "symbol": "KAIA_USDT_PERP",
+      "sortino": -0.1603549891027771,
+      "volatility": 0.03660927797670521
+    },
+    {
+      "symbol": "RSR_USDT_PERP",
+      "sortino": -0.16347342806012366,
+      "volatility": 0.02725809146283379
+    },
+    {
+      "symbol": "IO_USDT_PERP",
+      "sortino": -0.16394521570690276,
+      "volatility": 0.04549381576626976
+    },
+    {
+      "symbol": "TRB_USDT_PERP",
+      "sortino": -0.16976588124576455,
+      "volatility": 0.02565277041140538
+    },
+    {
+      "symbol": "THETA_USDT_PERP",
+      "sortino": -0.1725671741204196,
+      "volatility": 0.03264850823516526
+    },
+    {
+      "symbol": "MEGA_USDT_PERP",
+      "sortino": -0.18387653273937207,
+      "volatility": 0.02425136948084139
+    },
+    {
+      "symbol": "HANA_USDT_PERP",
+      "sortino": -0.18497031975563105,
+      "volatility": 0.04765421398050992
+    },
+    {
+      "symbol": "EWYX_USDT_PERP",
+      "sortino": -0.18651821601335627,
+      "volatility": 0.06784440079751866
+    },
+    {
+      "symbol": "AIN_USDT_PERP",
+      "sortino": -0.1972782365859864,
+      "volatility": 0.03220819584605154
+    },
+    {
+      "symbol": "ZAMA_USDT_PERP",
+      "sortino": -0.20550100543267721,
+      "volatility": 0.06457730085170346
+    },
+    {
+      "symbol": "SYRUP_USDT_PERP",
+      "sortino": -0.20633052904883942,
+      "volatility": 0.04531427581958161
+    },
+    {
+      "symbol": "XAU_USDT_PERP",
+      "sortino": -0.20747780696076362,
+      "volatility": 0.009117310973419153
+    },
+    {
+      "symbol": "XPL_USDT_PERP",
+      "sortino": -0.20871036394389747,
+      "volatility": 0.05138208717228683
+    },
+    {
+      "symbol": "XAUT_USDT_PERP",
+      "sortino": -0.21022016018026676,
+      "volatility": 0.008832546823886298
+    },
+    {
+      "symbol": "PAXG_USDT_PERP",
+      "sortino": -0.21474414074795614,
+      "volatility": 0.00906577650797826
+    },
+    {
+      "symbol": "POL_USDT_PERP",
+      "sortino": -0.21792688225114393,
+      "volatility": 0.02641180516352391
+    },
+    {
+      "symbol": "GENIUS_USDT_PERP",
+      "sortino": -0.2195688887789223,
+      "volatility": 0.09248199049650409
+    },
+    {
+      "symbol": "NEAR_USDT_PERP",
+      "sortino": -0.22061749820340837,
+      "volatility": 0.04263267018012966
+    },
+    {
+      "symbol": "DATA_USDT_PERP",
+      "sortino": -0.22950534927153352,
+      "volatility": 0.04223252794223987
+    },
+    {
+      "symbol": "BCH_USDT_PERP",
+      "sortino": -0.22987489260695587,
+      "volatility": 0.022610901246969146
+    },
+    {
+      "symbol": "YGG_USDT_PERP",
+      "sortino": -0.23438702981802126,
+      "volatility": 0.027032188372170106
+    },
+    {
+      "symbol": "KAITO_USDT_PERP",
+      "sortino": -0.23682486361023386,
+      "volatility": 0.0433374263946397
+    },
+    {
+      "symbol": "PARTI_USDT_PERP",
+      "sortino": -0.24745669943392834,
+      "volatility": 0.046725010269821794
+    },
+    {
+      "symbol": "ATOM_USDT_PERP",
+      "sortino": -0.2508790540029454,
+      "volatility": 0.029579506146757115
+    },
+    {
+      "symbol": "SUSHI_USDT_PERP",
+      "sortino": -0.25258913563038027,
+      "volatility": 0.02046511712194155
+    },
+    {
+      "symbol": "BR_USDT_PERP",
+      "sortino": -0.2676117605157644,
+      "volatility": 0.10118106196243841
+    },
+    {
+      "symbol": "HEMI_USDT_PERP",
+      "sortino": -0.2771261582196882,
+      "volatility": 0.0514115021068899
+    },
+    {
+      "symbol": "TST_USDT_PERP",
+      "sortino": -0.2878765565368439,
+      "volatility": 0.03617198240569181
+    },
+    {
+      "symbol": "ELSA_USDT_PERP",
+      "sortino": -0.2981351648319499,
+      "volatility": 0.03769113414112499
+    },
+    {
+      "symbol": "KITE_USDT_PERP",
+      "sortino": -0.29876720678877783,
+      "volatility": 0.061461081550178
+    },
+    {
+      "symbol": "XLPX_USDT_PERP",
+      "sortino": -0.30301613612667405,
+      "volatility": 0.010793168494704429
+    },
+    {
+      "symbol": "XVG_USDT_PERP",
+      "sortino": -0.3030940562912225,
+      "volatility": 0.044362703896605356
+    },
+    {
+      "symbol": "OKB_USDT_PERP",
+      "sortino": -0.3046420573793524,
+      "volatility": 0.02010068719603052
+    },
+    {
+      "symbol": "EDEN_USDT_PERP",
+      "sortino": -0.3046553446061009,
+      "volatility": 0.2839888262361009
+    },
+    {
+      "symbol": "NKEX_USDT_PERP",
+      "sortino": -0.33150069818476485,
+      "volatility": 0.028790184939248894
+    },
+    {
+      "symbol": "EUL_USDT_PERP",
+      "sortino": -0.3319736882020323,
+      "volatility": 0.03577425758520106
+    },
+    {
+      "symbol": "OPN_USDT_PERP",
+      "sortino": -0.33890104828296524,
+      "volatility": 0.028858425723586593
+    },
+    {
+      "symbol": "PIEVERSE_USDT_PERP",
+      "sortino": -0.35704027654652654,
+      "volatility": 0.09330842648975086
+    },
+    {
+      "symbol": "XLM_USDT_PERP",
+      "sortino": -0.35737626035485126,
+      "volatility": 0.03245432032541357
+    },
+    {
+      "symbol": "KAS_USDT_PERP",
+      "sortino": -0.35762347387662036,
+      "volatility": 0.028519153801515464
+    },
+    {
+      "symbol": "Q_USDT_PERP",
+      "sortino": -0.3612086720781006,
+      "volatility": 0.017550984284943467
+    },
+    {
+      "symbol": "W_USDT_PERP",
+      "sortino": -0.3617674506379813,
+      "volatility": 0.036788559654648764
+    },
+    {
+      "symbol": "ZEST_USDT_PERP",
+      "sortino": -0.36236968554891164,
+      "volatility": 0.06029149970271938
+    },
+    {
+      "symbol": "0G_USDT_PERP",
+      "sortino": -0.3780325367371241,
+      "volatility": 0.05151794092300051
+    },
+    {
+      "symbol": "SIREN_USDT_PERP",
+      "sortino": -0.38309657674265307,
+      "volatility": 0.18305573512418352
+    },
+    {
+      "symbol": "SPACE_USDT_PERP",
+      "sortino": -0.38681824376249857,
+      "volatility": 0.04444001019393986
+    },
+    {
+      "symbol": "TAC_USDT_PERP",
+      "sortino": -0.3914639339791272,
+      "volatility": 0.1476560642489477
+    },
+    {
+      "symbol": "ONDO_USDT_PERP",
+      "sortino": -0.39406058807240857,
+      "volatility": 0.1042883997459594
+    },
+    {
+      "symbol": "CRO_USDT_PERP",
+      "sortino": -0.3951189711305759,
+      "volatility": 0.037799853916281406
+    },
+    {
+      "symbol": "NATGAS_USDT_PERP",
+      "sortino": -0.3960694246939311,
+      "volatility": 0.022646231765035225
+    },
+    {
+      "symbol": "RE_USDT_PERP",
+      "sortino": -0.39633200887757464,
+      "volatility": 0.049530898194090074
+    },
+    {
+      "symbol": "AXL_USDT_PERP",
+      "sortino": -0.39673795926871214,
+      "volatility": 0.04678382589129089
+    },
+    {
+      "symbol": "BSB_USDT_PERP",
+      "sortino": -0.3977223823803814,
+      "volatility": 0.02308171119295236
+    },
+    {
+      "symbol": "JTO_USDT_PERP",
+      "sortino": -0.39941196420742087,
+      "volatility": 0.04082511586046473
+    },
+    {
+      "symbol": "SOON_USDT_PERP",
+      "sortino": -0.4057594661144506,
+      "volatility": 0.052902547873870574
+    },
+    {
+      "symbol": "ZETA_USDT_PERP",
+      "sortino": -0.41366199105027546,
+      "volatility": 0.040980839078548256
+    },
+    {
+      "symbol": "CAP_USDT_PERP",
+      "sortino": -0.41713606827536676,
+      "volatility": 0.09022083457544858
+    },
+    {
+      "symbol": "UNGX_USDT_PERP",
+      "sortino": -0.42772868757068583,
+      "volatility": 0.024570240913628246
+    },
+    {
+      "symbol": "MNT_USDT_PERP",
+      "sortino": -0.4402388792327832,
+      "volatility": 0.034070767751308156
+    },
+    {
+      "symbol": "PI_USDT_PERP",
+      "sortino": -0.4446345200948722,
+      "volatility": 0.027179146365739832
+    },
+    {
+      "symbol": "EVAA_USDT_PERP",
+      "sortino": -0.4554681205931756,
+      "volatility": 0.05770285886759871
+    },
+    {
+      "symbol": "TA_USDT_PERP",
+      "sortino": -0.4686436664253805,
+      "volatility": 0.02177346945545406
+    },
+    {
+      "symbol": "GALA_USDT_PERP",
+      "sortino": -0.473028351446578,
+      "volatility": 0.05399726177194616
+    },
+    {
+      "symbol": "LPT_USDT_PERP",
+      "sortino": -0.4735695753624352,
+      "volatility": 0.024547299934596273
+    },
+    {
+      "symbol": "MYX_USDT_PERP",
+      "sortino": -0.48463604564813534,
+      "volatility": 0.03301828440529123
+    },
+    {
+      "symbol": "SUN_USDT_PERP",
+      "sortino": -0.48602941608334965,
+      "volatility": 0.007645816861886437
+    },
+    {
+      "symbol": "KMNO_USDT_PERP",
+      "sortino": -0.4928476647339168,
+      "volatility": 0.03283454753644102
+    },
+    {
+      "symbol": "SOXSX_USDT_PERP",
+      "sortino": -0.49865096152575195,
+      "volatility": 0.10711015762467664
+    },
+    {
+      "symbol": "BLUR_USDT_PERP",
+      "sortino": -0.5083488039698012,
+      "volatility": 0.030417059233670288
+    },
+    {
+      "symbol": "ANTDX_USDT_PERP",
+      "sortino": -0.5313775946479682,
+      "volatility": 0.10112024003861451
+    },
+    {
+      "symbol": "LLYX_USDT_PERP",
+      "sortino": -0.5346575828263228,
+      "volatility": 0.008989915355894553
+    },
+    {
+      "symbol": "BLESS_USDT_PERP",
+      "sortino": -0.5353128483626651,
+      "volatility": 0.053638172690060895
+    },
+    {
+      "symbol": "CRMX_USDT_PERP",
+      "sortino": -0.545028354041998,
+      "volatility": 0.015081547449271046
+    },
+    {
+      "symbol": "RATS_USDT_PERP",
+      "sortino": -0.5566004118935165,
+      "volatility": 0.03491323562687889
+    },
+    {
+      "symbol": "BTW_USDT_PERP",
+      "sortino": -0.5682937765995206,
+      "volatility": 0.1705182240010428
+    },
+    {
+      "symbol": "BULLA_USDT_PERP",
+      "sortino": -0.585517004826945,
+      "volatility": 0.04485791662031886
+    },
+    {
+      "symbol": "ARIA_USDT_PERP",
+      "sortino": -0.6182685719954619,
+      "volatility": 0.02425457706798422
+    },
+    {
+      "symbol": "NAORIS_USDT_PERP",
+      "sortino": -0.6399372047731823,
+      "volatility": 0.02405362463330527
+    },
+    {
+      "symbol": "O_USDT_PERP",
+      "sortino": -0.6474597486911285,
+      "volatility": 0.17915644180294865
+    },
+    {
+      "symbol": "COMP_USDT_PERP",
+      "sortino": -0.7213975669719781,
+      "volatility": 0.020212364821094328
+    },
+    {
+      "symbol": "XAN_USDT_PERP",
+      "sortino": -0.7398128452964167,
+      "volatility": 0.026645536350979906
+    },
+    {
+      "symbol": "UP_USDT_PERP",
+      "sortino": -0.8395609911691024,
+      "volatility": 0.09593399733455069
     }
   ],
   "shortCandidates": [
@@ -218,6 +2493,2281 @@
       "symbol": "GALA_USDT_PERP",
       "sortino": -0.473028351446578,
       "volatility": 0.05399726177194616
+    },
+    {
+      "symbol": "TA_USDT_PERP",
+      "sortino": -0.4686436664253805,
+      "volatility": 0.02177346945545406
+    },
+    {
+      "symbol": "EVAA_USDT_PERP",
+      "sortino": -0.4554681205931756,
+      "volatility": 0.05770285886759871
+    },
+    {
+      "symbol": "PI_USDT_PERP",
+      "sortino": -0.4446345200948722,
+      "volatility": 0.027179146365739832
+    },
+    {
+      "symbol": "MNT_USDT_PERP",
+      "sortino": -0.4402388792327832,
+      "volatility": 0.034070767751308156
+    },
+    {
+      "symbol": "UNGX_USDT_PERP",
+      "sortino": -0.42772868757068583,
+      "volatility": 0.024570240913628246
+    },
+    {
+      "symbol": "CAP_USDT_PERP",
+      "sortino": -0.41713606827536676,
+      "volatility": 0.09022083457544858
+    },
+    {
+      "symbol": "ZETA_USDT_PERP",
+      "sortino": -0.41366199105027546,
+      "volatility": 0.040980839078548256
+    },
+    {
+      "symbol": "SOON_USDT_PERP",
+      "sortino": -0.4057594661144506,
+      "volatility": 0.052902547873870574
+    },
+    {
+      "symbol": "JTO_USDT_PERP",
+      "sortino": -0.39941196420742087,
+      "volatility": 0.04082511586046473
+    },
+    {
+      "symbol": "BSB_USDT_PERP",
+      "sortino": -0.3977223823803814,
+      "volatility": 0.02308171119295236
+    },
+    {
+      "symbol": "AXL_USDT_PERP",
+      "sortino": -0.39673795926871214,
+      "volatility": 0.04678382589129089
+    },
+    {
+      "symbol": "RE_USDT_PERP",
+      "sortino": -0.39633200887757464,
+      "volatility": 0.049530898194090074
+    },
+    {
+      "symbol": "NATGAS_USDT_PERP",
+      "sortino": -0.3960694246939311,
+      "volatility": 0.022646231765035225
+    },
+    {
+      "symbol": "CRO_USDT_PERP",
+      "sortino": -0.3951189711305759,
+      "volatility": 0.037799853916281406
+    },
+    {
+      "symbol": "ONDO_USDT_PERP",
+      "sortino": -0.39406058807240857,
+      "volatility": 0.1042883997459594
+    },
+    {
+      "symbol": "TAC_USDT_PERP",
+      "sortino": -0.3914639339791272,
+      "volatility": 0.1476560642489477
+    },
+    {
+      "symbol": "SPACE_USDT_PERP",
+      "sortino": -0.38681824376249857,
+      "volatility": 0.04444001019393986
+    },
+    {
+      "symbol": "SIREN_USDT_PERP",
+      "sortino": -0.38309657674265307,
+      "volatility": 0.18305573512418352
+    },
+    {
+      "symbol": "0G_USDT_PERP",
+      "sortino": -0.3780325367371241,
+      "volatility": 0.05151794092300051
+    },
+    {
+      "symbol": "ZEST_USDT_PERP",
+      "sortino": -0.36236968554891164,
+      "volatility": 0.06029149970271938
+    },
+    {
+      "symbol": "W_USDT_PERP",
+      "sortino": -0.3617674506379813,
+      "volatility": 0.036788559654648764
+    },
+    {
+      "symbol": "Q_USDT_PERP",
+      "sortino": -0.3612086720781006,
+      "volatility": 0.017550984284943467
+    },
+    {
+      "symbol": "KAS_USDT_PERP",
+      "sortino": -0.35762347387662036,
+      "volatility": 0.028519153801515464
+    },
+    {
+      "symbol": "XLM_USDT_PERP",
+      "sortino": -0.35737626035485126,
+      "volatility": 0.03245432032541357
+    },
+    {
+      "symbol": "PIEVERSE_USDT_PERP",
+      "sortino": -0.35704027654652654,
+      "volatility": 0.09330842648975086
+    },
+    {
+      "symbol": "OPN_USDT_PERP",
+      "sortino": -0.33890104828296524,
+      "volatility": 0.028858425723586593
+    },
+    {
+      "symbol": "EUL_USDT_PERP",
+      "sortino": -0.3319736882020323,
+      "volatility": 0.03577425758520106
+    },
+    {
+      "symbol": "NKEX_USDT_PERP",
+      "sortino": -0.33150069818476485,
+      "volatility": 0.028790184939248894
+    },
+    {
+      "symbol": "EDEN_USDT_PERP",
+      "sortino": -0.3046553446061009,
+      "volatility": 0.2839888262361009
+    },
+    {
+      "symbol": "OKB_USDT_PERP",
+      "sortino": -0.3046420573793524,
+      "volatility": 0.02010068719603052
+    },
+    {
+      "symbol": "XVG_USDT_PERP",
+      "sortino": -0.3030940562912225,
+      "volatility": 0.044362703896605356
+    },
+    {
+      "symbol": "XLPX_USDT_PERP",
+      "sortino": -0.30301613612667405,
+      "volatility": 0.010793168494704429
+    },
+    {
+      "symbol": "KITE_USDT_PERP",
+      "sortino": -0.29876720678877783,
+      "volatility": 0.061461081550178
+    },
+    {
+      "symbol": "ELSA_USDT_PERP",
+      "sortino": -0.2981351648319499,
+      "volatility": 0.03769113414112499
+    },
+    {
+      "symbol": "TST_USDT_PERP",
+      "sortino": -0.2878765565368439,
+      "volatility": 0.03617198240569181
+    },
+    {
+      "symbol": "HEMI_USDT_PERP",
+      "sortino": -0.2771261582196882,
+      "volatility": 0.0514115021068899
+    },
+    {
+      "symbol": "BR_USDT_PERP",
+      "sortino": -0.2676117605157644,
+      "volatility": 0.10118106196243841
+    },
+    {
+      "symbol": "SUSHI_USDT_PERP",
+      "sortino": -0.25258913563038027,
+      "volatility": 0.02046511712194155
+    },
+    {
+      "symbol": "ATOM_USDT_PERP",
+      "sortino": -0.2508790540029454,
+      "volatility": 0.029579506146757115
+    },
+    {
+      "symbol": "PARTI_USDT_PERP",
+      "sortino": -0.24745669943392834,
+      "volatility": 0.046725010269821794
+    },
+    {
+      "symbol": "KAITO_USDT_PERP",
+      "sortino": -0.23682486361023386,
+      "volatility": 0.0433374263946397
+    },
+    {
+      "symbol": "YGG_USDT_PERP",
+      "sortino": -0.23438702981802126,
+      "volatility": 0.027032188372170106
+    },
+    {
+      "symbol": "BCH_USDT_PERP",
+      "sortino": -0.22987489260695587,
+      "volatility": 0.022610901246969146
+    },
+    {
+      "symbol": "DATA_USDT_PERP",
+      "sortino": -0.22950534927153352,
+      "volatility": 0.04223252794223987
+    },
+    {
+      "symbol": "NEAR_USDT_PERP",
+      "sortino": -0.22061749820340837,
+      "volatility": 0.04263267018012966
+    },
+    {
+      "symbol": "GENIUS_USDT_PERP",
+      "sortino": -0.2195688887789223,
+      "volatility": 0.09248199049650409
+    },
+    {
+      "symbol": "POL_USDT_PERP",
+      "sortino": -0.21792688225114393,
+      "volatility": 0.02641180516352391
+    },
+    {
+      "symbol": "PAXG_USDT_PERP",
+      "sortino": -0.21474414074795614,
+      "volatility": 0.00906577650797826
+    },
+    {
+      "symbol": "XAUT_USDT_PERP",
+      "sortino": -0.21022016018026676,
+      "volatility": 0.008832546823886298
+    },
+    {
+      "symbol": "XPL_USDT_PERP",
+      "sortino": -0.20871036394389747,
+      "volatility": 0.05138208717228683
+    },
+    {
+      "symbol": "XAU_USDT_PERP",
+      "sortino": -0.20747780696076362,
+      "volatility": 0.009117310973419153
+    },
+    {
+      "symbol": "SYRUP_USDT_PERP",
+      "sortino": -0.20633052904883942,
+      "volatility": 0.04531427581958161
+    },
+    {
+      "symbol": "ZAMA_USDT_PERP",
+      "sortino": -0.20550100543267721,
+      "volatility": 0.06457730085170346
+    },
+    {
+      "symbol": "AIN_USDT_PERP",
+      "sortino": -0.1972782365859864,
+      "volatility": 0.03220819584605154
+    },
+    {
+      "symbol": "EWYX_USDT_PERP",
+      "sortino": -0.18651821601335627,
+      "volatility": 0.06784440079751866
+    },
+    {
+      "symbol": "HANA_USDT_PERP",
+      "sortino": -0.18497031975563105,
+      "volatility": 0.04765421398050992
+    },
+    {
+      "symbol": "MEGA_USDT_PERP",
+      "sortino": -0.18387653273937207,
+      "volatility": 0.02425136948084139
+    },
+    {
+      "symbol": "THETA_USDT_PERP",
+      "sortino": -0.1725671741204196,
+      "volatility": 0.03264850823516526
+    },
+    {
+      "symbol": "TRB_USDT_PERP",
+      "sortino": -0.16976588124576455,
+      "volatility": 0.02565277041140538
+    },
+    {
+      "symbol": "IO_USDT_PERP",
+      "sortino": -0.16394521570690276,
+      "volatility": 0.04549381576626976
+    },
+    {
+      "symbol": "RSR_USDT_PERP",
+      "sortino": -0.16347342806012366,
+      "volatility": 0.02725809146283379
+    },
+    {
+      "symbol": "KAIA_USDT_PERP",
+      "sortino": -0.1603549891027771,
+      "volatility": 0.03660927797670521
+    },
+    {
+      "symbol": "CHIP_USDT_PERP",
+      "sortino": -0.14902416156458126,
+      "volatility": 0.05957586950781275
+    },
+    {
+      "symbol": "ACT_USDT_PERP",
+      "sortino": -0.14879757709393057,
+      "volatility": 0.03380806254583016
+    },
+    {
+      "symbol": "TURBO_USDT_PERP",
+      "sortino": -0.13964743396605017,
+      "volatility": 0.035992252905807896
+    },
+    {
+      "symbol": "BERA_USDT_PERP",
+      "sortino": -0.13779823492791998,
+      "volatility": 0.030374121198575337
+    },
+    {
+      "symbol": "MANA_USDT_PERP",
+      "sortino": -0.13724672723538126,
+      "volatility": 0.02902695858685353
+    },
+    {
+      "symbol": "JELLYJELLY_USDT_PERP",
+      "sortino": -0.13342354127030004,
+      "volatility": 0.2935195591925311
+    },
+    {
+      "symbol": "BABY_USDT_PERP",
+      "sortino": -0.12801520780316347,
+      "volatility": 0.045085388469568936
+    },
+    {
+      "symbol": "SUPER_USDT_PERP",
+      "sortino": -0.12723884816541528,
+      "volatility": 0.04501563480728028
+    },
+    {
+      "symbol": "ZEC_USDT_PERP",
+      "sortino": -0.12629813009138788,
+      "volatility": 0.045152789075982774
+    },
+    {
+      "symbol": "H_USDT_PERP",
+      "sortino": -0.12355481097105332,
+      "volatility": 0.038080999574211606
+    },
+    {
+      "symbol": "PLUME_USDT_PERP",
+      "sortino": -0.12115310445867492,
+      "volatility": 0.05844388638690251
+    },
+    {
+      "symbol": "BTC_USDT_PERP",
+      "sortino": -0.11149981633864614,
+      "volatility": 0.024754946305292472
+    },
+    {
+      "symbol": "AIO_USDT_PERP",
+      "sortino": -0.10892244928773817,
+      "volatility": 0.032829132795248864
+    },
+    {
+      "symbol": "AKE_USDT_PERP",
+      "sortino": -0.10207980547935662,
+      "volatility": 0.16153568420635359
+    },
+    {
+      "symbol": "IOTA_USDT_PERP",
+      "sortino": -0.09710344943466433,
+      "volatility": 0.03105943992646848
+    },
+    {
+      "symbol": "API3_USDT_PERP",
+      "sortino": -0.09250644388795887,
+      "volatility": 0.03209756271490794
+    },
+    {
+      "symbol": "GRASS_USDT_PERP",
+      "sortino": -0.0911092779456099,
+      "volatility": 0.04819957231987444
+    },
+    {
+      "symbol": "SXT_USDT_PERP",
+      "sortino": -0.09088569941062469,
+      "volatility": 0.02294136424611709
+    },
+    {
+      "symbol": "GRAM_USDT_PERP",
+      "sortino": -0.08893115252500625,
+      "volatility": 0.03950823034219802
+    },
+    {
+      "symbol": "XLVX_USDT_PERP",
+      "sortino": -0.08165993797588877,
+      "volatility": 0.007221884378204733
+    },
+    {
+      "symbol": "WLFI_USDT_PERP",
+      "sortino": -0.0816012195970667,
+      "volatility": 0.05200469166274255
+    },
+    {
+      "symbol": "NIL_USDT_PERP",
+      "sortino": -0.08020026165174704,
+      "volatility": 0.03604208299240098
+    },
+    {
+      "symbol": "ENJ_USDT_PERP",
+      "sortino": -0.07833386461129599,
+      "volatility": 0.02084949018969619
+    },
+    {
+      "symbol": "BABAX_USDT_PERP",
+      "sortino": -0.07798254620466852,
+      "volatility": 0.014687566927482519
+    },
+    {
+      "symbol": "OP_USDT_PERP",
+      "sortino": -0.07547477661455128,
+      "volatility": 0.03551628203504501
+    },
+    {
+      "symbol": "CHZ_USDT_PERP",
+      "sortino": -0.07476134857857264,
+      "volatility": 0.020652159213964936
+    },
+    {
+      "symbol": "FET_USDT_PERP",
+      "sortino": -0.07053781589252572,
+      "volatility": 0.06600898406398503
+    },
+    {
+      "symbol": "HBAR_USDT_PERP",
+      "sortino": -0.06881440132377506,
+      "volatility": 0.03466580606558372
+    },
+    {
+      "symbol": "TRX_USDT_PERP",
+      "sortino": -0.06481853555731079,
+      "volatility": 0.008060106095723137
+    },
+    {
+      "symbol": "LAB_USDT_PERP",
+      "sortino": -0.06475773862935225,
+      "volatility": 0.0495815764421007
+    },
+    {
+      "symbol": "TTWOX_USDT_PERP",
+      "sortino": -0.05777161061124412,
+      "volatility": 0.018504953143626136
+    },
+    {
+      "symbol": "ROSE_USDT_PERP",
+      "sortino": -0.05701086237084774,
+      "volatility": 0.03711900310460066
+    },
+    {
+      "symbol": "QTUM_USDT_PERP",
+      "sortino": -0.054706930015946086,
+      "volatility": 0.026983783195288897
+    },
+    {
+      "symbol": "A_USDT_PERP",
+      "sortino": -0.053779317905591414,
+      "volatility": 0.047674909314714374
+    },
+    {
+      "symbol": "USARX_USDT_PERP",
+      "sortino": -0.04822509721766751,
+      "volatility": 0.07300283508027208
+    },
+    {
+      "symbol": "SAGA_USDT_PERP",
+      "sortino": -0.03672185332854188,
+      "volatility": 0.030359076044842333
+    },
+    {
+      "symbol": "UNITREEX_USDT_PERP",
+      "sortino": -0.03397503624580683,
+      "volatility": 0.03837978403799059
+    },
+    {
+      "symbol": "SHIB_USDT_PERP",
+      "sortino": -0.02213199965758433,
+      "volatility": 0.02293374304099342
+    },
+    {
+      "symbol": "STX_USDT_PERP",
+      "sortino": -0.01437121076596178,
+      "volatility": 0.068613900112552
+    },
+    {
+      "symbol": "我踏马来了_USDT_PERP",
+      "sortino": -0.013475523052975313,
+      "volatility": 0.0531572128014192
+    },
+    {
+      "symbol": "MUBARAK_USDT_PERP",
+      "sortino": -0.013444204776726993,
+      "volatility": 0.05044236886424389
+    },
+    {
+      "symbol": "JUP_USDT_PERP",
+      "sortino": -0.013433853261978039,
+      "volatility": 0.039153953642302085
+    },
+    {
+      "symbol": "MOODENG_USDT_PERP",
+      "sortino": -0.012077144308539596,
+      "volatility": 0.03969940197226643
+    },
+    {
+      "symbol": "US_USDT_PERP",
+      "sortino": -0.01172566726136423,
+      "volatility": 0.0332569665045652
+    },
+    {
+      "symbol": "BEAMX_USDT_PERP",
+      "sortino": -0.008677889430741622,
+      "volatility": 0.03277986732904037
+    },
+    {
+      "symbol": "ZRX_USDT_PERP",
+      "sortino": -0.00344374850680702,
+      "volatility": 0.029978588024575464
+    },
+    {
+      "symbol": "REZ_USDT_PERP",
+      "sortino": 0.0016534365793736045,
+      "volatility": 0.030595530516825495
+    },
+    {
+      "symbol": "OPG_USDT_PERP",
+      "sortino": 0.002395561110330306,
+      "volatility": 0.050177697209142176
+    },
+    {
+      "symbol": "AGT_USDT_PERP",
+      "sortino": 0.00434954341989789,
+      "volatility": 0.10094482997319683
+    },
+    {
+      "symbol": "ARC_USDT_PERP",
+      "sortino": 0.007481060460101341,
+      "volatility": 0.029029634695488162
+    },
+    {
+      "symbol": "TRUMP_USDT_PERP",
+      "sortino": 0.012749787721695518,
+      "volatility": 0.032984861856735284
+    },
+    {
+      "symbol": "LMTX_USDT_PERP",
+      "sortino": 0.013406943649958822,
+      "volatility": 0.021638388026353615
+    },
+    {
+      "symbol": "ARKM_USDT_PERP",
+      "sortino": 0.020277352287378658,
+      "volatility": 0.04520962332437376
+    },
+    {
+      "symbol": "AVNT_USDT_PERP",
+      "sortino": 0.021693354109909673,
+      "volatility": 0.04624532413493871
+    },
+    {
+      "symbol": "CKB_USDT_PERP",
+      "sortino": 0.02198950888238986,
+      "volatility": 0.050082611752731813
+    },
+    {
+      "symbol": "NIOX_USDT_PERP",
+      "sortino": 0.02366611121806483,
+      "volatility": 0.037740122544641444
+    },
+    {
+      "symbol": "HOLO_USDT_PERP",
+      "sortino": 0.02456497087987941,
+      "volatility": 0.03139974749713122
+    },
+    {
+      "symbol": "PROS_USDT_PERP",
+      "sortino": 0.02758402179213817,
+      "volatility": 0.1162773134722939
+    },
+    {
+      "symbol": "CASHCAT_USDT_PERP",
+      "sortino": 0.03369477188772849,
+      "volatility": 0.06173008749207881
+    },
+    {
+      "symbol": "RTXX_USDT_PERP",
+      "sortino": 0.03548704830164348,
+      "volatility": 0.018143165978401456
+    },
+    {
+      "symbol": "LUNC_USDT_PERP",
+      "sortino": 0.03913765970622907,
+      "volatility": 0.028317861389486238
+    },
+    {
+      "symbol": "DUSK_USDT_PERP",
+      "sortino": 0.04195458829874289,
+      "volatility": 0.0700769353073159
+    },
+    {
+      "symbol": "XYZX_USDT_PERP",
+      "sortino": 0.04541660729203398,
+      "volatility": 0.00882461770298926
+    },
+    {
+      "symbol": "ATH_USDT_PERP",
+      "sortino": 0.04737499363297389,
+      "volatility": 0.03380096490669509
+    },
+    {
+      "symbol": "LINEA_USDT_PERP",
+      "sortino": 0.04740894903668632,
+      "volatility": 0.04130616113610019
+    },
+    {
+      "symbol": "LNGX_USDT_PERP",
+      "sortino": 0.049203061316128956,
+      "volatility": 0.018516836990459796
+    },
+    {
+      "symbol": "USTC_USDT_PERP",
+      "sortino": 0.04964065936496515,
+      "volatility": 0.039434964647700556
+    },
+    {
+      "symbol": "JASMY_USDT_PERP",
+      "sortino": 0.05215198772138247,
+      "volatility": 0.036587699980955915
+    },
+    {
+      "symbol": "TNSR_USDT_PERP",
+      "sortino": 0.052995057863472625,
+      "volatility": 0.04086147930645814
+    },
+    {
+      "symbol": "LSK_USDT_PERP",
+      "sortino": 0.053745659457889415,
+      "volatility": 0.05577329576091286
+    },
+    {
+      "symbol": "METIS_USDT_PERP",
+      "sortino": 0.055888289076015535,
+      "volatility": 0.03856607377388256
+    },
+    {
+      "symbol": "IMX_USDT_PERP",
+      "sortino": 0.057350997610111185,
+      "volatility": 0.04032049155563065
+    },
+    {
+      "symbol": "EWZX_USDT_PERP",
+      "sortino": 0.05787371448145521,
+      "volatility": 0.023180768853115128
+    },
+    {
+      "symbol": "ZEN_USDT_PERP",
+      "sortino": 0.05911506197775378,
+      "volatility": 0.028121384582657758
+    },
+    {
+      "symbol": "VGKX_USDT_PERP",
+      "sortino": 0.06505971316106463,
+      "volatility": 0.009205503955904372
+    },
+    {
+      "symbol": "PENDLE_USDT_PERP",
+      "sortino": 0.06526772869505075,
+      "volatility": 0.05351074516422521
+    },
+    {
+      "symbol": "SLVX_USDT_PERP",
+      "sortino": 0.06543809321893683,
+      "volatility": 0.018141146332520244
+    },
+    {
+      "symbol": "MSTRX_USDT_PERP",
+      "sortino": 0.06672944674188268,
+      "volatility": 0.0430219736191284
+    },
+    {
+      "symbol": "SKR_USDT_PERP",
+      "sortino": 0.08266145924285932,
+      "volatility": 0.045759987321257224
+    },
+    {
+      "symbol": "INX_USDT_PERP",
+      "sortino": 0.09065567903020974,
+      "volatility": 0.056480284773374516
+    },
+    {
+      "symbol": "MET_USDT_PERP",
+      "sortino": 0.09076498440240055,
+      "volatility": 0.0628460546591812
+    },
+    {
+      "symbol": "PORTAL_USDT_PERP",
+      "sortino": 0.0930822857196027,
+      "volatility": 0.08380452185651965
+    },
+    {
+      "symbol": "BILL_USDT_PERP",
+      "sortino": 0.09454158327438053,
+      "volatility": 0.041821208689997176
+    },
+    {
+      "symbol": "PYTH_USDT_PERP",
+      "sortino": 0.0946411498671484,
+      "volatility": 0.047767135323085054
+    },
+    {
+      "symbol": "WIF_USDT_PERP",
+      "sortino": 0.09712288576404648,
+      "volatility": 0.05690811399457659
+    },
+    {
+      "symbol": "SUI_USDT_PERP",
+      "sortino": 0.09758162398390943,
+      "volatility": 0.04680698228291477
+    },
+    {
+      "symbol": "GMEX_USDT_PERP",
+      "sortino": 0.09768815218463467,
+      "volatility": 0.02483060803518558
+    },
+    {
+      "symbol": "BTR_USDT_PERP",
+      "sortino": 0.10042616448168262,
+      "volatility": 0.02133102786459742
+    },
+    {
+      "symbol": "POWER_USDT_PERP",
+      "sortino": 0.10672297635960189,
+      "volatility": 0.09440443122787724
+    },
+    {
+      "symbol": "ORCA_USDT_PERP",
+      "sortino": 0.10876037123112206,
+      "volatility": 0.031048442028853478
+    },
+    {
+      "symbol": "DNA_USDT_PERP",
+      "sortino": 0.11312713527736105,
+      "volatility": 0.04054453731051602
+    },
+    {
+      "symbol": "BRETT_USDT_PERP",
+      "sortino": 0.12222128627077401,
+      "volatility": 0.038088241078227274
+    },
+    {
+      "symbol": "ON_USDT_PERP",
+      "sortino": 0.12440875349951773,
+      "volatility": 0.03930728448256478
+    },
+    {
+      "symbol": "POWR_USDT_PERP",
+      "sortino": 0.12554636720976334,
+      "volatility": 0.03971154113210012
+    },
+    {
+      "symbol": "MAGMA_USDT_PERP",
+      "sortino": 0.12557508601864842,
+      "volatility": 0.05561747781480643
+    },
+    {
+      "symbol": "CTR_USDT_PERP",
+      "sortino": 0.1273541534032916,
+      "volatility": 0.031787764073205896
+    },
+    {
+      "symbol": "RENDER_USDT_PERP",
+      "sortino": 0.12777126893818577,
+      "volatility": 0.040966998212928894
+    },
+    {
+      "symbol": "CROSS_USDT_PERP",
+      "sortino": 0.12907801777785824,
+      "volatility": 0.021717622173759825
+    },
+    {
+      "symbol": "XRP_USDT_PERP",
+      "sortino": 0.1325606474638771,
+      "volatility": 0.025878106109053407
+    },
+    {
+      "symbol": "MON_USDT_PERP",
+      "sortino": 0.13378458830902087,
+      "volatility": 0.08536272714022598
+    },
+    {
+      "symbol": "PREDICT_USDT_PERP",
+      "sortino": 0.13810874113252322,
+      "volatility": 0.029968729589089884
+    },
+    {
+      "symbol": "EDU_USDT_PERP",
+      "sortino": 0.13828765709447752,
+      "volatility": 0.03720764576915568
+    },
+    {
+      "symbol": "ALL_USDT_PERP",
+      "sortino": 0.1383438040164029,
+      "volatility": 0.02427617900180409
+    },
+    {
+      "symbol": "XAG_USDT_PERP",
+      "sortino": 0.14022684013359518,
+      "volatility": 0.01452021456502945
+    },
+    {
+      "symbol": "B_USDT_PERP",
+      "sortino": 0.1434069222527067,
+      "volatility": 0.027227414385262345
+    },
+    {
+      "symbol": "BSPX_USDT_PERP",
+      "sortino": 0.14495236648070878,
+      "volatility": 0.0392868256328826
+    },
+    {
+      "symbol": "FHE_USDT_PERP",
+      "sortino": 0.14678988009331287,
+      "volatility": 0.058692838538935005
+    },
+    {
+      "symbol": "DOT_USDT_PERP",
+      "sortino": 0.15183668391151128,
+      "volatility": 0.038678362297212464
+    },
+    {
+      "symbol": "BICO_USDT_PERP",
+      "sortino": 0.15203028968408006,
+      "volatility": 0.04009233138559417
+    },
+    {
+      "symbol": "IOST_USDT_PERP",
+      "sortino": 0.15247218491744924,
+      "volatility": 0.025625936347318072
+    },
+    {
+      "symbol": "POPCAT_USDT_PERP",
+      "sortino": 0.15373239983756679,
+      "volatility": 0.038451194305974636
+    },
+    {
+      "symbol": "ICP_USDT_PERP",
+      "sortino": 0.15497428535046193,
+      "volatility": 0.04753543376703814
+    },
+    {
+      "symbol": "STABLE_USDT_PERP",
+      "sortino": 0.1550391500437365,
+      "volatility": 0.0398526107196613
+    },
+    {
+      "symbol": "SEI_USDT_PERP",
+      "sortino": 0.15875937374399163,
+      "volatility": 0.03024414150102353
+    },
+    {
+      "symbol": "GRT_USDT_PERP",
+      "sortino": 0.15980133911494937,
+      "volatility": 0.0335802372355614
+    },
+    {
+      "symbol": "SLX_USDT_PERP",
+      "sortino": 0.16138721213719098,
+      "volatility": 0.031696789783346474
+    },
+    {
+      "symbol": "SKL_USDT_PERP",
+      "sortino": 0.16160009654996418,
+      "volatility": 0.02115809944779768
+    },
+    {
+      "symbol": "TIA_USDT_PERP",
+      "sortino": 0.1618224334848627,
+      "volatility": 0.04784954762966668
+    },
+    {
+      "symbol": "MOVE_USDT_PERP",
+      "sortino": 0.1688777490549927,
+      "volatility": 0.02400814921464591
+    },
+    {
+      "symbol": "LAYER_USDT_PERP",
+      "sortino": 0.1800973859248805,
+      "volatility": 0.027086504752522958
+    },
+    {
+      "symbol": "CVX_USDT_PERP",
+      "sortino": 0.18020558274575027,
+      "volatility": 0.032333656330049046
+    },
+    {
+      "symbol": "KSM_USDT_PERP",
+      "sortino": 0.18245292522719453,
+      "volatility": 0.03676740753212919
+    },
+    {
+      "symbol": "S_USDT_PERP",
+      "sortino": 0.18686376582133823,
+      "volatility": 0.05551391664315655
+    },
+    {
+      "symbol": "RAVE_USDT_PERP",
+      "sortino": 0.18799191869340784,
+      "volatility": 0.045456708625773924
+    },
+    {
+      "symbol": "KORUX_USDT_PERP",
+      "sortino": 0.19037836036902553,
+      "volatility": 0.09037027484597782
+    },
+    {
+      "symbol": "AAOIX_USDT_PERP",
+      "sortino": 0.1916812636168023,
+      "volatility": 0.049404828011187625
+    },
+    {
+      "symbol": "ZKP_USDT_PERP",
+      "sortino": 0.19193461748521265,
+      "volatility": 0.034153238455417644
+    },
+    {
+      "symbol": "GRVT_USDT_PERP",
+      "sortino": 0.1928090391388833,
+      "volatility": 0.12422111928470336
+    },
+    {
+      "symbol": "TRADOOR_USDT_PERP",
+      "sortino": 0.19313509941698484,
+      "volatility": 0.029950926740068412
+    },
+    {
+      "symbol": "FOLKS_USDT_PERP",
+      "sortino": 0.19886637472430085,
+      "volatility": 0.0526669920351224
+    },
+    {
+      "symbol": "XPIN_USDT_PERP",
+      "sortino": 0.20125978452950258,
+      "volatility": 0.027274629027206003
+    },
+    {
+      "symbol": "ASTER_USDT_PERP",
+      "sortino": 0.20282173265863662,
+      "volatility": 0.023867880381982044
+    },
+    {
+      "symbol": "SKYAI_USDT_PERP",
+      "sortino": 0.20547778843421352,
+      "volatility": 0.3460018254519461
+    },
+    {
+      "symbol": "SKY_USDT_PERP",
+      "sortino": 0.20739581893709455,
+      "volatility": 0.06495641262073426
+    },
+    {
+      "symbol": "BIO_USDT_PERP",
+      "sortino": 0.2149407494557252,
+      "volatility": 0.06265651849987418
+    },
+    {
+      "symbol": "PIPPIN_USDT_PERP",
+      "sortino": 0.21595182824325235,
+      "volatility": 0.025549545873823236
+    },
+    {
+      "symbol": "SKHX_USDT_PERP",
+      "sortino": 0.21892462960490813,
+      "volatility": 0.05137097561132288
+    },
+    {
+      "symbol": "AXS_USDT_PERP",
+      "sortino": 0.22327468060097297,
+      "volatility": 0.03228949696940425
+    },
+    {
+      "symbol": "SKHY_USDT_PERP",
+      "sortino": 0.2303660450515138,
+      "volatility": 0.054225821163029195
+    },
+    {
+      "symbol": "BNB_USDT_PERP",
+      "sortino": 0.2309803553905219,
+      "volatility": 0.016729418333915134
+    },
+    {
+      "symbol": "CFX_USDT_PERP",
+      "sortino": 0.2327190546001327,
+      "volatility": 0.0677530902415174
+    },
+    {
+      "symbol": "NOWX_USDT_PERP",
+      "sortino": 0.23563261516294115,
+      "volatility": 0.0184056618294927
+    },
+    {
+      "symbol": "BAT_USDT_PERP",
+      "sortino": 0.24584875903591608,
+      "volatility": 0.052456371644957187
+    },
+    {
+      "symbol": "DOS_USDT_PERP",
+      "sortino": 0.24903299544018437,
+      "volatility": 0.04098955060498366
+    },
+    {
+      "symbol": "AVAX_USDT_PERP",
+      "sortino": 0.2501471513127395,
+      "volatility": 0.03136113373140892
+    },
+    {
+      "symbol": "URNMX_USDT_PERP",
+      "sortino": 0.25015576230533804,
+      "volatility": 0.01830767637921834
+    },
+    {
+      "symbol": "CXMTX_USDT_PERP",
+      "sortino": 0.2516144637785006,
+      "volatility": 0.019001655537393407
+    },
+    {
+      "symbol": "龙虾_USDT_PERP",
+      "sortino": 0.25919670135028067,
+      "volatility": 0.06260382027948458
+    },
+    {
+      "symbol": "ENS_USDT_PERP",
+      "sortino": 0.2633402685128721,
+      "volatility": 0.030875769359993806
+    },
+    {
+      "symbol": "SAND_USDT_PERP",
+      "sortino": 0.2645085111964086,
+      "volatility": 0.03873945363752071
+    },
+    {
+      "symbol": "COTI_USDT_PERP",
+      "sortino": 0.2672004700513051,
+      "volatility": 0.04453874746313631
+    },
+    {
+      "symbol": "STAR_USDT_PERP",
+      "sortino": 0.26869025178588407,
+      "volatility": 0.11153086076180756
+    },
+    {
+      "symbol": "PONS_USDT_PERP",
+      "sortino": 0.26882958924756983,
+      "volatility": 0.053874654922905135
+    },
+    {
+      "symbol": "QNT_USDT_PERP",
+      "sortino": 0.27375079563742394,
+      "volatility": 0.038419329830580315
+    },
+    {
+      "symbol": "ALGO_USDT_PERP",
+      "sortino": 0.2781982625852927,
+      "volatility": 0.05874658573313377
+    },
+    {
+      "symbol": "AKT_USDT_PERP",
+      "sortino": 0.2849628555185035,
+      "volatility": 0.030521662334708235
+    },
+    {
+      "symbol": "MEME_USDT_PERP",
+      "sortino": 0.2895066118938059,
+      "volatility": 0.07063440943788613
+    },
+    {
+      "symbol": "INIT_USDT_PERP",
+      "sortino": 0.29041368637454174,
+      "volatility": 0.2379915420033269
+    },
+    {
+      "symbol": "USDC_USDT_PERP",
+      "sortino": 0.2912032661989189,
+      "volatility": 0.00032989806424865215
+    },
+    {
+      "symbol": "LUNA2_USDT_PERP",
+      "sortino": 0.29628459601545376,
+      "volatility": 0.03069823665925668
+    },
+    {
+      "symbol": "SMSN_USDT_PERP",
+      "sortino": 0.2968211130564769,
+      "volatility": 0.03714926652330941
+    },
+    {
+      "symbol": "COINX_USDT_PERP",
+      "sortino": 0.3038031833396241,
+      "volatility": 0.03299211639508298
+    },
+    {
+      "symbol": "NEO_USDT_PERP",
+      "sortino": 0.31268171715069953,
+      "volatility": 0.02829584782603132
+    },
+    {
+      "symbol": "ERA_USDT_PERP",
+      "sortino": 0.3143012575454037,
+      "volatility": 0.03762276082868711
+    },
+    {
+      "symbol": "ZRO_USDT_PERP",
+      "sortino": 0.3219061173981089,
+      "volatility": 0.05755430049076882
+    },
+    {
+      "symbol": "MAGIC_USDT_PERP",
+      "sortino": 0.3226246192911211,
+      "volatility": 0.038685821327124476
+    },
+    {
+      "symbol": "LA_USDT_PERP",
+      "sortino": 0.3238003719971388,
+      "volatility": 0.036248379349547874
+    },
+    {
+      "symbol": "8SNDKX_USDT_PERP",
+      "sortino": 0.33362431594304626,
+      "volatility": 0.06882297631122268
+    },
+    {
+      "symbol": "SNDKX_USDT_PERP",
+      "sortino": 0.33398848744512855,
+      "volatility": 0.0687585770425425
+    },
+    {
+      "symbol": "TUT_USDT_PERP",
+      "sortino": 0.3347057932027876,
+      "volatility": 0.0541627134293434
+    },
+    {
+      "symbol": "BROCCOLI_USDT_PERP",
+      "sortino": 0.34857752732257685,
+      "volatility": 0.028582475241712074
+    },
+    {
+      "symbol": "TTEX_USDT_PERP",
+      "sortino": 0.34957265310762076,
+      "volatility": 0.016289444762129384
+    },
+    {
+      "symbol": "DOGE_USDT_PERP",
+      "sortino": 0.3502363009215821,
+      "volatility": 0.03677298620099607
+    },
+    {
+      "symbol": "DASH_USDT_PERP",
+      "sortino": 0.3545873444702065,
+      "volatility": 0.03220115956960284
+    },
+    {
+      "symbol": "PENGU_USDT_PERP",
+      "sortino": 0.35534144092013026,
+      "volatility": 0.03551484335017863
+    },
+    {
+      "symbol": "WAL_USDT_PERP",
+      "sortino": 0.3555700141531005,
+      "volatility": 0.05867274860420808
+    },
+    {
+      "symbol": "COAI_USDT_PERP",
+      "sortino": 0.35731292731571296,
+      "volatility": 0.04275023189353607
+    },
+    {
+      "symbol": "ETC_USDT_PERP",
+      "sortino": 0.36060748028620526,
+      "volatility": 0.03538016344342229
+    },
+    {
+      "symbol": "GAS_USDT_PERP",
+      "sortino": 0.3692138506804561,
+      "volatility": 0.032256933716254356
+    },
+    {
+      "symbol": "MERL_USDT_PERP",
+      "sortino": 0.37112504311027555,
+      "volatility": 0.027819651693007083
+    },
+    {
+      "symbol": "ONT_USDT_PERP",
+      "sortino": 0.3771240182717452,
+      "volatility": 0.03829254226468692
+    },
+    {
+      "symbol": "APE_USDT_PERP",
+      "sortino": 0.39458394904599453,
+      "volatility": 0.03915426710606802
+    },
+    {
+      "symbol": "CYS_USDT_PERP",
+      "sortino": 0.3983436222770231,
+      "volatility": 0.1014743362690211
+    },
+    {
+      "symbol": "BOME_USDT_PERP",
+      "sortino": 0.40122604984864624,
+      "volatility": 0.040451847331586334
+    },
+    {
+      "symbol": "ETHFI_USDT_PERP",
+      "sortino": 0.40817605053258466,
+      "volatility": 0.04204671943576516
+    },
+    {
+      "symbol": "SOL_USDT_PERP",
+      "sortino": 0.4324690852547634,
+      "volatility": 0.029012952848379434
+    },
+    {
+      "symbol": "AMATX_USDT_PERP",
+      "sortino": 0.44489180687021274,
+      "volatility": 0.03628605836299331
+    },
+    {
+      "symbol": "PROVE_USDT_PERP",
+      "sortino": 0.44548491445963784,
+      "volatility": 0.05143223909765797
+    },
+    {
+      "symbol": "CLANKER_USDT_PERP",
+      "sortino": 0.44583483106851474,
+      "volatility": 0.02516603620776482
+    },
+    {
+      "symbol": "SPK_USDT_PERP",
+      "sortino": 0.4467119953306783,
+      "volatility": 0.05011228425294325
+    },
+    {
+      "symbol": "POLYX_USDT_PERP",
+      "sortino": 0.44920108789173896,
+      "volatility": 0.030070320486909677
+    },
+    {
+      "symbol": "CF_USDT_PERP",
+      "sortino": 0.4535529698286543,
+      "volatility": 0.014300216293553334
+    },
+    {
+      "symbol": "2Z_USDT_PERP",
+      "sortino": 0.4584334259670541,
+      "volatility": 0.03476796977218512
+    },
+    {
+      "symbol": "BONK_USDT_PERP",
+      "sortino": 0.46035154034487097,
+      "volatility": 0.03725313655139795
+    },
+    {
+      "symbol": "ICNT_USDT_PERP",
+      "sortino": 0.4633558755921157,
+      "volatility": 0.07599631909563874
+    },
+    {
+      "symbol": "STRK_USDT_PERP",
+      "sortino": 0.4684820042047553,
+      "volatility": 0.10969165084971191
+    },
+    {
+      "symbol": "RIVER_USDT_PERP",
+      "sortino": 0.47989926366232555,
+      "volatility": 0.10571439592902247
+    },
+    {
+      "symbol": "AIGENSYN_USDT_PERP",
+      "sortino": 0.48067841192140587,
+      "volatility": 0.02552162960544193
+    },
+    {
+      "symbol": "TAKE_USDT_PERP",
+      "sortino": 0.4814260479148032,
+      "volatility": 0.10266043473299223
+    },
+    {
+      "symbol": "XTZ_USDT_PERP",
+      "sortino": 0.49493059073447115,
+      "volatility": 0.028320269003311683
+    },
+    {
+      "symbol": "LTC_USDT_PERP",
+      "sortino": 0.49618026313046215,
+      "volatility": 0.028836646003490538
+    },
+    {
+      "symbol": "INJ_USDT_PERP",
+      "sortino": 0.4974547518953221,
+      "volatility": 0.0318459839061987
+    },
+    {
+      "symbol": "GMX_USDT_PERP",
+      "sortino": 0.5016100882596337,
+      "volatility": 0.03947367431238591
+    },
+    {
+      "symbol": "ARB_USDT_PERP",
+      "sortino": 0.5097031631225283,
+      "volatility": 0.037569751546805585
+    },
+    {
+      "symbol": "PLAY_USDT_PERP",
+      "sortino": 0.5115575671887542,
+      "volatility": 0.02377868671817112
+    },
+    {
+      "symbol": "CRCLX_USDT_PERP",
+      "sortino": 0.5124950850503434,
+      "volatility": 0.042453658268638096
+    },
+    {
+      "symbol": "UB_USDT_PERP",
+      "sortino": 0.5166446978500785,
+      "volatility": 0.06242611711756061
+    },
+    {
+      "symbol": "AAPLX_USDT_PERP",
+      "sortino": 0.5190692024379091,
+      "volatility": 0.013447755843905493
+    },
+    {
+      "symbol": "PEOPLE_USDT_PERP",
+      "sortino": 0.5212407350195045,
+      "volatility": 0.03306566278872745
+    },
+    {
+      "symbol": "AIXBT_USDT_PERP",
+      "sortino": 0.521428403465869,
+      "volatility": 0.04310430208901829
+    },
+    {
+      "symbol": "DRAMX_USDT_PERP",
+      "sortino": 0.524077916181537,
+      "volatility": 0.041469432306297696
+    },
+    {
+      "symbol": "MMT_USDT_PERP",
+      "sortino": 0.5322871173165928,
+      "volatility": 0.1284747020542802
+    },
+    {
+      "symbol": "CVXX_USDT_PERP",
+      "sortino": 0.5326742947210001,
+      "volatility": 0.01709505572974975
+    },
+    {
+      "symbol": "KGEN_USDT_PERP",
+      "sortino": 0.5445593301072711,
+      "volatility": 0.028012349325105088
+    },
+    {
+      "symbol": "ADA_USDT_PERP",
+      "sortino": 0.558717842635325,
+      "volatility": 0.032369826460323894
+    },
+    {
+      "symbol": "APT_USDT_PERP",
+      "sortino": 0.5607274545011088,
+      "volatility": 0.04319601211481186
+    },
+    {
+      "symbol": "EWJX_USDT_PERP",
+      "sortino": 0.5657061751886494,
+      "volatility": 0.014225634707864575
+    },
+    {
+      "symbol": "KLACX_USDT_PERP",
+      "sortino": 0.5708354848366528,
+      "volatility": 0.039914853453943674
+    },
+    {
+      "symbol": "SAHARA_USDT_PERP",
+      "sortino": 0.5709087091514464,
+      "volatility": 0.0257538051605111
+    },
+    {
+      "symbol": "PUMP_USDT_PERP",
+      "sortino": 0.5781511964861434,
+      "volatility": 0.05698660732462775
+    },
+    {
+      "symbol": "TWT_USDT_PERP",
+      "sortino": 0.5931532712706441,
+      "volatility": 0.034345849811458246
+    },
+    {
+      "symbol": "SENT_USDT_PERP",
+      "sortino": 0.5964508821058627,
+      "volatility": 0.08192081621672427
+    },
+    {
+      "symbol": "ENSO_USDT_PERP",
+      "sortino": 0.5975994901656476,
+      "volatility": 0.031008030347972938
+    },
+    {
+      "symbol": "UAI_USDT_PERP",
+      "sortino": 0.5993470532439398,
+      "volatility": 0.024723660647843523
+    },
+    {
+      "symbol": "LDO_USDT_PERP",
+      "sortino": 0.6031900030993901,
+      "volatility": 0.05923872573249806
+    },
+    {
+      "symbol": "RUNE_USDT_PERP",
+      "sortino": 0.6082498583174405,
+      "volatility": 0.02863099981771736
+    },
+    {
+      "symbol": "MPX_USDT_PERP",
+      "sortino": 0.6136776947776049,
+      "volatility": 0.028469824473139012
+    },
+    {
+      "symbol": "OGN_USDT_PERP",
+      "sortino": 0.6156674757402619,
+      "volatility": 0.03470896303223057
+    },
+    {
+      "symbol": "COLLECT_USDT_PERP",
+      "sortino": 0.6172164110482338,
+      "volatility": 0.049166286546437975
+    },
+    {
+      "symbol": "CLO_USDT_PERP",
+      "sortino": 0.6245721194625339,
+      "volatility": 0.48452010004619855
+    },
+    {
+      "symbol": "AAVE_USDT_PERP",
+      "sortino": 0.6264515064265566,
+      "volatility": 0.03514555314720302
+    },
+    {
+      "symbol": "MRNAX_USDT_PERP",
+      "sortino": 0.6267931165514293,
+      "volatility": 0.047030988507613704
+    },
+    {
+      "symbol": "BREV_USDT_PERP",
+      "sortino": 0.6315048168177422,
+      "volatility": 0.0290748168283959
+    },
+    {
+      "symbol": "ALT_USDT_PERP",
+      "sortino": 0.639068074417207,
+      "volatility": 0.03192797238305664
+    },
+    {
+      "symbol": "RKLBX_USDT_PERP",
+      "sortino": 0.6548647043437384,
+      "volatility": 0.038512392242343166
+    },
+    {
+      "symbol": "DODO_USDT_PERP",
+      "sortino": 0.6815184446719822,
+      "volatility": 0.06995248344822136
+    },
+    {
+      "symbol": "GPS_USDT_PERP",
+      "sortino": 0.6841667193528492,
+      "volatility": 0.021567290989425395
+    },
+    {
+      "symbol": "BANK_USDT_PERP",
+      "sortino": 0.6891815457510125,
+      "volatility": 0.08911179986037138
+    },
+    {
+      "symbol": "EIGEN_USDT_PERP",
+      "sortino": 0.6951010165513531,
+      "volatility": 0.07249191948761333
+    },
+    {
+      "symbol": "FF_USDT_PERP",
+      "sortino": 0.6951313209265755,
+      "volatility": 0.09942371731371606
+    },
+    {
+      "symbol": "YFI_USDT_PERP",
+      "sortino": 0.6952830196139702,
+      "volatility": 0.034323571792036316
+    },
+    {
+      "symbol": "GIGGLE_USDT_PERP",
+      "sortino": 0.6999090889642641,
+      "volatility": 0.03791158145243564
+    },
+    {
+      "symbol": "NTRX_USDT_PERP",
+      "sortino": 0.7010824353499766,
+      "volatility": 0.012389383021964386
+    },
+    {
+      "symbol": "ETH_USDT_PERP",
+      "sortino": 0.7026506540936515,
+      "volatility": 0.03656883042248658
+    },
+    {
+      "symbol": "BARD_USDT_PERP",
+      "sortino": 0.7239164043203217,
+      "volatility": 0.09372218430043039
+    },
+    {
+      "symbol": "ORDI_USDT_PERP",
+      "sortino": 0.7337373267159472,
+      "volatility": 0.04560074718499792
+    },
+    {
+      "symbol": "AR_USDT_PERP",
+      "sortino": 0.7475335298597364,
+      "volatility": 0.050296569037206945
+    },
+    {
+      "symbol": "VIRTUAL_USDT_PERP",
+      "sortino": 0.7509511590966396,
+      "volatility": 0.0794322844079458
+    },
+    {
+      "symbol": "CAKE_USDT_PERP",
+      "sortino": 0.752144049148002,
+      "volatility": 0.015073391519972595
+    },
+    {
+      "symbol": "SPX_USDT_PERP",
+      "sortino": 0.7573076975213663,
+      "volatility": 0.03839413739704526
+    },
+    {
+      "symbol": "CFG_USDT_PERP",
+      "sortino": 0.7617509083541445,
+      "volatility": 0.09985724886819951
+    },
+    {
+      "symbol": "IBMX_USDT_PERP",
+      "sortino": 0.7641573512487861,
+      "volatility": 0.015583681017914157
+    },
+    {
+      "symbol": "BEAT_USDT_PERP",
+      "sortino": 0.7686226534322421,
+      "volatility": 0.04730570581033724
+    },
+    {
+      "symbol": "HUMA_USDT_PERP",
+      "sortino": 0.7806001150377028,
+      "volatility": 0.030373182884662706
+    },
+    {
+      "symbol": "ZKSYNC_USDT_PERP",
+      "sortino": 0.7809359112126014,
+      "volatility": 0.03506292536887008
+    },
+    {
+      "symbol": "HYPE_USDT_PERP",
+      "sortino": 0.7846432423598664,
+      "volatility": 0.029743522368805425
+    },
+    {
+      "symbol": "XPD_USDT_PERP",
+      "sortino": 0.8042106172345995,
+      "volatility": 0.017523100678391076
+    },
+    {
+      "symbol": "NMR_USDT_PERP",
+      "sortino": 0.8162565933531868,
+      "volatility": 0.08681295105839429
+    },
+    {
+      "symbol": "AUCTION_USDT_PERP",
+      "sortino": 0.8290187161105633,
+      "volatility": 0.022979880623584543
+    },
+    {
+      "symbol": "MUX_USDT_PERP",
+      "sortino": 0.8350841963771223,
+      "volatility": 0.039670887950234206
+    },
+    {
+      "symbol": "GWEI_USDT_PERP",
+      "sortino": 0.8508077744032367,
+      "volatility": 0.06231504018452741
+    },
+    {
+      "symbol": "BNCX_USDT_PERP",
+      "sortino": 0.8610070979296542,
+      "volatility": 0.04649577406480647
+    },
+    {
+      "symbol": "NIGHT_USDT_PERP",
+      "sortino": 0.8849269680502639,
+      "volatility": 0.05517971571880991
+    },
+    {
+      "symbol": "CIFRX_USDT_PERP",
+      "sortino": 0.8957455401727392,
+      "volatility": 0.06179071712125346
+    },
+    {
+      "symbol": "LRCXX_USDT_PERP",
+      "sortino": 0.908267865664724,
+      "volatility": 0.0395397428718436
+    },
+    {
+      "symbol": "VET_USDT_PERP",
+      "sortino": 0.9131775051032895,
+      "volatility": 0.05909037784513279
+    },
+    {
+      "symbol": "WLD_USDT_PERP",
+      "sortino": 0.9144953651646434,
+      "volatility": 0.08520340013944316
+    },
+    {
+      "symbol": "COHRX_USDT_PERP",
+      "sortino": 0.9193113142117841,
+      "volatility": 0.041365892338174115
+    },
+    {
+      "symbol": "AAX_USDT_PERP",
+      "sortino": 0.9337595626681359,
+      "volatility": 0.020953718357919336
+    },
+    {
+      "symbol": "FLUID_USDT_PERP",
+      "sortino": 0.9353620128999619,
+      "volatility": 0.08453194026951096
+    },
+    {
+      "symbol": "EGLD_USDT_PERP",
+      "sortino": 0.9587880883965698,
+      "volatility": 0.13452148018492416
+    },
+    {
+      "symbol": "CRV_USDT_PERP",
+      "sortino": 0.9614470557398286,
+      "volatility": 0.034943526225181994
+    },
+    {
+      "symbol": "APR_USDT_PERP",
+      "sortino": 0.9622082233986645,
+      "volatility": 0.0708226415231306
+    },
+    {
+      "symbol": "牛来_USDT_PERP",
+      "sortino": 0.9843378663577372,
+      "volatility": 0.036099230308327075
+    },
+    {
+      "symbol": "SPYX_USDT_PERP",
+      "sortino": 0.9988431323951665,
+      "volatility": 0.014065514265984676
+    },
+    {
+      "symbol": "CT_USDT_PERP",
+      "sortino": 1.0127644907653983,
+      "volatility": 0.02367415513289251
+    },
+    {
+      "symbol": "MARSCOIN_USDT_PERP",
+      "sortino": 1.0208850147571336,
+      "volatility": 0.06804039155005823
+    },
+    {
+      "symbol": "ALLO_USDT_PERP",
+      "sortino": 1.0277650441619777,
+      "volatility": 0.05862095522638928
+    },
+    {
+      "symbol": "RAY_USDT_PERP",
+      "sortino": 1.059764436280506,
+      "volatility": 0.05053899935986794
+    },
+    {
+      "symbol": "TAO_USDT_PERP",
+      "sortino": 1.0757217302882387,
+      "volatility": 0.04689275812344953
+    },
+    {
+      "symbol": "FOGO_USDT_PERP",
+      "sortino": 1.0920540253197952,
+      "volatility": 0.04529384911020481
+    },
+    {
+      "symbol": "OPEN_USDT_PERP",
+      "sortino": 1.100771205741613,
+      "volatility": 0.05868371875741991
+    },
+    {
+      "symbol": "ALABX_USDT_PERP",
+      "sortino": 1.1093714695603736,
+      "volatility": 0.06552645922261509
+    },
+    {
+      "symbol": "SNX_USDT_PERP",
+      "sortino": 1.1161560444217198,
+      "volatility": 0.019760505721250706
+    },
+    {
+      "symbol": "PEPE_USDT_PERP",
+      "sortino": 1.12607746684963,
+      "volatility": 0.036470853542365615
+    },
+    {
+      "symbol": "HOODX_USDT_PERP",
+      "sortino": 1.1353847904189025,
+      "volatility": 0.03871919389861421
+    },
+    {
+      "symbol": "LIT_USDT_PERP",
+      "sortino": 1.1362160650334463,
+      "volatility": 0.05186174254641938
+    },
+    {
+      "symbol": "FLOKI_USDT_PERP",
+      "sortino": 1.1489212210019766,
+      "volatility": 0.03777553172150837
+    },
+    {
+      "symbol": "GLWX_USDT_PERP",
+      "sortino": 1.149454148235597,
+      "volatility": 0.03663990747721001
+    },
+    {
+      "symbol": "IRENX_USDT_PERP",
+      "sortino": 1.154647435388949,
+      "volatility": 0.05325069566723088
+    },
+    {
+      "symbol": "UNI_USDT_PERP",
+      "sortino": 1.1608632776890746,
+      "volatility": 0.044133197737520224
+    },
+    {
+      "symbol": "ENA_USDT_PERP",
+      "sortino": 1.1887872185537876,
+      "volatility": 0.07322245326523759
+    },
+    {
+      "symbol": "AERO_USDT_PERP",
+      "sortino": 1.1915461063512514,
+      "volatility": 0.059371899210964786
+    },
+    {
+      "symbol": "NBISX_USDT_PERP",
+      "sortino": 1.2095901092419168,
+      "volatility": 0.055931722655806516
+    },
+    {
+      "symbol": "XPT_USDT_PERP",
+      "sortino": 1.253073716851057,
+      "volatility": 0.010694934300721704
+    },
+    {
+      "symbol": "GOOGLX_USDT_PERP",
+      "sortino": 1.2642694910654173,
+      "volatility": 0.020877612224687515
+    },
+    {
+      "symbol": "MANTA_USDT_PERP",
+      "sortino": 1.2649108912249356,
+      "volatility": 0.03167117750571113
+    },
+    {
+      "symbol": "NVDLX_USDT_PERP",
+      "sortino": 1.2658979684890719,
+      "volatility": 0.08061912633754956
+    },
+    {
+      "symbol": "MSFTX_USDT_PERP",
+      "sortino": 1.269705155873124,
+      "volatility": 0.019673887390866774
+    },
+    {
+      "symbol": "QCOMX_USDT_PERP",
+      "sortino": 1.271092166801595,
+      "volatility": 0.03911650155493012
+    },
+    {
+      "symbol": "KAVA_USDT_PERP",
+      "sortino": 1.2751669659978753,
+      "volatility": 0.04777661422116216
+    },
+    {
+      "symbol": "NVDAX_USDT_PERP",
+      "sortino": 1.2770958485364317,
+      "volatility": 0.04159592908580758
+    },
+    {
+      "symbol": "UNHX_USDT_PERP",
+      "sortino": 1.2837552862880248,
+      "volatility": 0.01202401416551325
+    },
+    {
+      "symbol": "AMZNX_USDT_PERP",
+      "sortino": 1.2859068993061196,
+      "volatility": 0.017476389922736087
+    },
+    {
+      "symbol": "FARTCOIN_USDT_PERP",
+      "sortino": 1.2913183371315113,
+      "volatility": 0.05180272247638022
+    },
+    {
+      "symbol": "BLUAI_USDT_PERP",
+      "sortino": 1.3036992433869479,
+      "volatility": 0.03414502091599451
+    },
+    {
+      "symbol": "STXX_USDT_PERP",
+      "sortino": 1.3372208957095884,
+      "volatility": 0.05777959655098843
+    },
+    {
+      "symbol": "OPENAI_USDT_PERP",
+      "sortino": 1.3826306371860015,
+      "volatility": 0.02709969368220282
+    },
+    {
+      "symbol": "BNOX_USDT_PERP",
+      "sortino": 1.4027175676957846,
+      "volatility": 0.020891235410711896
+    },
+    {
+      "symbol": "USOX_USDT_PERP",
+      "sortino": 1.4246545025458692,
+      "volatility": 0.01879115814366575
+    },
+    {
+      "symbol": "TSMX_USDT_PERP",
+      "sortino": 1.4332651003232548,
+      "volatility": 0.029386882827698014
+    },
+    {
+      "symbol": "ASMLX_USDT_PERP",
+      "sortino": 1.4746617381086649,
+      "volatility": 0.02890661783104025
+    },
+    {
+      "symbol": "NFLXX_USDT_PERP",
+      "sortino": 1.4836955643401495,
+      "volatility": 0.015167120149822315
+    },
+    {
+      "symbol": "XMR_USDT_PERP",
+      "sortino": 1.4846136588776881,
+      "volatility": 0.029045689122372983
+    },
+    {
+      "symbol": "BMNRX_USDT_PERP",
+      "sortino": 1.499216118315297,
+      "volatility": 0.052277915934581566
+    },
+    {
+      "symbol": "PHA_USDT_PERP",
+      "sortino": 1.5329948752872093,
+      "volatility": 0.04333983930917748
+    },
+    {
+      "symbol": "TQQQX_USDT_PERP",
+      "sortino": 1.609199092876883,
+      "volatility": 0.05254053584177105
+    },
+    {
+      "symbol": "CC_USDT_PERP",
+      "sortino": 1.6281511159624966,
+      "volatility": 0.030684873860259504
+    },
+    {
+      "symbol": "QQQX_USDT_PERP",
+      "sortino": 1.6307926882635402,
+      "volatility": 0.017658932374535277
+    },
+    {
+      "symbol": "SMHX_USDT_PERP",
+      "sortino": 1.6671199349179424,
+      "volatility": 0.03297551039463892
+    },
+    {
+      "symbol": "BASED_USDT_PERP",
+      "sortino": 1.6863252958637014,
+      "volatility": 0.10694237770621194
+    },
+    {
+      "symbol": "ANTOX_USDT_PERP",
+      "sortino": 1.7129376255693647,
+      "volatility": 0.10822358797284244
+    },
+    {
+      "symbol": "SPCX_USDT_PERP",
+      "sortino": 1.7296676545425231,
+      "volatility": 0.013900943647088805
+    },
+    {
+      "symbol": "AXTIX_USDT_PERP",
+      "sortino": 1.7730839430204655,
+      "volatility": 0.0683108515311736
+    },
+    {
+      "symbol": "CATI_USDT_PERP",
+      "sortino": 1.7823245193688553,
+      "volatility": 0.039056161023513176
+    },
+    {
+      "symbol": "PENGX_USDT_PERP",
+      "sortino": 1.783235245605637,
+      "volatility": 0.04857328459304922
+    },
+    {
+      "symbol": "BRENTOIL_USDT_PERP",
+      "sortino": 1.7865633552609914,
+      "volatility": 0.01761393796922947
+    },
+    {
+      "symbol": "VVV_USDT_PERP",
+      "sortino": 1.7916035714684537,
+      "volatility": 0.056066058856280375
+    },
+    {
+      "symbol": "GSGX_USDT_PERP",
+      "sortino": 1.8421558921246848,
+      "volatility": 0.009592813551128412
+    },
+    {
+      "symbol": "MOSX_USDT_PERP",
+      "sortino": 1.862765019192776,
+      "volatility": 0.016997962775115096
+    },
+    {
+      "symbol": "CPERX_USDT_PERP",
+      "sortino": 1.8985076888451562,
+      "volatility": 0.011983940411186972
+    },
+    {
+      "symbol": "HYUNDAI_USDT_PERP",
+      "sortino": 1.9090321878995278,
+      "volatility": 0.05723398820035399
+    },
+    {
+      "symbol": "WTI_USDT_PERP",
+      "sortino": 1.9382321533710156,
+      "volatility": 0.016758369214586438
+    },
+    {
+      "symbol": "NOT_USDT_PERP",
+      "sortino": 1.9808745453209837,
+      "volatility": 0.13464484143223368
+    },
+    {
+      "symbol": "LINK_USDT_PERP",
+      "sortino": 2.0058510617930003,
+      "volatility": 0.03284099236868401
+    },
+    {
+      "symbol": "INTCX_USDT_PERP",
+      "sortino": 2.0381593365229125,
+      "volatility": 0.030694566410689794
+    },
+    {
+      "symbol": "FIL_USDT_PERP",
+      "sortino": 2.04982608045092,
+      "volatility": 0.048770704816407426
+    },
+    {
+      "symbol": "MOONSHOT_USDT_PERP",
+      "sortino": 2.061984060728171,
+      "volatility": 0.004718333061578836
+    },
+    {
+      "symbol": "XDP_USDT_PERP",
+      "sortino": 2.0661247817462947,
+      "volatility": 0.08502783195265412
+    },
+    {
+      "symbol": "ANT_USDT_PERP",
+      "sortino": 2.1786587672934776,
+      "volatility": 0.047729808579970834
+    },
+    {
+      "symbol": "ANTHROPIC_USDT_PERP",
+      "sortino": 2.1827529675775157,
+      "volatility": 0.04772132132649388
+    },
+    {
+      "symbol": "USELESS_USDT_PERP",
+      "sortino": 2.288150286948965,
+      "volatility": 0.10755002473434618
+    },
+    {
+      "symbol": "KAT_USDT_PERP",
+      "sortino": 2.359558748229569,
+      "volatility": 0.08391065400679569
+    },
+    {
+      "symbol": "SOXLX_USDT_PERP",
+      "sortino": 2.386370968439651,
+      "volatility": 0.10350358294917944
+    },
+    {
+      "symbol": "币安人生_USDT_PERP",
+      "sortino": 2.560438409657413,
+      "volatility": 0.02029345753671633
+    },
+    {
+      "symbol": "CRDOX_USDT_PERP",
+      "sortino": 2.561479518520279,
+      "volatility": 0.058209284387721875
+    },
+    {
+      "symbol": "RGTIX_USDT_PERP",
+      "sortino": 2.632340283862002,
+      "volatility": 0.07335203526421584
+    },
+    {
+      "symbol": "TXNX_USDT_PERP",
+      "sortino": 2.656316543227443,
+      "volatility": 0.03148607054883275
+    },
+    {
+      "symbol": "CSCOX_USDT_PERP",
+      "sortino": 2.6789686830716093,
+      "volatility": 0.022185701173655717
+    },
+    {
+      "symbol": "KII_USDT_PERP",
+      "sortino": 2.761604706385532,
+      "volatility": 0.03168400750110238
+    },
+    {
+      "symbol": "WDCX_USDT_PERP",
+      "sortino": 2.806001531553285,
+      "volatility": 0.049688569666430926
+    },
+    {
+      "symbol": "IONQX_USDT_PERP",
+      "sortino": 2.8951615795817798,
+      "volatility": 0.058278978503930365
+    },
+    {
+      "symbol": "FLNCX_USDT_PERP",
+      "sortino": 3.110266613640497,
+      "volatility": 0.07329262293956254
+    },
+    {
+      "symbol": "HIMSX_USDT_PERP",
+      "sortino": 3.1604741001964514,
+      "volatility": 0.02703379361932803
+    },
+    {
+      "symbol": "LIGHT_USDT_PERP",
+      "sortino": 3.206675917145825,
+      "volatility": 0.020310699096031816
+    },
+    {
+      "symbol": "DELLX_USDT_PERP",
+      "sortino": 3.2255739556433825,
+      "volatility": 0.04462190988742335
+    },
+    {
+      "symbol": "METAX_USDT_PERP",
+      "sortino": 3.5727106686888073,
+      "volatility": 0.01636017748720794
+    },
+    {
+      "symbol": "3SITMX_USDT_PERP",
+      "sortino": 3.6583237863499236,
+      "volatility": 0.06645676242306198
+    },
+    {
+      "symbol": "NOKX_USDT_PERP",
+      "sortino": 3.726443573550959,
+      "volatility": 0.023118440383200333
+    },
+    {
+      "symbol": "KERNEL_USDT_PERP",
+      "sortino": 3.849383982923976,
+      "volatility": 0.034809754336507896
+    },
+    {
+      "symbol": "EDGE_USDT_PERP",
+      "sortino": 3.88685479039826,
+      "volatility": 0.07330905648095545
+    },
+    {
+      "symbol": "ONDSX_USDT_PERP",
+      "sortino": 4.498109989872018,
+      "volatility": 0.055633738577161584
+    },
+    {
+      "symbol": "SOXXX_USDT_PERP",
+      "sortino": 4.592978732629358,
+      "volatility": 0.039571607697089055
+    },
+    {
+      "symbol": "USUAL_USDT_PERP",
+      "sortino": 4.763874593734874,
+      "volatility": 0.026684154929071387
+    },
+    {
+      "symbol": "ASTSX_USDT_PERP",
+      "sortino": 4.820871070606032,
+      "volatility": 0.07616795545524273
+    },
+    {
+      "symbol": "URAX_USDT_PERP",
+      "sortino": 4.991228923095573,
+      "volatility": 0.01915925509117648
+    },
+    {
+      "symbol": "BEX_USDT_PERP",
+      "sortino": 5.024017120236975,
+      "volatility": 0.04174841297340587
+    },
+    {
+      "symbol": "ARX_USDT_PERP",
+      "sortino": 5.135760412007447,
+      "volatility": 0.10246634789177206
+    },
+    {
+      "symbol": "3SOXXX_USDT_PERP",
+      "sortino": 5.183349020487433,
+      "volatility": 0.03929005357246301
+    },
+    {
+      "symbol": "MRVLX_USDT_PERP",
+      "sortino": 5.28484117707638,
+      "volatility": 0.03683120756378724
+    },
+    {
+      "symbol": "AMDX_USDT_PERP",
+      "sortino": 5.694071571363944,
+      "volatility": 0.04725808208019274
+    },
+    {
+      "symbol": "ONX_USDT_PERP",
+      "sortino": 5.723965699043156,
+      "volatility": 0.039807728478590994
+    },
+    {
+      "symbol": "CRWVX_USDT_PERP",
+      "sortino": 5.772159644046173,
+      "volatility": 0.068890741086549
+    },
+    {
+      "symbol": "SMCIX_USDT_PERP",
+      "sortino": 6.0782975525467196,
+      "volatility": 0.04344725991932568
+    },
+    {
+      "symbol": "AVGOX_USDT_PERP",
+      "sortino": 6.610124135976912,
+      "volatility": 0.02233222540715885
+    },
+    {
+      "symbol": "OKLOX_USDT_PERP",
+      "sortino": 7.626951185967824,
+      "volatility": 0.041085740800724996
+    },
+    {
+      "symbol": "BIRB_USDT_PERP",
+      "sortino": 7.722865447372769,
+      "volatility": 0.06081549687934577
+    },
+    {
+      "symbol": "LITEX_USDT_PERP",
+      "sortino": 9.482362958358255,
+      "volatility": 0.03943291256882536
+    },
+    {
+      "symbol": "GTLBX_USDT_PERP",
+      "sortino": 9.805163643320283,
+      "volatility": 0.022085995254735376
+    },
+    {
+      "symbol": "CBRS_USDT_PERP",
+      "sortino": 9.996309404981412,
+      "volatility": 0.06568470316313069
+    },
+    {
+      "symbol": "VSHX_USDT_PERP",
+      "sortino": 10.899990184934962,
+      "volatility": 0.03972289672811018
+    },
+    {
+      "symbol": "COPPER_USDT_PERP",
+      "sortino": 11.683721529329333,
+      "volatility": 0.008869542745719525
+    },
+    {
+      "symbol": "ARMX_USDT_PERP",
+      "sortino": 18.796840390846825,
+      "volatility": 0.04452043299675248
+    },
+    {
+      "symbol": "APPX_USDT_PERP",
+      "sortino": 18.992935256292146,
+      "volatility": 0.03463770713781509
+    },
+    {
+      "symbol": "PLTRX_USDT_PERP",
+      "sortino": 19.9631933238032,
+      "volatility": 0.02679908493189017
+    },
+    {
+      "symbol": "TSLAX_USDT_PERP",
+      "sortino": 22.2827299463986,
+      "volatility": 0.018923332079392917
+    },
+    {
+      "symbol": "QNTX_USDT_PERP",
+      "sortino": 23.34400492240198,
+      "volatility": 0.0705541507669402
+    },
+    {
+      "symbol": "ORCLX_USDT_PERP",
+      "sortino": 26.022959880866434,
+      "volatility": 0.027625268925852157
+    },
+    {
+      "symbol": "TRUTH_USDT_PERP",
+      "sortino": 27.042907703808332,
+      "volatility": 0.08532074783292874
+    },
+    {
+      "symbol": "NETX_USDT_PERP",
+      "sortino": 36.75746999247615,
+      "volatility": 0.02500017177830999
+    },
+    {
+      "symbol": "SHAZX_USDT_PERP",
+      "sortino": 38.668942269667696,
+      "volatility": 0.0666906814910076
+    },
+    {
+      "symbol": "PANWX_USDT_PERP",
+      "sortino": 52.97009265336716,
+      "volatility": 0.017485879588284344
+    },
+    {
+      "symbol": "HPEX_USDT_PERP",
+      "sortino": 95.94157098862144,
+      "volatility": 0.023729024255184392
     }
   ]
 }
