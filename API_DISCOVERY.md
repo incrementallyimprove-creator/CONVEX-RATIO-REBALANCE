@@ -62,3 +62,22 @@ The indirect-commit-triggered read-only run [#3](https://github.com/incrementall
 - Rolling 24-hour market ranking succeeded with 482 eligible trading USDT perpetuals, 481 matching tickers and one eligible symbol without a valid matching ticker. At the run's observation time, the top gainer was `XDP_USDT_PERP` (+19.67509025%) and the worst loser was `INIT_USDT_PERP` (-51.11782477%). These are a timestamped snapshot, not durable strategy assumptions.
 
 The Bot Orders discovery and market-data ranking were read-only. No bot was created, modified, cancelled or closed.
+
+## Daily Sortino monitor market-data contract
+
+The official Futures Market API documents:
+
+- `GET /api/v1/market/klines`
+- `symbol` required
+- `interval=1D`
+- `endTime` in milliseconds; the monitor sets it to one millisecond before the UTC daily boundary so the in-progress candle is not included
+- `limit=8` to obtain eight completed daily candles and derive seven close-to-close returns
+- Kline rows include `time`, `open`, `close`, `high`, `low` and `volume`; returned rows are sorted newest first
+
+Daily candles are UTC-aligned. The five-minute monitor processes the latest completed UTC boundary once and records only that boundary in the public repository. GitHub Actions scheduling is best-effort.
+
+## Trailing-stop execution blocker
+
+The published Futures OpenAPI documents `POST /uapi/v1/trade/order` and `POST /uapi/v1/trade/trigger` for standard futures orders and trigger/TP-SL behavior. The inspected public specification does not document a native trailing-stop order type or a verified read operation that returns native trailing-stop state associated with a position. Product documentation confirms that the Pionex interface offers trailing stops, but interface availability is not an API contract.
+
+Do not infer that a fixed trigger is a trailing stop. Live rebalance must remain disabled until a supported API can identify active trailing stops and associate them with the exact position. Position ownership and account-mode semantics must also be verified before closing anything.
