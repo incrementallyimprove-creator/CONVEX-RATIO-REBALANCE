@@ -268,9 +268,11 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
       } catch { /* Try the next ranked, affordable pair without changing account objects. */ }
     }
   }
+  const longMetadataMatches = longCandidates.filter(item => metadata[item.symbol]).length;
+  const shortMetadataMatches = shortCandidates.filter(item => metadata[item.symbol]).length;
   const detail = cheapestPair
     ? `; lowest combined limit-order minimum is ${cheapestPair.combinedMinimum.toFixed(4)} USDT for ${cheapestPair.long} / ${cheapestPair.short}`
-    : "; no candidate pair has valid live market metadata";
+    : `; no candidate pair has matching live metadata (longMatches=${longMetadataMatches}/${longCandidates.length}, shortMatches=${shortMetadataMatches}/${shortCandidates.length}, metadataSymbols=${Object.keys(metadata).length}, sampleLong=${longCandidates[0]?.symbol || "none"}, sampleShort=${shortCandidates[0]?.symbol || "none"}, sampleMetadata=${Object.keys(metadata).slice(0, 3).join(",") || "none"})`;
   throw new Error(`No ranked long/short pair meets both exchange limit-order minimums with available collateral${detail}`);
 }
 
