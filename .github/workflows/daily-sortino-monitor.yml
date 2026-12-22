@@ -10,7 +10,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: pionex-daily-sortino-monitor
+  group: pionex-daily-sortino-monitor-accelerated
   cancel-in-progress: false
 jobs:
   monitor:
