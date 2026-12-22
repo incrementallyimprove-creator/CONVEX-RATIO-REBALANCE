@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { allocateNotionals, chooseAffordablePair, orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
+import { allocateNotionals, chooseAffordablePair, grossNotionalFromCollateral, orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
 
+assert.equal(grossNotionalFromCollateral(1), 4.5, "5x leverage should size 4.5x gross notional after a 10% collateral reserve");
+assert.throws(() => grossNotionalFromCollateral(1, 5, 1), /Invalid collateral/);
 assert.equal(orderSize({
   notional: 100, price: 10, baseStep: "0.01", basePrecision: 2,
   minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "100",
