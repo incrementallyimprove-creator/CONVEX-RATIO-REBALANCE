@@ -173,7 +173,7 @@ async function waitForFuturesCollateral({ getRequest }) {
   throw new Error("No available USDT collateral was confirmed in the Futures account");
 }
 
-async function fetchMarketMetadata({ getRequest }) {
+async async function fetchMarketMetadata({ getRequest }) {
   const [symbolsResponse, indexesResponse] = await Promise.all([
     getRequest({
       method: "GET", path: "/api/v1/common/symbols",
@@ -259,7 +259,7 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
     }
   }
   const detail = cheapestPair
-    ? `; lowest combined exchange minimum is ${cheapestPair.combinedMinimum.toFixed(4)} USDT for ${cheapestPair.long} / ${cheapestPair.short}`
+    ? `; lowest combined limit-order minimum is ${cheapestPair.combinedMinimum.toFixed(4)} USDT for ${cheapestPair.long} / ${cheapestPair.short}`
     : "; no candidate pair has valid live market metadata";
   throw new Error(`No ranked long/short pair meets both exchange market-order minimums with available collateral${detail}`);
 }
@@ -296,14 +296,14 @@ async function pollOrder({ getRequest, symbol, clientOrderId }) {
     await sleep(500);
   }
   if (order?.status === "OPEN" && order?.orderId !== undefined) {
-    throw new Error("Market order remains open after the confirmation window");
+    throw new Error("FOK limit order remains open after the confirmation window");
   }
-  throw new Error("Market order execution could not be confirmed");
+  throw new Error("FOK limit order execution could not be confirmed");
 }
 
-function makeOrder({ symbol, side, positionSide, size, clientOrderId }) {
+function makeOrder({ symbol, side, positionSide, size, price, type, clientOrderId }) {
   return {
-    symbol, side, positionSide, type: "MARKET_QTY", size,
+    symbol, side, positionSide, type, size, price,
     reduceOnly: false, clientOrderId,
   };
 }
@@ -314,11 +314,11 @@ async function cancelOwnOrder({ postRequest, getRequest, symbol, order }) {
   return pollOrder({ getRequest, symbol, clientOrderId: order.clientOrderId });
 }
 
-async function closeOwnFill({ postRequest, getRequest, symbol, positionMode, positionSide, side, filledSize, clientOrderId }) {
+async function closeOwnFill({ postRequest, getRequest, symbol, marketInfo, positionMode, positionSide, side, filledSize, clientOrderId }) {
   if (!finitePositive(filledSize)) return;
   const closeSide = side === "BUY" ? "SELL" : "BUY";
   const body = {
-    symbol, side: closeSide, type: "MARKET_QTY", size: String(filledSize),
+    symbol, side: closeSide, type: "FOK", size: String(filledSize), price: buildLimitPrice(marketInfo, closeSide, 0.005),
     positionSide: positionMode === "BUYSELL" ? "BOTH" : positionSide,
     reduceOnly: positionMode === "BUYSELL",
     clientOrderId: `${clientOrderId}-close`,
@@ -440,6 +440,7 @@ export async function runSortinoLiveDeploy({
         try {
           await closeOwnFill({
             postRequest, getRequest, symbol: plans[index].symbol,
+            marketInfo: plans[index].marketInfo,
             positionMode: verified.positionMode, positionSide: plans[index].positionSide,
             side: plans[index].side, filledSize: item.record.filledSize,
             clientOrderId: orders[index].clientOrderId,
