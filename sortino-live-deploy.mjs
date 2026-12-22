@@ -162,52 +162,37 @@ async function waitForFuturesCollateral({ getRequest }) {
 }
 
 async function fetchMarketMetadata({ getRequest }) {
-  const response = await getRequest({
-    method: "GET", path: "/api/v1/common/symbols",
-    query: { type: "PERP", status: "TRADING" }, signed: false,
-  });
-  const rows = response?.data?.symbols;
-  if (!Array.isArray(rows)) throw new Error("Invalid perpetual-universe market metadata response");
+  const [symbolsResponse, indexesResponse] = await Promise.all([
+    getRequest({
+      method: "GET", path: "/api/v1/common/symbols",
+      query: { type: "PERP", status: "TRADING" }, signed: false,
+    }),
+    getRequest({ method: "GET", path: "/api/v1/market/indexes", query: {}, signed: false }),
+  ]);
+  const rows = symbolsResponse?.data?.symbols;
+  const indexes = indexesResponse?.data?.indexes;
+  if (!Array.isArray(rows) || !Array.isArray(indexes)) {
+    throw new Error("Invalid perpetual-universe market metadata or index-price response");
+  }
+  const indexBySymbol = new Map(indexes.map(item => [item.symbol, item]));
   const result = {};
   for (const info of rows) {
-    if (typeof info?.symbol !== "string" || !/^[A-Z0-9]+_USDT_PERP$/.test(info.symbol) || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
+    if (typeof info?.symbol !== "string" || !/^[A-Z0-9]+_USDT_PERP$/.test(info.symbol)
+        || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
         || !finitePositive(info.baseStep) || !finitePositive(info.minNotional)
         || !finitePositive(info.minSizeMarket) || !Number.isInteger(info.basePrecision)) continue;
-    result[info.symbol] = info;
+    const index = indexBySymbol.get(info.symbol);
+    if (!finitePositive(index?.markPrice) || !Number.isFinite(Number(index?.updateTime))
+        || Date.now() - Number(index.updateTime) > 60_000) continue;
+    result[info.symbol] = { ...info, markPrice: Number(index.markPrice) };
   }
   return result;
 }
 
-export async function chooseAffordablePair({ signal, metadata, getRequest, grossNotional, positionMode }) {
+export function chooseAffordablePair({ signal, metadata, grossNotional, positionMode }) {
   const longCandidates = signal.longCandidates || [signal.long];
   const shortCandidates = signal.shortCandidates || [signal.short];
-  const indexCache = new Map();
-  const getInfo = async symbol => {
-    if (indexCache.has(symbol)) return indexCache.get(symbol);
-    const base = metadata[symbol];
-    if (!base) return null;
-    let markPrice = Number(base.markPrice);
-    if (!finitePositive(markPrice)) {
-      try {
-        const index = await getRequest({
-          method: "GET", path: "/api/v1/market/indexes", query: { symbol }, signed: false,
-        });
-        const item = index?.data?.indexes?.find(row => row?.symbol === symbol);
-        if (!finitePositive(item?.markPrice) || !Number.isFinite(Number(item?.updateTime))
-            || Date.now() - Number(item.updateTime) > 60_000) {
-          indexCache.set(symbol, null);
-          return null;
-        }
-        markPrice = Number(item.markPrice);
-      } catch {
-        indexCache.set(symbol, null);
-        return null;
-      }
-    }
-    const info = { ...base, markPrice };
-    indexCache.set(symbol, info);
-    return info;
-  };
+
 
   for (const longCandidate of longCandidates) {
     const longBase = metadata[longCandidate?.symbol];
@@ -216,10 +201,9 @@ export async function chooseAffordablePair({ signal, metadata, getRequest, gross
       if (!shortCandidate || longCandidate.symbol === shortCandidate.symbol) continue;
       const shortBase = metadata[shortCandidate.symbol];
       if (!shortBase || grossNotional < Number(longBase.minNotional) + Number(shortBase.minNotional)) continue;
-      const [longInfo, shortInfo] = await Promise.all([
-        getInfo(longCandidate.symbol), getInfo(shortCandidate.symbol),
-      ]);
-      if (!longInfo || !shortInfo) continue;
+      const longInfo = longBase;
+      const shortInfo = shortBase;
+      if (!finitePositive(longInfo.markPrice) || !finitePositive(shortInfo.markPrice)) continue;
       const invLong = 1 / Number(longCandidate.volatility);
       const invShort = 1 / Number(shortCandidate.volatility);
       const weightLong = invLong / (invLong + invShort);
@@ -355,8 +339,8 @@ export async function runSortinoLiveDeploy({
   const collateral = await waitForFuturesCollateral({ getRequest });
 
   const metadata = await fetchMarketMetadata({ getRequest });
-  const chosen = await chooseAffordablePair({
-    signal, metadata, getRequest, grossNotional: collateral * (1 - COLLATERAL_RESERVE),
+  const chosen = chooseAffordablePair({
+    signal, metadata, grossNotional: collateral * (1 - COLLATERAL_RESERVE),
     positionMode: account.positionMode,
   });
   const symbols = [chosen.long.symbol, chosen.short.symbol];
