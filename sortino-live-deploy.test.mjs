@@ -19,12 +19,12 @@ const pairMeta = Object.fromEntries(["AAA_USDT_PERP", "BBB_USDT_PERP", "CCC_USDT
   markPrice: 10, baseStep: "0.01", basePrecision: 2, minSizeMarket: "0.01",
   minNotional: symbol === "CCC_USDT_PERP" ? "20" : "1", maxSizeMarket: "1000",
 }]));
-const affordablePair = chooseAffordablePair({
+const affordablePair = await chooseAffordablePair({
   signal: {
     longCandidates: [{ symbol: "AAA_USDT_PERP", sortino: 10, volatility: 0.02 }, { symbol: "BBB_USDT_PERP", sortino: 9, volatility: 0.03 }],
     shortCandidates: [{ symbol: "CCC_USDT_PERP", sortino: -10, volatility: 0.08 }, { symbol: "DDD_USDT_PERP", sortino: -9, volatility: 0.09 }],
   },
-  metadata: pairMeta, grossNotional: 10, positionMode: "BUYSELL",
+  metadata: pairMeta, getRequest: async () => { throw new Error("cached market prices should be used"); }, grossNotional: 10, positionMode: "BUYSELL",
 });
 assert.equal(affordablePair.long.symbol, "AAA_USDT_PERP");
 assert.equal(affordablePair.short.symbol, "DDD_USDT_PERP", "select next-lowest Sortino when the lowest-ranked contract minimum is unaffordable");
@@ -66,6 +66,7 @@ const getRequest = async ({ path, query = {} }) => {
     })) } };
     return { result: true, data: { symbols: symbols.map(symbol => ({
       symbol, status: "TRADING", quoteCurrency: "USDT", type: "PERP",
+      baseStep: "0.01", basePrecision: 2, minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "1000",
     })) } };
   }
   if (path === "/api/v1/market/klines") {
