@@ -21,7 +21,7 @@ export async function configureSortinoAccount({ getRequest, postRequest, symbols
     throw new Error("Exactly two distinct USDT perpetual symbols are required");
   }
 
-  const configured = [];
+  const initial = [];
   for (const symbol of symbols) {
     const [levBefore, marginBefore] = await Promise.all([
       getRequest({ method: "GET", path: LEVERAGE_PATH, query: { symbol }, signed: true }),
@@ -35,7 +35,12 @@ export async function configureSortinoAccount({ getRequest, postRequest, symbols
     if (!["CROSS", "ISOLATED"].includes(marginMode)) {
       throw new Error("Unrecognized margin mode response; account settings left unchanged");
     }
+    initial.push({ symbol, leverage, marginMode });
+  }
 
+  const configured = [];
+  for (const item of initial) {
+    const { symbol, leverage, marginMode } = item;
     let leverageChanged = false;
     let marginChanged = false;
     if (Number(leverage) !== 1) {
