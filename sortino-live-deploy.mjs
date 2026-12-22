@@ -192,7 +192,7 @@ async function fetchMarketMetadata({ getRequest }) {
 export function chooseAffordablePair({ signal, metadata, grossNotional, positionMode }) {
   const longCandidates = signal.longCandidates || [signal.long];
   const shortCandidates = signal.shortCandidates || [signal.short];
-
+  let cheapestPair = null;
 
   for (const longCandidate of longCandidates) {
     const longBase = metadata[longCandidate?.symbol];
@@ -204,6 +204,13 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
       const longInfo = longBase;
       const shortInfo = shortBase;
       if (!finitePositive(longInfo.markPrice) || !finitePositive(shortInfo.markPrice)) continue;
+      const longMinimum = requiredMarketNotional(longInfo);
+      const shortMinimum = requiredMarketNotional(shortInfo);
+      const combinedMinimum = longMinimum + shortMinimum;
+      if (!cheapestPair || combinedMinimum < cheapestPair.combinedMinimum) {
+        cheapestPair = { long: longCandidate.symbol, short: shortCandidate.symbol, combinedMinimum };
+      }
+      if (grossNotional < combinedMinimum) continue;
       const invLong = 1 / Number(longCandidate.volatility);
       const invShort = 1 / Number(shortCandidate.volatility);
       const weightLong = invLong / (invLong + invShort);
@@ -211,8 +218,8 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
       try {
         const allocations = allocateNotionals({
           grossNotional, longWeight: weightLong, shortWeight: weightShort,
-          longMinimum: requiredMarketNotional(longInfo),
-          shortMinimum: requiredMarketNotional(shortInfo),
+          longMinimum,
+          shortMinimum,
         });
         const longSize = orderSize({
           symbol: longCandidate.symbol, notional: allocations.longNotional,
@@ -236,7 +243,10 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
       } catch { /* Try the next ranked, affordable pair without changing account objects. */ }
     }
   }
-  throw new Error("No ranked long/short pair meets both exchange market-order minimums with available collateral");
+  const detail = cheapestPair
+    ? `; lowest combined exchange minimum is ${cheapestPair.combinedMinimum.toFixed(4)} USDT for ${cheapestPair.long} / ${cheapestPair.short}`
+    : "; no candidate pair has valid live market metadata";
+  throw new Error(`No ranked long/short pair meets both exchange market-order minimums with available collateral${detail}`);
 }
 
 async function assertNoOpenOrders({ getRequest, symbols }) {
