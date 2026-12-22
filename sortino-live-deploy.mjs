@@ -7,7 +7,7 @@ import { createPionexClient } from "./pionex-api.mjs";
 import { createPionexTradingClient } from "./pionex-trading-api.mjs";
 
 const DAY = 86_400_000;
-const COLLATERAL_RESERVE = 0.001;
+const COLLATERAL_RESERVE = 0;
 const MAIN_TRANSFER_RESERVE = 0;
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const finitePositive = value => Number.isFinite(Number(value)) && Number(value) > 0;
