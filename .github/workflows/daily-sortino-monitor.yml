@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".sortino-monitor-trigger"
 permissions:
   contents: write
 concurrency:
@@ -28,9 +32,11 @@ jobs:
           node pionex-frontend-trace.test.mjs
           node sortino-strategy.test.mjs
           node sortino-monitor.test.mjs
+          node sortino-account-preflight.test.mjs
           node --check pionex-api.mjs
           node --check sortino-strategy.mjs
           node --check sortino-monitor.mjs
+          node --check sortino-account-preflight.mjs
       - name: Calculate latest completed daily Sortino portfolio
         run: node sortino-monitor.mjs | tee sortino-monitor-report.json
       - name: Persist processed UTC daily-close marker
