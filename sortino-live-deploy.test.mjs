@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { allocateNotionals, orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
+import { allocateNotionals, chooseAffordablePair, orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
 
 assert.equal(orderSize({
   notional: 100, price: 10, baseStep: "0.01", basePrecision: 2,
@@ -14,6 +14,20 @@ assert.throws(() => orderSize({
   notional: 0.1, price: 10, baseStep: "0.01", basePrecision: 2,
   minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "100",
 }), /market-order minimum/);
+
+const pairMeta = Object.fromEntries(["AAA_USDT_PERP", "BBB_USDT_PERP", "CCC_USDT_PERP", "DDD_USDT_PERP"].map(symbol => [symbol, {
+  markPrice: 10, baseStep: "0.01", basePrecision: 2, minSizeMarket: "0.01",
+  minNotional: symbol === "CCC_USDT_PERP" ? "20" : "1", maxSizeMarket: "1000",
+}]));
+const affordablePair = chooseAffordablePair({
+  signal: {
+    longCandidates: [{ symbol: "AAA_USDT_PERP", sortino: 10, volatility: 0.02 }, { symbol: "BBB_USDT_PERP", sortino: 9, volatility: 0.03 }],
+    shortCandidates: [{ symbol: "CCC_USDT_PERP", sortino: -10, volatility: 0.08 }, { symbol: "DDD_USDT_PERP", sortino: -9, volatility: 0.09 }],
+  },
+  metadata: pairMeta, grossNotional: 10, positionMode: "BUYSELL",
+});
+assert.equal(affordablePair.long.symbol, "AAA_USDT_PERP");
+assert.equal(affordablePair.short.symbol, "DDD_USDT_PERP", "select next-lowest Sortino when the lowest-ranked contract minimum is unaffordable");
 
 const DAY = Date.UTC(2026, 11, 22);
 const symbols = ["AAA_USDT_PERP", "BBB_USDT_PERP", "CCC_USDT_PERP"];
@@ -38,6 +52,8 @@ await writeFile(signalSnapshotPath, JSON.stringify({
   asOfUtc: new Date(DAY).toISOString(), symbolRequestsCompleted: 482,
   long: { symbol: "AAA_USDT_PERP", sortino: 8, volatility: 0.02, inverseVolWeight: 0.6 },
   short: { symbol: "CCC_USDT_PERP", sortino: -1, volatility: 0.08, inverseVolWeight: 0.4 },
+  longCandidates: [{ symbol: "AAA_USDT_PERP", sortino: 8, volatility: 0.02 }],
+  shortCandidates: [{ symbol: "CCC_USDT_PERP", sortino: -1, volatility: 0.08 }],
 }));
 let candleRequests = 0;
 const now = () => DAY + 60_000;
