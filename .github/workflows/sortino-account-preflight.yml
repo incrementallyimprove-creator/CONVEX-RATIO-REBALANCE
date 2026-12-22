@@ -8,6 +8,10 @@ on:
       - ".sortino-account-preflight-trigger"
       - "sortino-account-preflight.mjs"
       - "pionex-api.mjs"
+      - "pionex-trading-api.mjs"
+      - "pionex-trading-api.test.mjs"
+      - "sortino-account-configure.mjs"
+      - "sortino-account-configure.test.mjs"
       - "sortino-account-preflight.test.mjs"
       - ".github/workflows/sortino-account-preflight.yml"
 
@@ -35,9 +39,13 @@ jobs:
       - name: Test preflight and existing strategy modules
         run: |
           node sortino-account-preflight.test.mjs
+          node pionex-trading-api.test.mjs
+          node sortino-account-configure.test.mjs
           node sortino-strategy.test.mjs
           node sortino-monitor.test.mjs
           node --check pionex-api.mjs
+          node --check pionex-trading-api.mjs
+          node --check sortino-account-configure.mjs
           node --check combo-discovery.mjs
           node --check sortino-strategy.mjs
           node --check sortino-monitor.mjs
