@@ -68,7 +68,8 @@ const getRequest = async ({ path, query = {} }) => {
     })) } };
     return { result: true, data: { symbols: symbols.map(symbol => ({
       symbol, status: "TRADING", quoteCurrency: "USDT", type: "PERP",
-      baseStep: "0.01", basePrecision: 2, minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "1000",
+      baseStep: "0.01", basePrecision: 2, minNotional: "1", minSizeMarket: "0.01", minSizeLimit: "0.01",
+      quoteStep: "0.01", quotePrecision: 2, maxSizeMarket: "1000", maxSizeLimit: "1000",
     })) } };
   }
   if (path === "/api/v1/market/klines") {
