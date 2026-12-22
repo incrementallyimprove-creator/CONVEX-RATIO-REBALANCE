@@ -1,5 +1,4 @@
 import { createPionexClient } from "./pionex-api.mjs";
-import { fetchAllRunningOrders } from "./combo-discovery.mjs";
 
 const ENDPOINTS = Object.freeze({
   positions: "/uapi/v1/account/positions",
@@ -13,34 +12,18 @@ function requireRows(payload, key, label) {
   return rows;
 }
 
-function collectPerpetualSymbols(value, found = new Set(), depth = 0) {
-  if (depth > 8 || value === null || value === undefined) return found;
-  if (typeof value === "string") {
-    if (CONTRACT.test(value)) found.add(value);
-    return found;
-  }
-  if (Array.isArray(value)) {
-    for (const item of value) collectPerpetualSymbols(item, found, depth + 1);
-    return found;
-  }
-  if (typeof value === "object") {
-    for (const item of Object.values(value)) collectPerpetualSymbols(item, found, depth + 1);
-  }
-  return found;
-}
-
 function parsePositions(rows) {
   return rows.map((row) => {
     if (!row || typeof row !== "object" || typeof row.symbol !== "string" || !CONTRACT.test(row.symbol)) {
-      throw new Error("Malformed active position; ownership classification aborted");
+      throw new Error("Malformed active position; no position may be closed");
     }
     const size = Number(row.netSize);
     if (!Number.isFinite(size) || size === 0) {
-      throw new Error("Malformed active position size; ownership classification aborted");
+      throw new Error("Malformed active position size; no position may be closed");
     }
     const side = row.positionSide;
     if (!["BOTH", "LONG", "SHORT"].includes(side)) {
-      throw new Error("Unknown position-side semantics; ownership classification aborted");
+      throw new Error("Unknown position-side semantics; no position may be closed");
     }
     return { symbol: row.symbol, side };
   });
@@ -49,51 +32,31 @@ function parsePositions(rows) {
 export async function runSortinoAccountPreflight({ request }) {
   if (typeof request !== "function") throw new Error("GET-only Pionex request function required");
 
-  // Keep signed private calls sequential; the shared client enforces a request gap.
+  // This preflight deliberately does not inspect, classify, or interact with trading bots.
+  // Position ownership is not inferred from symbols or bot-order metadata.
   const positionsPayload = await request({ method: "GET", path: ENDPOINTS.positions, query: {}, signed: true });
   const modePayload = await request({ method: "GET", path: ENDPOINTS.positionMode, query: {}, signed: true });
-  const botOrders = await fetchAllRunningOrders(request);
 
   const positions = parsePositions(requireRows(positionsPayload, "positions", "positions"));
   const mode = modePayload?.data?.positionMode;
   if (!["BUYSELL", "OPENCLOSE"].includes(mode)) {
     throw new Error("Unknown futures position mode; no position may be closed");
   }
-  if (!botOrders.complete) {
-    throw new Error("Running bot-order pagination incomplete; ownership classification aborted");
-  }
-
-  const botSymbols = new Set();
-  let unclassifiableBotOrders = 0;
-  for (const order of botOrders.orders) {
-    const symbols = collectPerpetualSymbols(order);
-    if (symbols.size === 0) unclassifiableBotOrders++;
-    for (const symbol of symbols) botSymbols.add(symbol);
-  }
-
-  const classified = positions.map((position) => ({
-    ...position,
-    ownership: botSymbols.has(position.symbol) ? "BOT_OR_SHARED_SYMBOL" : "NON_BOT_CANDIDATE",
-  }));
-  const classificationComplete = unclassifiableBotOrders === 0;
-  const botManagedCount = classified.filter((p) => p.ownership === "BOT_OR_SHARED_SYMBOL").length;
-  const nonBotCandidateCount = classified.filter((p) => p.ownership === "NON_BOT_CANDIDATE").length;
 
   return {
     ok: true,
     reportType: "Pionex Sortino account preflight — READ ONLY",
     executionMode: "READ_ONLY_PREFLIGHT",
     exchangeMutations: 0,
+    botInteractions: 0,
     positionMode: mode,
     activePositionCount: positions.length,
-    runningBotOrderCount: botOrders.orders.length,
-    botOrderPaginationComplete: botOrders.complete,
-    botOrdersWithoutRecognizedPerpetualSymbol: unclassifiableBotOrders,
-    positionsMatchingBotSymbolsOrSharedContracts: botManagedCount,
-    positionsNotMatchingAnyBotSymbol: nonBotCandidateCount,
-    ownershipClassificationComplete: classificationComplete,
-    closeNonBotCandidatesPermitted: classificationComplete,
-    closePolicy: "Only positions whose contract does not appear in any fully classified running bot order may be considered for reduce-only closure. Shared-symbol positions are preserved. Any unclassifiable running bot order blocks all closures.",
+    positionOwnershipInspected: false,
+    manualPositionClosureRequired: positions.length > 0,
+    positionClosurePermitted: positions.length === 0,
+    positionPolicy: positions.length === 0
+      ? "No open futures positions exist; no closure is needed. Trading bots are outside scope and remain untouched."
+      : "Open positions exist, but this preflight does not inspect bots or infer ownership. Do not close any position until its non-bot ownership is independently established. Trading bots remain untouched.",
     privateAccountDataEmitted: false,
   };
 }
