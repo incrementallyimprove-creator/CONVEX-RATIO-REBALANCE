@@ -38,7 +38,7 @@ export function orderSize({ symbol, notional, price, baseStep, basePrecision, mi
   const actual = Number(size);
   const actualNotional = actual * price;
   if (!finitePositive(actual) || actual < Number(minSizeMarket) || actualNotional < Number(minNotional)) {
-    throw new Error(`Selected contract ${symbol || "unknown"} cannot meet its market-order minimum with available collateral`);
+    throw new Error(`Selected contract ${symbol || "unknown"} cannot meet its exchange order minimum with available collateral`);
   }
   if (finitePositive(maxSizeMarket) && actual > Number(maxSizeMarket)) {
     throw new Error("Selected contract market-order maximum is below the required portfolio size");
