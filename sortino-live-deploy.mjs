@@ -394,7 +394,7 @@ export async function runSortinoLiveDeploy({
   await configureSortinoAccount({ getRequest, postRequest, symbols });
   const verified = await runSortinoAccountPreflight({ request: getRequest, symbols });
   if (verified.activePositionCount !== 0 || !verified.positionClosurePermitted
-      || verified.symbolSettings.some(item => !item.leverageOneX || !item.crossMargin || item.activeTriggerCount > 0)) {
+      || verified.symbolSettings.some(item => !item.leverageFiveX || !item.crossMargin || item.activeTriggerCount > 0)) {
     throw new Error("Final account settings or position checks failed; no live orders were placed");
   }
   await assertNoOpenOrders({ getRequest, symbols });
@@ -486,7 +486,7 @@ export async function runSortinoLiveDeploy({
     signalAsOfUtc: signal.asOfUtc,
     long: { symbol: plans[0].symbol, side: plans[0].side, sortino: plans[0].sortino, targetInverseVolWeight: plans[0].weight, allocatedWeight: plans[0].allocatedWeight, filled: true },
     short: { symbol: plans[1].symbol, side: plans[1].side, sortino: plans[1].sortino, targetInverseVolWeight: plans[1].weight, allocatedWeight: plans[1].allocatedWeight, filled: true },
-    leverageOneX: true, crossMargin: true,
+    leverage: 5, leverageFiveX: true, crossMargin: true,
     positionCountVerified: matching.length,
     botInteractions: 0, privateAccountDataEmitted: false,
   };
