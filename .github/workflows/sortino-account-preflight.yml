@@ -1,0 +1,62 @@
+name: Pionex Sortino account preflight — READ ONLY
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".sortino-account-preflight-trigger"
+      - "sortino-account-preflight.mjs"
+      - "sortino-account-preflight.test.mjs"
+      - ".github/workflows/sortino-account-preflight.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pionex-sortino-account-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Configure Git for SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Test preflight and existing strategy modules
+        run: |
+          node sortino-account-preflight.test.mjs
+          node sortino-strategy.test.mjs
+          node sortino-monitor.test.mjs
+          node --check pionex-api.mjs
+          node --check combo-discovery.mjs
+          node --check sortino-strategy.mjs
+          node --check sortino-monitor.mjs
+          node --check sortino-account-preflight.mjs
+      - name: Read current account positions and running bot ownership
+        env:
+          PIONEX_API_KEY: ${{ secrets.PIONEX_API_KEY }}
+          PIONEX_API_SECRET: ${{ secrets.PIONEX_API_SECRET }}
+        run: node sortino-account-preflight.mjs | tee sortino-account-preflight-report.json
+      - name: Publish sanitized preflight report
+        if: always()
+        run: |
+          {
+            echo "## Pionex Sortino account preflight — READ ONLY"
+            echo
+            if [ -f sortino-account-preflight-report.json ]; then
+              cat sortino-account-preflight-report.json
+            else
+              echo "No report was produced; inspect the preceding step for the sanitized failure code."
+            fi
+            echo
+            echo "No orders, positions, bots, leverage or margin settings were modified."
+          } >> "$GITHUB_STEP_SUMMARY"
