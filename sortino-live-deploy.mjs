@@ -133,15 +133,18 @@ export async function loadSignalSnapshot(path, now = Date.now) {
     const long = snapshot?.long;
     const short = snapshot?.short;
     const validSymbol = value => typeof value === "string" && /^[A-Z0-9]+_USDT_PERP$/.test(value);
-    const validLeg = leg => validSymbol(leg?.symbol)
-      && Number.isFinite(Number(leg?.sortino))
-      && finitePositive(leg?.volatility)
-      && finitePositive(leg?.inverseVolWeight);
+    const validCandidate = item => validSymbol(item?.symbol)
+      && Number.isFinite(Number(item?.sortino)) && finitePositive(item?.volatility);
+    const validLeg = leg => validCandidate(leg) && finitePositive(leg?.inverseVolWeight);
     const weights = Number(long?.inverseVolWeight) + Number(short?.inverseVolWeight);
+    const longCandidates = Array.isArray(snapshot?.longCandidates)
+      ? snapshot.longCandidates.filter(validCandidate) : [long].filter(validCandidate);
+    const shortCandidates = Array.isArray(snapshot?.shortCandidates)
+      ? snapshot.shortCandidates.filter(validCandidate) : [short].filter(validCandidate);
     if (snapshot?.asOfUtc !== expectedAsOf || Number(snapshot?.symbolRequestsCompleted) < 100
         || !validLeg(long) || !validLeg(short) || long.symbol === short.symbol
-        || Math.abs(weights - 1) > 1e-6) return null;
-    return { ok: true, skipped: false, asOfUtc: snapshot.asOfUtc, long, short };
+        || Math.abs(weights - 1) > 1e-6 || longCandidates.length === 0 || shortCandidates.length === 0) return null;
+    return { ok: true, skipped: false, asOfUtc: snapshot.asOfUtc, long, short, longCandidates, shortCandidates };
   } catch (error) {
     if (error?.code === "ENOENT" || error instanceof SyntaxError) return null;
     throw error;
@@ -159,32 +162,78 @@ async function waitForFuturesCollateral({ getRequest }) {
 }
 
 async function fetchMarketMetadata({ getRequest, symbols }) {
-  const response = await getRequest({
-    method: "GET", path: "/api/v1/common/symbols",
-    query: { symbols: symbols.join(",") }, signed: false,
-  });
-  const rows = response?.data?.symbols;
-  if (!Array.isArray(rows)) throw new Error("Invalid selected-contract market metadata");
+  const unique = [...new Set(symbols)];
+  const rows = [];
+  for (let offset = 0; offset < unique.length; offset += 10) {
+    const response = await getRequest({
+      method: "GET", path: "/api/v1/common/symbols",
+      query: { symbols: unique.slice(offset, offset + 10).join(",") }, signed: false,
+    });
+    if (!Array.isArray(response?.data?.symbols)) throw new Error("Invalid candidate market metadata response");
+    rows.push(...response.data.symbols);
+  }
   const bySymbol = new Map(rows.map(row => [row.symbol, row]));
   const result = {};
-  for (const symbol of symbols) {
+  for (const symbol of unique) {
     const info = bySymbol.get(symbol);
     if (!info || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
         || !finitePositive(info.baseStep) || !finitePositive(info.minNotional)
-        || !finitePositive(info.minSizeMarket) || !Number.isInteger(info.basePrecision)) {
-      throw new Error("Selected contract is not eligible for safe market-order sizing");
-    }
-    const index = await getRequest({
-      method: "GET", path: "/api/v1/market/indexes", query: { symbol }, signed: false,
-    });
-    const item = index?.data?.indexes?.find(row => row?.symbol === symbol);
-    if (!finitePositive(item?.markPrice) || !Number.isFinite(Number(item?.updateTime))
-        || Date.now() - Number(item.updateTime) > 60_000) {
-      throw new Error("Selected contract mark price is missing or stale");
-    }
-    result[symbol] = { ...info, markPrice: Number(item.markPrice) };
+        || !finitePositive(info.minSizeMarket) || !Number.isInteger(info.basePrecision)) continue;
+    try {
+      const index = await getRequest({
+        method: "GET", path: "/api/v1/market/indexes", query: { symbol }, signed: false,
+      });
+      const item = index?.data?.indexes?.find(row => row?.symbol === symbol);
+      if (!finitePositive(item?.markPrice) || !Number.isFinite(Number(item?.updateTime))
+          || Date.now() - Number(item.updateTime) > 60_000) continue;
+      result[symbol] = { ...info, markPrice: Number(item.markPrice) };
+    } catch { /* An unavailable candidate is skipped; no orders or bot objects are touched. */ }
   }
   return result;
+}
+
+export function chooseAffordablePair({ signal, metadata, grossNotional, positionMode }) {
+  const longCandidates = signal.longCandidates || [signal.long];
+  const shortCandidates = signal.shortCandidates || [signal.short];
+  for (const longCandidate of longCandidates) {
+    for (const shortCandidate of shortCandidates) {
+      if (!longCandidate || !shortCandidate || longCandidate.symbol === shortCandidate.symbol) continue;
+      const longInfo = metadata[longCandidate.symbol];
+      const shortInfo = metadata[shortCandidate.symbol];
+      if (!longInfo || !shortInfo) continue;
+      const invLong = 1 / Number(longCandidate.volatility);
+      const invShort = 1 / Number(shortCandidate.volatility);
+      const weightLong = invLong / (invLong + invShort);
+      const weightShort = invShort / (invLong + invShort);
+      try {
+        const allocations = allocateNotionals({
+          grossNotional, longWeight: weightLong, shortWeight: weightShort,
+          longMinimum: requiredMarketNotional(longInfo),
+          shortMinimum: requiredMarketNotional(shortInfo),
+        });
+        const longSize = orderSize({
+          symbol: longCandidate.symbol, notional: allocations.longNotional,
+          price: longInfo.markPrice, baseStep: longInfo.baseStep,
+          basePrecision: longInfo.basePrecision, minNotional: longInfo.minNotional,
+          minSizeMarket: longInfo.minSizeMarket, maxSizeMarket: longInfo.maxSizeMarket,
+        });
+        const shortSize = orderSize({
+          symbol: shortCandidate.symbol, notional: allocations.shortNotional,
+          price: shortInfo.markPrice, baseStep: shortInfo.baseStep,
+          basePrecision: shortInfo.basePrecision, minNotional: shortInfo.minNotional,
+          minSizeMarket: shortInfo.minSizeMarket, maxSizeMarket: shortInfo.maxSizeMarket,
+        });
+        const plans = [
+          { symbol: longCandidate.symbol, side: "BUY", positionSide: positionMode === "BUYSELL" ? "BOTH" : "LONG", weight: weightLong, targetNotional: allocations.longNotional, size: longSize.size, estimatedNotional: longSize.notional, label: "long", sortino: longCandidate.sortino },
+          { symbol: shortCandidate.symbol, side: "SELL", positionSide: positionMode === "BUYSELL" ? "BOTH" : "SHORT", weight: weightShort, targetNotional: allocations.shortNotional, size: shortSize.size, estimatedNotional: shortSize.notional, label: "short", sortino: shortCandidate.sortino },
+        ];
+        const actualGross = plans.reduce((sum, item) => sum + item.estimatedNotional, 0);
+        for (const plan of plans) plan.allocatedWeight = plan.estimatedNotional / actualGross;
+        return { long: { ...longCandidate, inverseVolWeight: weightLong }, short: { ...shortCandidate, inverseVolWeight: weightShort }, plans };
+      } catch { /* Try the next ranked, affordable pair without changing any account objects. */ }
+    }
+  }
+  throw new Error("No ranked long/short pair meets both exchange market-order minimums with available collateral");
 }
 
 async function assertNoOpenOrders({ getRequest, symbols }) {
@@ -278,20 +327,33 @@ export async function runSortinoLiveDeploy({
   if (!signal.ok || signal.skipped || !signal.long?.symbol || !signal.short?.symbol) {
     throw new Error("A fresh completed-daily-candle Sortino portfolio is unavailable");
   }
-  const symbols = [signal.long.symbol, signal.short.symbol];
-  if (new Set(symbols).size !== 2) throw new Error("Long and short contracts must be distinct");
+
+  const account = await runSortinoAccountPreflight({ request: getRequest, symbols: [] });
+  if (account.activePositionCount !== 0 || !account.positionClosurePermitted) {
+    throw new Error("Open positions exist; ownership is not inferred and no position will be closed");
+  }
+  await ensureMainFundsTransferred({ getRequest, postRequest, now });
+  const collateral = await waitForFuturesCollateral({ getRequest });
+
+  const candidateSymbols = [...new Set([
+    ...(signal.longCandidates || [signal.long]).map(item => item.symbol),
+    ...(signal.shortCandidates || [signal.short]).map(item => item.symbol),
+  ])];
+  const metadata = await fetchMarketMetadata({ getRequest, symbols: candidateSymbols });
+  const chosen = chooseAffordablePair({
+    signal, metadata, grossNotional: collateral * (1 - COLLATERAL_RESERVE),
+    positionMode: account.positionMode,
+  });
+  const symbols = [chosen.long.symbol, chosen.short.symbol];
 
   const preflight = await runSortinoAccountPreflight({ request: getRequest, symbols });
   if (preflight.activePositionCount !== 0 || !preflight.positionClosurePermitted) {
-    throw new Error("Open positions exist; ownership is not inferred and no position will be closed");
+    throw new Error("Open positions appeared during deployment; none were closed");
   }
   if (preflight.symbolSettings.some(item => item.activeTriggerCount > 0)) {
     throw new Error("Active trigger orders exist on a selected contract; none were modified");
   }
   await assertNoOpenOrders({ getRequest, symbols });
-
-  await ensureMainFundsTransferred({ getRequest, postRequest, now });
-  const collateral = await waitForFuturesCollateral({ getRequest });
 
   await configureSortinoAccount({ getRequest, postRequest, symbols });
   const verified = await runSortinoAccountPreflight({ request: getRequest, symbols });
@@ -301,33 +363,7 @@ export async function runSortinoLiveDeploy({
   }
   await assertNoOpenOrders({ getRequest, symbols });
 
-  const metadata = await fetchMarketMetadata({ getRequest, symbols });
-  const deployable = collateral * (1 - COLLATERAL_RESERVE);
-  const longInfo = metadata[signal.long.symbol];
-  const shortInfo = metadata[signal.short.symbol];
-  const allocations = allocateNotionals({
-    grossNotional: deployable,
-    longWeight: signal.long.inverseVolWeight,
-    shortWeight: signal.short.inverseVolWeight,
-    longMinimum: requiredMarketNotional(longInfo),
-    shortMinimum: requiredMarketNotional(shortInfo),
-  });
-  const plans = [
-    { symbol: signal.long.symbol, side: "BUY", positionSide: verified.positionMode === "BUYSELL" ? "BOTH" : "LONG", weight: signal.long.inverseVolWeight, targetNotional: allocations.longNotional, label: "long" },
-    { symbol: signal.short.symbol, side: "SELL", positionSide: verified.positionMode === "BUYSELL" ? "BOTH" : "SHORT", weight: signal.short.inverseVolWeight, targetNotional: allocations.shortNotional, label: "short" },
-  ].map(item => {
-    const info = metadata[item.symbol];
-    const sized = orderSize({
-      symbol: item.symbol, notional: item.targetNotional, price: info.markPrice,
-      baseStep: info.baseStep, basePrecision: info.basePrecision,
-      minNotional: info.minNotional, minSizeMarket: info.minSizeMarket,
-      maxSizeMarket: info.maxSizeMarket,
-    });
-    return { ...item, size: sized.size, estimatedNotional: sized.notional };
-  });
-  const actualGrossNotional = plans.reduce((sum, item) => sum + item.estimatedNotional, 0);
-  for (const plan of plans) plan.allocatedWeight = plan.estimatedNotional / actualGrossNotional;
-
+  const plans = chosen.plans;
   const day = new Date(Math.floor(now() / DAY) * DAY).toISOString().slice(0, 10).replaceAll("-", "");
   const orders = plans.map(plan => makeOrder({
     symbol: plan.symbol, side: plan.side, positionSide: plan.positionSide,
@@ -411,8 +447,8 @@ export async function runSortinoLiveDeploy({
   return {
     ok: true, skipped: false, executionMode: "LIVE_SORTINO_PORTFOLIO",
     signalAsOfUtc: signal.asOfUtc,
-    long: { symbol: plans[0].symbol, side: plans[0].side, targetInverseVolWeight: plans[0].weight, allocatedWeight: plans[0].allocatedWeight, filled: true },
-    short: { symbol: plans[1].symbol, side: plans[1].side, targetInverseVolWeight: plans[1].weight, allocatedWeight: plans[1].allocatedWeight, filled: true },
+    long: { symbol: plans[0].symbol, side: plans[0].side, sortino: plans[0].sortino, targetInverseVolWeight: plans[0].weight, allocatedWeight: plans[0].allocatedWeight, filled: true },
+    short: { symbol: plans[1].symbol, side: plans[1].side, sortino: plans[1].sortino, targetInverseVolWeight: plans[1].weight, allocatedWeight: plans[1].allocatedWeight, filled: true },
     leverageOneX: true, crossMargin: true,
     positionCountVerified: matching.length,
     botInteractions: 0, privateAccountDataEmitted: false,
