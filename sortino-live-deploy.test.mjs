@@ -60,7 +60,7 @@ const getRequest = async ({ path, query = {} }) => {
   if (path === "/uapi/v1/trade/isolatedMode") return { result: true, data: { symbol: query.symbol, isolatedMode: settings.get(query.symbol).margin } };
   if (path === "/uapi/v1/trade/allTriggers") return { result: true, data: { triggers: [], nextPageCursor: "" } };
   if (path === "/uapi/v1/trade/openOrders") return { result: true, data: { orders: [] } };
-  if (path === "/api/v1/assets/transfer") return { result: true, data: {} };
+  if (path === "/api/v1/assets/transfer") { const error = new Error("no transfer record"); error.code = "TAPI_NO_TRANSFER_RECORD"; throw error; }
   if (path === "/uapi/v1/trade/orderByClientOrderId") {
     const order = orders.get(query.clientOrderId);
     if (!order) { const e = new Error("not found"); e.code = "NOT_FOUND"; throw e; }
