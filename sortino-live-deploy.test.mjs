@@ -31,6 +31,8 @@ const affordablePair = await chooseAffordablePair({
 });
 assert.equal(affordablePair.long.symbol, "AAA_USDT_PERP");
 assert.equal(affordablePair.short.symbol, "DDD_USDT_PERP", "select next-lowest Sortino when the lowest-ranked contract minimum is unaffordable");
+assert.equal(affordablePair.plans[0].price, "10.05", "entry FOK limit should allow up to 0.5% aggressive pricing");
+assert.equal(affordablePair.plans[1].price, "9.95", "entry FOK limit should allow up to 0.5% aggressive pricing");
 
 const DAY = Date.UTC(2026, 11, 22);
 const symbols = ["AAA_USDT_PERP", "BBB_USDT_PERP", "CCC_USDT_PERP"];
