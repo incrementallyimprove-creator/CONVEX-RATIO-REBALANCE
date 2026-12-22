@@ -56,28 +56,39 @@ async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
   const day = new Date(Math.floor(now() / DAY) * DAY).toISOString().slice(0, 10).replaceAll("-", "");
   const clientId = `sortino-fund-${day}`;
 
-  const history = await getRequest({
-    method: "GET", path: "/api/v1/assets/transfers",
-    query: { status: "ALL", limit: 100 }, signed: true,
-  });
-  const transferData = history?.data;
-  const records = transferData?.records ?? transferData?.transfers ?? transferData?.items;
-  if (!Array.isArray(records)) {
-    const keys = transferData && typeof transferData === "object" ? Object.keys(transferData).sort().join(",") : "no-data-object";
-    const arrayKeys = transferData && typeof transferData === "object" ? Object.keys(transferData).filter(key => Array.isArray(transferData[key])).join(",") : "";
-    throw new Error(`Invalid Pionex transfer-history response (data keys: ${keys}; array fields: ${arrayKeys || "none"})`);
+  const readTransfer = async () => {
+    try {
+      const response = await getRequest({
+        method: "GET", path: "/api/v1/assets/transfer",
+        query: { clientId }, signed: true,
+      });
+      const record = response?.data;
+      return record && typeof record === "object" && Object.keys(record).length > 0 ? record : null;
+    } catch (error) {
+      if (["NOT_FOUND", "TRANSFER_NOT_FOUND", "RECORD_NOT_FOUND", "API_RESULT_FALSE", "PARAMETER_ERROR"].includes(error?.code)) return null;
+      throw error;
+    }
+  };
+
+  let transfer = await readTransfer();
+  if (transfer && (transfer.clientId !== clientId || transfer.fromAccount !== "MAIN"
+      || transfer.toAccount !== "TRADE" || transfer.currency !== "USDT")) {
+    throw new Error("Existing transfer idempotency record does not match the requested futures funding transfer");
   }
-  const existing = records.find(record => record?.clientId === clientId);
-  let transfer = existing;
   if (!transfer) {
-    const response = await postRequest({
-      method: "POST", path: "/api/v1/assets/transfer",
-      body: {
-        fromAccount: "MAIN", toAccount: "TRADE", currency: "USDT",
-        amount, clientId, comment: "Sortino futures collateral",
-      },
-    });
-    transfer = response?.data;
+    try {
+      const response = await postRequest({
+        method: "POST", path: "/api/v1/assets/transfer",
+        body: {
+          fromAccount: "MAIN", toAccount: "TRADE", currency: "USDT",
+          amount, clientId, comment: "Sortino futures collateral",
+        },
+      });
+      transfer = response?.data;
+    } catch (error) {
+      transfer = await readTransfer();
+      if (!transfer) throw error;
+    }
     if (!transfer || !["COMPLETED", "PROCESSING"].includes(transfer.status)) {
       throw new Error("Pionex did not confirm the internal futures funding transfer");
     }
@@ -85,11 +96,7 @@ async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
   if (transfer.status === "FAILED") throw new Error("The internal futures funding transfer failed");
   for (let attempt = 0; transfer.status === "PROCESSING" && attempt < 15; attempt++) {
     await sleep(1000);
-    const latest = await getRequest({
-      method: "GET", path: "/api/v1/assets/transfer",
-      query: { clientId }, signed: true,
-    });
-    transfer = latest?.data || transfer;
+    transfer = await readTransfer() || transfer;
   }
   if (transfer.status !== "COMPLETED") throw new Error("Internal futures funding transfer is not yet confirmed");
   return { transferred: true };
