@@ -161,45 +161,64 @@ async function waitForFuturesCollateral({ getRequest }) {
   throw new Error("No available USDT collateral was confirmed in the Futures account");
 }
 
-async function fetchMarketMetadata({ getRequest, symbols }) {
-  const unique = [...new Set(symbols)];
-  const rows = [];
-  for (let offset = 0; offset < unique.length; offset += 10) {
-    const response = await getRequest({
-      method: "GET", path: "/api/v1/common/symbols",
-      query: { symbols: unique.slice(offset, offset + 10).join(",") }, signed: false,
-    });
-    if (!Array.isArray(response?.data?.symbols)) throw new Error("Invalid candidate market metadata response");
-    rows.push(...response.data.symbols);
-  }
-  const bySymbol = new Map(rows.map(row => [row.symbol, row]));
+async function fetchMarketMetadata({ getRequest }) {
+  const response = await getRequest({
+    method: "GET", path: "/api/v1/common/symbols",
+    query: { type: "PERP", status: "TRADING" }, signed: false,
+  });
+  const rows = response?.data?.symbols;
+  if (!Array.isArray(rows)) throw new Error("Invalid perpetual-universe market metadata response");
   const result = {};
-  for (const symbol of unique) {
-    const info = bySymbol.get(symbol);
-    if (!info || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
+  for (const info of rows) {
+    if (typeof info?.symbol !== "string" || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
         || !finitePositive(info.baseStep) || !finitePositive(info.minNotional)
         || !finitePositive(info.minSizeMarket) || !Number.isInteger(info.basePrecision)) continue;
-    try {
-      const index = await getRequest({
-        method: "GET", path: "/api/v1/market/indexes", query: { symbol }, signed: false,
-      });
-      const item = index?.data?.indexes?.find(row => row?.symbol === symbol);
-      if (!finitePositive(item?.markPrice) || !Number.isFinite(Number(item?.updateTime))
-          || Date.now() - Number(item.updateTime) > 60_000) continue;
-      result[symbol] = { ...info, markPrice: Number(item.markPrice) };
-    } catch { /* An unavailable candidate is skipped; no orders or bot objects are touched. */ }
+    result[info.symbol] = info;
   }
   return result;
 }
 
-export function chooseAffordablePair({ signal, metadata, grossNotional, positionMode }) {
+export async function chooseAffordablePair({ signal, metadata, getRequest, grossNotional, positionMode }) {
   const longCandidates = signal.longCandidates || [signal.long];
   const shortCandidates = signal.shortCandidates || [signal.short];
+  const indexCache = new Map();
+  const getInfo = async symbol => {
+    if (indexCache.has(symbol)) return indexCache.get(symbol);
+    const base = metadata[symbol];
+    if (!base) return null;
+    let markPrice = Number(base.markPrice);
+    if (!finitePositive(markPrice)) {
+      try {
+        const index = await getRequest({
+          method: "GET", path: "/api/v1/market/indexes", query: { symbol }, signed: false,
+        });
+        const item = index?.data?.indexes?.find(row => row?.symbol === symbol);
+        if (!finitePositive(item?.markPrice) || !Number.isFinite(Number(item?.updateTime))
+            || Date.now() - Number(item.updateTime) > 60_000) {
+          indexCache.set(symbol, null);
+          return null;
+        }
+        markPrice = Number(item.markPrice);
+      } catch {
+        indexCache.set(symbol, null);
+        return null;
+      }
+    }
+    const info = { ...base, markPrice };
+    indexCache.set(symbol, info);
+    return info;
+  };
+
   for (const longCandidate of longCandidates) {
+    const longBase = metadata[longCandidate?.symbol];
+    if (!longBase) continue;
     for (const shortCandidate of shortCandidates) {
-      if (!longCandidate || !shortCandidate || longCandidate.symbol === shortCandidate.symbol) continue;
-      const longInfo = metadata[longCandidate.symbol];
-      const shortInfo = metadata[shortCandidate.symbol];
+      if (!shortCandidate || longCandidate.symbol === shortCandidate.symbol) continue;
+      const shortBase = metadata[shortCandidate.symbol];
+      if (!shortBase || grossNotional < Number(longBase.minNotional) + Number(shortBase.minNotional)) continue;
+      const [longInfo, shortInfo] = await Promise.all([
+        getInfo(longCandidate.symbol), getInfo(shortCandidate.symbol),
+      ]);
       if (!longInfo || !shortInfo) continue;
       const invLong = 1 / Number(longCandidate.volatility);
       const invShort = 1 / Number(shortCandidate.volatility);
@@ -230,7 +249,7 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
         const actualGross = plans.reduce((sum, item) => sum + item.estimatedNotional, 0);
         for (const plan of plans) plan.allocatedWeight = plan.estimatedNotional / actualGross;
         return { long: { ...longCandidate, inverseVolWeight: weightLong }, short: { ...shortCandidate, inverseVolWeight: weightShort }, plans };
-      } catch { /* Try the next ranked, affordable pair without changing any account objects. */ }
+      } catch { /* Try the next ranked, affordable pair without changing account objects. */ }
     }
   }
   throw new Error("No ranked long/short pair meets both exchange market-order minimums with available collateral");
@@ -339,9 +358,9 @@ export async function runSortinoLiveDeploy({
     ...(signal.longCandidates || [signal.long]).map(item => item.symbol),
     ...(signal.shortCandidates || [signal.short]).map(item => item.symbol),
   ])];
-  const metadata = await fetchMarketMetadata({ getRequest, symbols: candidateSymbols });
-  const chosen = chooseAffordablePair({
-    signal, metadata, grossNotional: collateral * (1 - COLLATERAL_RESERVE),
+  const metadata = await fetchMarketMetadata({ getRequest });
+  const chosen = await chooseAffordablePair({
+    signal, metadata, getRequest, grossNotional: collateral * (1 - COLLATERAL_RESERVE),
     positionMode: account.positionMode,
   });
   const symbols = [chosen.long.symbol, chosen.short.symbol];
