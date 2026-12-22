@@ -16,7 +16,7 @@ const settings=await runSortinoAccountPreflight({request:async({path,query})=>{
  throw new Error("Unexpected endpoint");
 },symbols:["HPEX_USDT_PERP","UP_USDT_PERP"]});
 assert.deepEqual(settings.symbolSettings,[{symbol:"HPEX_USDT_PERP",leverageOneX:true,crossMargin:true,marginModeRecognized:true,marginModeValue:"CROSS",leverageFieldType:"string"},{symbol:"UP_USDT_PERP",leverageOneX:true,crossMargin:true,marginModeRecognized:true,marginModeValue:"CROSS",leverageFieldType:"string"}]);
-assert.equal(settingsCalls.length,8);
+assert.equal(settingsCalls.length,9);
 const open=await runSortinoAccountPreflight({request:async({path})=>{if(path==="/uapi/v1/account/positions")return{result:true,data:{positions:[{positionId:"PRIVATE",symbol:"AAA_USDT_PERP",positionSide:"LONG",netSize:"0.01",unrealizedPnL:"123.45"}]}};if(path==="/uapi/v1/account/positionMode")return{result:true,data:{positionMode:"OPENCLOSE"}};if(path==="/uapi/v1/account/detail"||path==="/uapi/v1/account/balances")return{result:true,data:{balances:[]}};if(path==="/uapi/v1/trade/allTriggers")return{result:true,data:{triggers:[]}};throw new Error("Bot endpoints must not be called");}});
 assert.equal(open.activePositionCount,1);assert.equal(open.botInteractions,0);assert.equal(open.positionOwnershipInspected,false);assert.equal(open.manualPositionClosureRequired,true);assert.equal(open.positionClosurePermitted,false);assert.equal(open.availableUsdtPositive,false);
 for(const secret of ["PRIVATE","123.45","AAA_USDT_PERP"])assert.equal(JSON.stringify(open).includes(secret),false);
