@@ -171,7 +171,7 @@
     },
     {
       "symbol": "BLESS_USDT_PERP",
-      "sortino": 0,
+      "sortino": -0.5353128483626651,
       "volatility": 0.053638172690060895
     },
     {
@@ -181,7 +181,7 @@
     },
     {
       "symbol": "ANTDX_USDT_PERP",
-      "sortino": 0,
+      "sortino": -0.5313775946479682,
       "volatility": 0.10112024003861451
     },
     {
@@ -211,12 +211,12 @@
     },
     {
       "symbol": "LPT_USDT_PERP",
-      "sortino": 0,
+      "sortino": -0.4735695753624352,
       "volatility": 0.024547299934596273
     },
     {
       "symbol": "GALA_USDT_PERP",
-      "sortino": 0,
+      "sortino": -0.473028351446578,
       "volatility": 0.05399726177194616
     }
   ]
