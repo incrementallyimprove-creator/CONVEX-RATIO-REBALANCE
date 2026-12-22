@@ -354,10 +354,6 @@ export async function runSortinoLiveDeploy({
   await ensureMainFundsTransferred({ getRequest, postRequest, now });
   const collateral = await waitForFuturesCollateral({ getRequest });
 
-  const candidateSymbols = [...new Set([
-    ...(signal.longCandidates || [signal.long]).map(item => item.symbol),
-    ...(signal.shortCandidates || [signal.short]).map(item => item.symbol),
-  ])];
   const metadata = await fetchMarketMetadata({ getRequest });
   const chosen = await chooseAffordablePair({
     signal, metadata, getRequest, grossNotional: collateral * (1 - COLLATERAL_RESERVE),
