@@ -27,7 +27,9 @@ export async function runSortinoAccountPreflight({request,symbols=[]}){
    request({method:"GET",path:"/uapi/v1/account/leverage",query:{symbol},signed:true}),
    request({method:"GET",path:"/uapi/v1/trade/isolatedMode",query:{symbol},signed:true}),
   ]);
-  const leverageValue=lev?.data?.leverage;
+  const leverageRows=Array.isArray(lev?.data?.leverages)?lev.data.leverages:null;
+  const leverageRow=lev?.data?.leverage!==undefined?lev.data:leverageRows?.find(row=>row?.symbol===symbol);
+  const leverageValue=leverageRow?.leverage;
   const marginValue=margin?.data?.isolatedMode;
   const marginRecognized=["CROSS","ISOLATED"].includes(marginValue);
   if(!["string","number"].includes(typeof leverageValue)||!Number.isFinite(Number(leverageValue))||typeof marginValue!=="string"){
