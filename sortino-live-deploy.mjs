@@ -434,7 +434,7 @@ export async function runSortinoLiveDeploy({
         try {
           const existing = await getOrderByClientId({ getRequest, symbol: order.symbol, clientOrderId: order.clientOrderId });
           return { order, state: "unknown", record: existing?.data || null };
-        } catch { return { order, state: "failed", record: null }; }
+        } catch { return { order, state: "failed", record: null, error: ack.reason }; }
       }
       const record = await pollOrder({ getRequest, symbol: order.symbol, clientOrderId: order.clientOrderId });
       return { order, state: "closed", record };
@@ -484,6 +484,8 @@ export async function runSortinoLiveDeploy({
       fillRatio: Number.isFinite(Number(item.record?.filledSize))
         ? Math.max(0, Math.min(1, Number(item.record.filledSize) / Number(plans[index].size)))
         : null,
+      errorCode: typeof item.error?.code === "string" ? item.error.code : null,
+      errorStatus: Number.isInteger(item.error?.status) ? item.error.status : null,
     }));
     throw new Error("Both strategy legs did not fill completely; rollback and open-order checks passed (" + JSON.stringify(outcomes) + ")");
   }
