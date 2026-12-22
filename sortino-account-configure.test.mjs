@@ -10,7 +10,7 @@ const gets = [];
 const getRequest = async ({ path, query }) => {
   gets.push({ path, symbol: query.symbol });
   const row = settings.get(query.symbol);
-  if (path.endsWith("/leverage")) return { result: true, data: { symbol: query.symbol, leverage: row.leverage } };
+  if (path.endsWith("/leverage")) return { result: true, data: { leverages: [{ symbol: query.symbol, leverage: row.leverage }] } };
   if (path.endsWith("/isolatedMode")) return { result: true, data: { symbol: query.symbol, isolatedMode: row.margin } };
   throw new Error("Unexpected GET");
 };
