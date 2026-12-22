@@ -51,13 +51,15 @@ for (const secret of ["PRIVATE-POSITION-ID", "PRIVATE-BOT-ID", "123.45", "DO-NOT
   assert.equal(encoded.includes(secret), false);
 }
 
-await assert.rejects(() => runSortinoAccountPreflight({
+const ambiguous = await runSortinoAccountPreflight({
   request: async ({ path }) => {
     if (path === "/uapi/v1/account/positions") return { result: true, data: { positions: [position("BBB_USDT_PERP")] } };
     if (path === "/uapi/v1/account/positionMode") return { result: true, data: { positionMode: "BUYSELL" } };
     return { result: true, data: { results: [{ buOrderType: "unknown_bot", buOrderData: { base: "XYZ" } }], nextPageToken: null } };
   },
-}), /ownership classification aborted/);
+});
+assert.equal(ambiguous.ownershipClassificationComplete, false);
+assert.equal(ambiguous.closeNonBotCandidatesPermitted, false);
 
 await assert.rejects(() => runSortinoAccountPreflight({
   request: async ({ path }) => {
