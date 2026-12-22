@@ -60,8 +60,13 @@ async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
     method: "GET", path: "/api/v1/assets/transfers",
     query: { status: "ALL", limit: 100 }, signed: true,
   });
-  const records = history?.data?.records;
-  if (!Array.isArray(records)) throw new Error("Invalid Pionex transfer-history response");
+  const transferData = history?.data;
+  const records = transferData?.records ?? transferData?.transfers ?? transferData?.items;
+  if (!Array.isArray(records)) {
+    const keys = transferData && typeof transferData === "object" ? Object.keys(transferData).sort().join(",") : "no-data-object";
+    const arrayKeys = transferData && typeof transferData === "object" ? Object.keys(transferData).filter(key => Array.isArray(transferData[key])).join(",") : "";
+    throw new Error(`Invalid Pionex transfer-history response (data keys: ${keys}; array fields: ${arrayKeys || "none"})`);
+  }
   const existing = records.find(record => record?.clientId === clientId);
   let transfer = existing;
   if (!transfer) {
