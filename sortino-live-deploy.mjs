@@ -391,7 +391,7 @@ export async function runSortinoLiveDeploy({
   const day = new Date(Math.floor(now() / DAY) * DAY).toISOString().slice(0, 10).replaceAll("-", "");
   const orders = plans.map(plan => makeOrder({
     symbol: plan.symbol, side: plan.side, positionSide: plan.positionSide,
-    size: plan.size, clientOrderId: `sortino-${day}-${plan.label}`,
+    size: plan.size, price: plan.price, type: plan.type, clientOrderId: `sortino-${day}-${plan.label}`,
   }));
 
   await mkdir(dirname(attemptStatePath), { recursive: true });
