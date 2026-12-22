@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
@@ -31,6 +31,13 @@ const root = await mkdtemp(join(tmpdir(), "sortino-live-test-"));
 const statePath = join(root, "last-day.txt");
 const attemptStatePath = join(root, "attempted-day.txt");
 const successStatePath = join(root, "deployed-day.txt");
+const signalSnapshotPath = join(root, "signal.json");
+await writeFile(signalSnapshotPath, JSON.stringify({
+  asOfUtc: new Date(DAY).toISOString(), symbolRequestsCompleted: 482,
+  long: { symbol: "AAA_USDT_PERP", sortino: 8, volatility: 0.02, inverseVolWeight: 0.6 },
+  short: { symbol: "CCC_USDT_PERP", sortino: -1, volatility: 0.08, inverseVolWeight: 0.4 },
+}));
+let candleRequests = 0;
 const now = () => DAY + 60_000;
 
 const getRequest = async ({ path, query = {} }) => {
@@ -44,6 +51,7 @@ const getRequest = async ({ path, query = {} }) => {
     })) } };
   }
   if (path === "/api/v1/market/klines") {
+    candleRequests++;
     return { result: true, data: { klines: closes[query.symbol].map((close, i) => ({
       time: DAY - (8 - i) * 86_400_000, close: String(close),
     })).reverse() } };
@@ -94,7 +102,7 @@ const postRequest = async ({ method, path, body }) => {
 };
 
 try {
-  const result = await runSortinoLiveDeploy({ getRequest, postRequest, now, statePath, attemptStatePath, successStatePath });
+  const result = await runSortinoLiveDeploy({ getRequest, postRequest, now, statePath, attemptStatePath, successStatePath, signalSnapshotPath });
   assert.equal(result.ok, true);
   assert.equal(result.executionMode, "LIVE_SORTINO_PORTFOLIO");
   assert.equal(result.leverageOneX, true);
@@ -105,9 +113,10 @@ try {
   assert.equal(futuresFree > 0, true);
   assert.equal(["AAA_USDT_PERP", "CCC_USDT_PERP"].every(symbol => settings.get(symbol).leverage === "1" && settings.get(symbol).margin === "CROSS"), true);
   assert.equal(orders.size, 2);
+  assert.equal(candleRequests, 0, "valid daily signal snapshot should avoid a duplicate full-universe scan");
   assert.equal((await readFile(attemptStatePath, "utf8")).trim(), "2026-12-22");
   assert.equal((await readFile(successStatePath, "utf8")).trim(), "2026-12-22");
-  const skipped = await runSortinoLiveDeploy({ getRequest: async () => { throw new Error("must skip before API reads"); }, postRequest: async () => { throw new Error("must skip before API writes"); }, now, statePath, attemptStatePath, successStatePath });
+  const skipped = await runSortinoLiveDeploy({ getRequest: async () => { throw new Error("must skip before API reads"); }, postRequest: async () => { throw new Error("must skip before API writes"); }, now, statePath, attemptStatePath, successStatePath, signalSnapshotPath });
   assert.equal(skipped.skipped, true);
 } finally {
   await rm(root, { recursive: true, force: true });
