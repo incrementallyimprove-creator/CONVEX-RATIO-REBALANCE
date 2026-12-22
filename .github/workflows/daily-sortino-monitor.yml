@@ -33,10 +33,16 @@ jobs:
           node sortino-strategy.test.mjs
           node sortino-monitor.test.mjs
           node sortino-account-preflight.test.mjs
+          node pionex-trading-api.test.mjs
+          node sortino-account-configure.test.mjs
+          node sortino-live-deploy.test.mjs
           node --check pionex-api.mjs
+          node --check pionex-trading-api.mjs
           node --check sortino-strategy.mjs
           node --check sortino-monitor.mjs
           node --check sortino-account-preflight.mjs
+          node --check sortino-account-configure.mjs
+          node --check sortino-live-deploy.mjs
       - name: Calculate latest completed daily Sortino portfolio
         run: node sortino-monitor.mjs | tee sortino-monitor-report.json
       - name: Persist processed UTC daily-close marker and signal snapshot
