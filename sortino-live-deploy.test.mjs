@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
+
+assert.equal(orderSize({
+  notional: 100, price: 10, baseStep: "0.01", basePrecision: 2,
+  minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "100",
+}).size, "10.00");
+assert.throws(() => orderSize({
+  notional: 0.1, price: 10, baseStep: "0.01", basePrecision: 2,
+  minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "100",
+}), /below .*minimum/);
+
+const DAY = Date.UTC(2026, 11, 22);
+const symbols = ["AAA_USDT_PERP", "BBB_USDT_PERP", "CCC_USDT_PERP"];
+const closes = {
+  AAA_USDT_PERP: [100,103,101,106,104,109,107,112],
+  BBB_USDT_PERP: [100,101,99,102,100,103,101,104],
+  CCC_USDT_PERP: [100,97,99,96,98,95,97,94],
+};
+const settings = new Map(symbols.map(symbol => [symbol, { leverage: "3", margin: "CROSS" }]));
+const orders = new Map();
+let futuresFree = 0;
+let mainFree = 10;
+let nextOrderId = 100;
+let positions = [];
+let transferCount = 0;
+const root = await mkdtemp(join(tmpdir(), "sortino-live-test-"));
+const statePath = join(root, "last-day.txt");
+const now = () => DAY + 60_000;
+
+const getRequest = async ({ path, query = {} }) => {
+  if (path === "/api/v1/common/symbols") {
+    if (query.symbols) return { result: true, data: { symbols: query.symbols.split(",").map(symbol => ({
+      symbol, status: "TRADING", quoteCurrency: "USDT", baseStep: "0.01",
+      basePrecision: 2, minNotional: "1", minSizeMarket: "0.01", maxSizeMarket: "1000",
+    })) } };
+    return { result: true, data: { symbols: symbols.map(symbol => ({
+      symbol, status: "TRADING", quoteCurrency: "USDT", type: "PERP",
+    })) } };
+  }
+  if (path === "/api/v1/market/klines") {
+    return { result: true, data: { klines: closes[query.symbol].map((close, i) => ({
+      time: DAY - (8 - i) * 86_400_000, close: String(close),
+    })).reverse() } };
+  }
+  if (path === "/api/v1/market/indexes") {
+    return { result: true, data: { indexes: [{ symbol: query.symbol, markPrice: "10", updateTime: Date.now() }] } };
+  }
+  if (path === "/api/v1/account/balances") return { result: true, data: { balances: [{ coin: "USDT", free: String(mainFree) }] } };
+  if (path === "/uapi/v1/account/balances") return { result: true, data: { balances: [{ coin: "USDT", free: String(futuresFree) }] } };
+  if (path === "/uapi/v1/account/detail") return { result: true, data: { balances: [{ coin: "USDT", free: String(futuresFree), available: String(futuresFree) }] } };
+  if (path === "/uapi/v1/account/positions") return { result: true, data: { positions } };
+  if (path === "/uapi/v1/account/positionMode") return { result: true, data: { positionMode: "BUYSELL" } };
+  if (path === "/uapi/v1/account/leverage") return { result: true, data: { symbol: query.symbol, leverage: settings.get(query.symbol).leverage } };
+  if (path === "/uapi/v1/trade/isolatedMode") return { result: true, data: { symbol: query.symbol, isolatedMode: settings.get(query.symbol).margin } };
+  if (path === "/uapi/v1/trade/allTriggers") return { result: true, data: { triggers: [], nextPageCursor: "" } };
+  if (path === "/uapi/v1/trade/openOrders") return { result: true, data: { orders: [] } };
+  if (path === "/api/v1/assets/transfers") return { result: true, data: { records: [] } };
+  if (path === "/uapi/v1/trade/orderByClientOrderId") {
+    const order = orders.get(query.clientOrderId);
+    if (!order) { const e = new Error("not found"); e.code = "NOT_FOUND"; throw e; }
+    return { result: true, data: order };
+  }
+  throw new Error("Unexpected GET " + path);
+};
+
+const postRequest = async ({ method, path, body }) => {
+  if (method === "POST" && path === "/api/v1/assets/transfer") {
+    transferCount++;
+    mainFree -= Number(body.amount);
+    futuresFree += Number(body.amount);
+    return { result: true, data: { status: "COMPLETED" } };
+  }
+  if (method === "POST" && path === "/uapi/v1/account/leverage") {
+    settings.get(body.symbol).leverage = body.leverage;
+    return { result: true, data: {} };
+  }
+  if (method === "POST" && path === "/uapi/v1/trade/isolatedMode") {
+    settings.get(body.symbol).margin = body.isolatedMode;
+    return { result: true, data: {} };
+  }
+  if (method === "POST" && path === "/uapi/v1/trade/order") {
+    const order = { ...body, orderId: nextOrderId++, status: "CLOSED", filledSize: body.size };
+    orders.set(body.clientOrderId, order);
+    if (!body.reduceOnly) positions.push({ symbol: body.symbol, netSize: body.side === "BUY" ? body.size : "-" + body.size });
+    return { result: true, data: { orderId: order.orderId } };
+  }
+  throw new Error("Unexpected POST " + path);
+};
+
+try {
+  const result = await runSortinoLiveDeploy({ getRequest, postRequest, now, statePath });
+  assert.equal(result.ok, true);
+  assert.equal(result.executionMode, "LIVE_SORTINO_PORTFOLIO");
+  assert.equal(result.leverageOneX, true);
+  assert.equal(result.crossMargin, true);
+  assert.equal(result.positionCountVerified, 2);
+  assert.equal(result.botInteractions, 0);
+  assert.equal(transferCount, 1);
+  assert.equal(futuresFree > 0, true);
+  assert.equal([...settings.values()].every(item => item.leverage === "1" && item.margin === "CROSS"), true);
+  assert.equal(orders.size, 2);
+} finally {
+  await rm(root, { recursive: true, force: true });
+}
+console.log("Sortino live deployment tests passed");
