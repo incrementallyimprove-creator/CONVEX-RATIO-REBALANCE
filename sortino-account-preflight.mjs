@@ -58,7 +58,7 @@ export async function runSortinoAccountPreflight({request,symbols=[]}){
   const safeEnum=(value)=>typeof value==="string"&&/^[A-Z0-9_]{1,48}$/.test(value)?value:null;
   const activeTriggers=[...waiting,...submitted];
   const triggerSummary=activeTriggers.map(t=>({type:safeEnum(t?.type),triggerType:safeEnum(t?.triggerType),triggerFunction:safeEnum(t?.triggerFunction),state:safeEnum(t?.state),side:safeEnum(t?.side),positionSide:safeEnum(t?.positionSide)}));
-  symbolSettings.push({symbol,leverageOneX:Number(leverageValue)===1,crossMargin:marginValue==="CROSS",marginModeRecognized:marginRecognized,activeTriggerCount:activeTriggers.length,triggerSummary});
+  symbolSettings.push({symbol,leverageFiveX:Number(leverageValue)===5,crossMargin:marginValue==="CROSS",marginModeRecognized:marginRecognized,activeTriggerCount:activeTriggers.length,triggerSummary});
  }
  const mainBalances=rows(main,"balances","main account balances");
  const mainUsdt=mainBalances.find(r=>r?.coin==="USDT");
