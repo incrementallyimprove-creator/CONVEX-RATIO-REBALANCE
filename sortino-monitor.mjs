@@ -55,7 +55,7 @@ export async function runSortinoMonitor({ request, now = Date.now, statePath = S
   return report;
 }
 async function main() {
-  const client = createPionexClient({ minRequestGapMs: 600 });
+  const client = createPionexClient({ minRequestGapMs: 150 });
   const report = await runSortinoMonitor({ request: client.request });
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
