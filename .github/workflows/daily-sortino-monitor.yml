@@ -39,16 +39,38 @@ jobs:
           node --check sortino-account-preflight.mjs
       - name: Calculate latest completed daily Sortino portfolio
         run: node sortino-monitor.mjs | tee sortino-monitor-report.json
-      - name: Persist processed UTC daily-close marker
+      - name: Persist processed UTC daily-close marker and signal snapshot
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain -- state/last-sortino-utc-day.txt)" ]; then
-            echo "No new UTC daily close was processed."
+          if [ -f sortino-monitor-report.json ] && jq -e '.ok == true and .skipped == false and .long.symbol != null and .short.symbol != null' sortino-monitor-report.json >/dev/null; then
+            jq '{
+              signalVersion: 1,
+              asOfUtc,
+              symbolRequestsCompleted,
+              eligibleUniverseCount,
+              rankedCount,
+              long: {
+                symbol: .long.symbol,
+                sortino: .long.sortino,
+                volatility: .long.volatility,
+                inverseVolWeight: .long.inverseVolWeight
+              },
+              short: {
+                symbol: .short.symbol,
+                sortino: .short.sortino,
+                volatility: .short.volatility,
+                inverseVolWeight: .short.inverseVolWeight
+              }
+            }' sortino-monitor-report.json > state/last-sortino-signal.json
+          fi
+          if [ -z "$(git status --porcelain -- state/last-sortino-utc-day.txt state/last-sortino-signal.json)" ]; then
+            echo "No new UTC daily close or signal snapshot was produced."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add state/last-sortino-utc-day.txt
-            git commit -m "Record processed daily Sortino close"
+            [ ! -f state/last-sortino-utc-day.txt ] || git add state/last-sortino-utc-day.txt
+            [ ! -f state/last-sortino-signal.json ] || git add state/last-sortino-signal.json
+            git commit -m "Record processed daily Sortino signal"
             git push origin main
           fi
       - name: Publish read-only report
