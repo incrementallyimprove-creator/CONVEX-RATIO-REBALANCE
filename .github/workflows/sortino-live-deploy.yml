@@ -1,0 +1,83 @@
+name: Pionex Sortino live deployment
+
+on:
+  workflow_run:
+    workflows: ["Pionex daily Sortino monitor — READ ONLY"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pionex-sortino-live-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Configure Git for SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Run regression tests
+        run: |
+          node combo-discovery.test.mjs
+          node pionex-frontend-trace.test.mjs
+          node sortino-strategy.test.mjs
+          node sortino-monitor.test.mjs
+          node sortino-account-preflight.test.mjs
+          node pionex-trading-api.test.mjs
+          node sortino-account-configure.test.mjs
+          node sortino-live-deploy.test.mjs
+          node --check pionex-api.mjs
+          node --check pionex-trading-api.mjs
+          node --check sortino-strategy.mjs
+          node --check sortino-monitor.mjs
+          node --check sortino-account-preflight.mjs
+          node --check sortino-account-configure.mjs
+          node --check sortino-live-deploy.mjs
+      - name: Calculate, fund, configure and open the daily Sortino portfolio
+        env:
+          PIONEX_API_KEY: ${{ secrets.PIONEX_API_KEY }}
+          PIONEX_API_SECRET: ${{ secrets.PIONEX_API_SECRET }}
+        run: |
+          set -o pipefail
+          node sortino-live-deploy.mjs \
+            | tee sortino-live-deploy-report.json
+      - name: Persist deployment idempotency ledgers
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain -- state/last-sortino-live-attempt.txt state/last-sortino-live-deployed.txt)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/last-sortino-live-attempt.txt state/last-sortino-live-deployed.txt
+            git commit -m "Record Sortino live deployment attempt"
+            git push origin main
+          else
+            echo "No live order attempt was recorded."
+          fi
+      - name: Publish sanitized deployment report
+        if: always()
+        run: |
+          {
+            echo "## Pionex Sortino live deployment"
+            echo
+            if [ -f sortino-live-deploy-report.json ]; then
+              cat sortino-live-deploy-report.json
+            else
+              echo "No deployment report was produced; inspect the preceding sanitized error."
+            fi
+            echo
+            echo "Bot endpoints and bot orders are outside this workflow. No bot was modified."
+          } >> "$GITHUB_STEP_SUMMARY"
