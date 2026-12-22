@@ -67,8 +67,8 @@ jobs:
                 volatility: .short.volatility,
                 inverseVolWeight: .short.inverseVolWeight
               },
-              longCandidates: (.ranking[0:20] | map({symbol, sortino, volatility})),
-              shortCandidates: (.ranking[-20:] | reverse | map({symbol, sortino, volatility}))
+              longCandidates: (.ranking | map({symbol, sortino, volatility})),
+              shortCandidates: (.ranking | reverse | map({symbol, sortino, volatility}))
             }' sortino-monitor-report.json > state/last-sortino-signal.json
           fi
           if [ -z "$(git status --porcelain -- state/last-sortino-utc-day.txt state/last-sortino-signal.json)" ]; then
