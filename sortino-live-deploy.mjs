@@ -7,7 +7,7 @@ import { createPionexClient } from "./pionex-api.mjs";
 import { createPionexTradingClient } from "./pionex-trading-api.mjs";
 
 const DAY = 86_400_000;
-const COLLATERAL_RESERVE = 0.10;
+const COLLATERAL_RESERVE = 0.02;
 const MAIN_TRANSFER_RESERVE = 0.10;
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const finitePositive = value => Number.isFinite(Number(value)) && Number(value) > 0;
@@ -26,7 +26,7 @@ function amountToEightDecimals(value) {
   return `${units / 100_000_000n}.${String(units % 100_000_000n).padStart(8, "0")}`;
 }
 
-export function orderSize({ notional, price, baseStep, basePrecision, minNotional, minSizeMarket, maxSizeMarket }) {
+export function orderSize({ symbol, notional, price, baseStep, basePrecision, minNotional, minSizeMarket, maxSizeMarket }) {
   const step = Number(baseStep);
   if (!finitePositive(notional) || !finitePositive(price) || !finitePositive(step)
       || !Number.isInteger(basePrecision) || basePrecision < 0 || basePrecision > 12) {
@@ -38,12 +38,36 @@ export function orderSize({ notional, price, baseStep, basePrecision, minNotiona
   const actual = Number(size);
   const actualNotional = actual * price;
   if (!finitePositive(actual) || actual < Number(minSizeMarket) || actualNotional < Number(minNotional)) {
-    throw new Error("Available collateral is below the selected contract's market-order minimum");
+    throw new Error(`Selected contract ${symbol || "unknown"} cannot meet its market-order minimum with available collateral`);
   }
   if (finitePositive(maxSizeMarket) && actual > Number(maxSizeMarket)) {
     throw new Error("Selected contract market-order maximum is below the required portfolio size");
   }
   return { size, notional: actualNotional };
+}
+
+export function allocateNotionals({ grossNotional, longWeight, shortWeight, longMinimum, shortMinimum }) {
+  if (![grossNotional, longWeight, shortWeight, longMinimum, shortMinimum].every(Number.isFinite)
+      || grossNotional <= 0 || longWeight <= 0 || shortWeight <= 0
+      || longMinimum <= 0 || shortMinimum <= 0
+      || Math.abs(longWeight + shortWeight - 1) > 1e-6) {
+    throw new Error("Invalid inverse-volatility allocation inputs");
+  }
+  if (grossNotional < longMinimum + shortMinimum) {
+    throw new Error("Available Futures collateral cannot meet both selected contracts' market-order minimums");
+  }
+  const remaining = grossNotional - longMinimum - shortMinimum;
+  return {
+    longNotional: longMinimum + remaining * longWeight,
+    shortNotional: shortMinimum + remaining * shortWeight,
+  };
+}
+
+function requiredMarketNotional(info) {
+  const price = Number(info.markPrice);
+  const step = Number(info.baseStep);
+  const minimum = Math.max(Number(info.minNotional), Number(info.minSizeMarket) * price);
+  return minimum + step * price;
 }
 
 async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
@@ -279,19 +303,30 @@ export async function runSortinoLiveDeploy({
 
   const metadata = await fetchMarketMetadata({ getRequest, symbols });
   const deployable = collateral * (1 - COLLATERAL_RESERVE);
+  const longInfo = metadata[signal.long.symbol];
+  const shortInfo = metadata[signal.short.symbol];
+  const allocations = allocateNotionals({
+    grossNotional: deployable,
+    longWeight: signal.long.inverseVolWeight,
+    shortWeight: signal.short.inverseVolWeight,
+    longMinimum: requiredMarketNotional(longInfo),
+    shortMinimum: requiredMarketNotional(shortInfo),
+  });
   const plans = [
-    { symbol: signal.long.symbol, side: "BUY", positionSide: verified.positionMode === "BUYSELL" ? "BOTH" : "LONG", weight: signal.long.inverseVolWeight, label: "long" },
-    { symbol: signal.short.symbol, side: "SELL", positionSide: verified.positionMode === "BUYSELL" ? "BOTH" : "SHORT", weight: signal.short.inverseVolWeight, label: "short" },
+    { symbol: signal.long.symbol, side: "BUY", positionSide: verified.positionMode === "BUYSELL" ? "BOTH" : "LONG", weight: signal.long.inverseVolWeight, targetNotional: allocations.longNotional, label: "long" },
+    { symbol: signal.short.symbol, side: "SELL", positionSide: verified.positionMode === "BUYSELL" ? "BOTH" : "SHORT", weight: signal.short.inverseVolWeight, targetNotional: allocations.shortNotional, label: "short" },
   ].map(item => {
     const info = metadata[item.symbol];
     const sized = orderSize({
-      notional: deployable * item.weight, price: info.markPrice,
+      symbol: item.symbol, notional: item.targetNotional, price: info.markPrice,
       baseStep: info.baseStep, basePrecision: info.basePrecision,
       minNotional: info.minNotional, minSizeMarket: info.minSizeMarket,
       maxSizeMarket: info.maxSizeMarket,
     });
     return { ...item, size: sized.size, estimatedNotional: sized.notional };
   });
+  const actualGrossNotional = plans.reduce((sum, item) => sum + item.estimatedNotional, 0);
+  for (const plan of plans) plan.allocatedWeight = plan.estimatedNotional / actualGrossNotional;
 
   const day = new Date(Math.floor(now() / DAY) * DAY).toISOString().slice(0, 10).replaceAll("-", "");
   const orders = plans.map(plan => makeOrder({
@@ -376,8 +411,8 @@ export async function runSortinoLiveDeploy({
   return {
     ok: true, skipped: false, executionMode: "LIVE_SORTINO_PORTFOLIO",
     signalAsOfUtc: signal.asOfUtc,
-    long: { symbol: plans[0].symbol, side: plans[0].side, inverseVolWeight: plans[0].weight, filled: true },
-    short: { symbol: plans[1].symbol, side: plans[1].side, inverseVolWeight: plans[1].weight, filled: true },
+    long: { symbol: plans[0].symbol, side: plans[0].side, targetInverseVolWeight: plans[0].weight, allocatedWeight: plans[0].allocatedWeight, filled: true },
+    short: { symbol: plans[1].symbol, side: plans[1].side, targetInverseVolWeight: plans[1].weight, allocatedWeight: plans[1].allocatedWeight, filled: true },
     leverageOneX: true, crossMargin: true,
     positionCountVerified: matching.length,
     botInteractions: 0, privateAccountDataEmitted: false,
