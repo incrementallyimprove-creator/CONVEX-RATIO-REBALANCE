@@ -188,16 +188,30 @@ async function fetchMarketMetadata({ getRequest }) {
   }
   const indexBySymbol = new Map(indexes.map(item => [item.symbol, item]));
   const result = {};
+  let eligibleSymbolCount = 0;
+  let freshIndexCount = 0;
   for (const info of rows) {
     if (typeof info?.symbol !== "string" || !/^[A-Z0-9]+_USDT_PERP$/.test(info.symbol)
         || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
         || !finitePositive(info.baseStep) || !finitePositive(info.minNotional)
         || !finitePositive(info.minSizeLimit) || !finitePositive(info.quoteStep)
         || !Number.isInteger(info.quotePrecision) || !Number.isInteger(info.basePrecision)) continue;
+    eligibleSymbolCount++;
     const index = indexBySymbol.get(info.symbol);
-    if (!finitePositive(index?.markPrice) || !Number.isFinite(Number(index?.updateTime))
-        || Date.now() - Number(index.updateTime) > 60_000) continue;
+    let updateTime = Number(index?.updateTime);
+    if (updateTime > 0 && updateTime < 1_000_000_000_000) updateTime *= 1000;
+    const age = Date.now() - updateTime;
+    if (!finitePositive(index?.markPrice) || !Number.isFinite(updateTime)
+        || age > 60_000 || age < -60_000) continue;
+    freshIndexCount++;
     result[info.symbol] = { ...info, markPrice: Number(index.markPrice) };
+  }
+  if (Object.keys(result).length === 0) {
+    throw new Error(`No eligible live market metadata (symbolRows=${rows.length}, indexRows=${indexes.length}, eligibleSymbols=${eligibleSymbolCount}, freshIndexes=${freshIndexCount})`);
+  }
+  return result;
+}
+
   }
   return result;
 }
