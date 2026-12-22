@@ -41,8 +41,10 @@ jobs:
           node --check sortino-strategy.mjs
           node --check sortino-monitor.mjs
           node --check sortino-account-preflight.mjs
-      - name: Read current account positions and position mode (bots excluded)
+      - name: Read positions, position mode, selected-symbol leverage and cross-margin mode (bots excluded)
         env:
+          SORTINO_LONG_SYMBOL: HPEX_USDT_PERP
+          SORTINO_SHORT_SYMBOL: UP_USDT_PERP
           PIONEX_API_KEY: ${{ secrets.PIONEX_API_KEY }}
           PIONEX_API_SECRET: ${{ secrets.PIONEX_API_SECRET }}
         run: node sortino-account-preflight.mjs | tee sortino-account-preflight-report.json
