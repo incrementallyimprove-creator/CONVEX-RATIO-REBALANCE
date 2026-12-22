@@ -16,6 +16,9 @@ assert.equal(
   signed.signature,
   createHmac("sha256", "test-secret").update(`GET/api/v1/bot/orders${expectedQuery}`).digest("hex"),
 );
+const cursorSignature = buildSignedGet("/uapi/v1/trade/allTriggers", { pageCursor: "cursor/2+", state: "WAITING" }, "test-secret", 1234567890);
+assert.equal(cursorSignature.queryString, "?pageCursor=cursor%2F2%2B&state=WAITING&timestamp=1234567890");
+assert.equal(cursorSignature.signature, createHmac("sha256", "test-secret").update("GET/uapi/v1/trade/allTriggers?pageCursor=cursor/2+&state=WAITING&timestamp=1234567890").digest("hex"));
 assert.throws(() => buildSignedGet("not-absolute", {}, "secret", 123), /absolute API path/);
 assert.throws(() => buildSignedGet("/path", {}, "", 123), /PIONEX_API_SECRET/);
 
