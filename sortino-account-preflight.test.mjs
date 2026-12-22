@@ -4,7 +4,7 @@ const fixtures={"/uapi/v1/account/positions":{result:true,data:{positions:[]}},"
 const calls=[];
 const request=async({method,path,signed})=>{calls.push({method,path,signed});assert.equal(method,"GET");assert.equal(signed,true);if(!fixtures[path])throw new Error("Unexpected endpoint; bot endpoints must not be called");return fixtures[path];};
 const empty=await runSortinoAccountPreflight({request});
-assert.equal(empty.ok,true);assert.equal(empty.exchangeMutations,0);assert.equal(empty.botInteractions,0);assert.equal(empty.positionMode,"BUYSELL");assert.equal(empty.activePositionCount,0);assert.equal(empty.positionOwnershipInspected,false);assert.equal(empty.manualPositionClosureRequired,false);assert.equal(empty.positionClosurePermitted,true);assert.equal(empty.availableUsdtPositive,true);assert.equal(empty.triggerCollectionRecognized,true);assert.deepEqual(empty.triggerCollections,{triggers:0});assert.deepEqual(calls.map(x=>x.path),Object.keys(fixtures));
+assert.equal(empty.ok,true);assert.equal(empty.exchangeMutations,0);assert.equal(empty.botInteractions,0);assert.equal(empty.positionMode,"BUYSELL");assert.equal(empty.activePositionCount,0);assert.equal(empty.positionOwnershipInspected,false);assert.equal(empty.manualPositionClosureRequired,false);assert.equal(empty.positionClosurePermitted,true);assert.equal(empty.availableUsdtPositive,true);assert.equal(empty.triggerCollectionRecognized,true);assert.deepEqual(empty.triggerCollections,{triggers:0});assert.equal(empty.triggerHasNextPage,false);assert.deepEqual(empty.triggerSummary,[]);assert.deepEqual(calls.map(x=>x.path),Object.keys(fixtures));
 const settingsCalls=[];
 const settings=await runSortinoAccountPreflight({request:async({path,query})=>{
  settingsCalls.push({path,query});
