@@ -271,7 +271,7 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
   const detail = cheapestPair
     ? `; lowest combined limit-order minimum is ${cheapestPair.combinedMinimum.toFixed(4)} USDT for ${cheapestPair.long} / ${cheapestPair.short}`
     : "; no candidate pair has valid live market metadata";
-  throw new Error(`No ranked long/short pair meets both exchange market-order minimums with available collateral${detail}`);
+  throw new Error(`No ranked long/short pair meets both exchange limit-order minimums with available collateral${detail}`);
 }
 
 async function assertNoOpenOrders({ getRequest, symbols }) {
