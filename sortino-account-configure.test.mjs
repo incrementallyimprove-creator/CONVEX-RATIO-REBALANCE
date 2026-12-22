@@ -40,5 +40,5 @@ await assert.rejects(configureSortinoAccount({
   getRequest: async () => ({ result: true, data: { leverage: "2", isolatedMode: "CROSS" } }),
   postRequest: async () => { throw new Error("must not set on malformed input"); },
   symbols: ["AAA_USDT_PERP", "BBB_USDT_PERP"],
-}), /Unrecognized margin mode/);
+}), /did not confirm 1x cross-margin settings/);
 console.log("Sortino account configuration tests passed");
