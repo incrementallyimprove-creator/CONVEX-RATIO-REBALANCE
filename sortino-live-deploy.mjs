@@ -1,0 +1,346 @@
+import { runSortinoMonitor } from "./sortino-monitor.mjs";
+import { runSortinoAccountPreflight } from "./sortino-account-preflight.mjs";
+import { configureSortinoAccount } from "./sortino-account-configure.mjs";
+import { createPionexClient } from "./pionex-api.mjs";
+import { createPionexTradingClient } from "./pionex-trading-api.mjs";
+
+const DAY = 86_400_000;
+const COLLATERAL_RESERVE = 0.10;
+const MAIN_TRANSFER_RESERVE = 0.10;
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const finitePositive = value => Number.isFinite(Number(value)) && Number(value) > 0;
+
+function usdtFree(payload, label) {
+  const balances = payload?.data?.balances;
+  if (!Array.isArray(balances)) throw new Error(`Invalid ${label} balance response`);
+  const row = balances.find(item => item?.coin === "USDT");
+  const value = Number(row?.free);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+function amountToEightDecimals(value) {
+  if (!Number.isFinite(value) || value <= 0) return "0.00000000";
+  const units = BigInt(Math.floor(value * 100_000_000 + 1e-6));
+  return `${units / 100_000_000n}.${String(units % 100_000_000n).padStart(8, "0")}`;
+}
+
+function orderSize({ notional, price, baseStep, basePrecision, minNotional, minSizeMarket, maxSizeMarket }) {
+  const step = Number(baseStep);
+  if (!finitePositive(notional) || !finitePositive(price) || !finitePositive(step)
+      || !Number.isInteger(basePrecision) || basePrecision < 0 || basePrecision > 12) {
+    throw new Error("Invalid Pionex market size or price metadata");
+  }
+  const raw = notional / price;
+  const quantity = Math.floor(raw / step + 1e-10) * step;
+  const size = quantity.toFixed(basePrecision);
+  const actual = Number(size);
+  const actualNotional = actual * price;
+  if (!finitePositive(actual) || actual < Number(minSizeMarket) || actualNotional < Number(minNotional)) {
+    throw new Error("Available collateral is below the selected contract's market-order minimum");
+  }
+  if (finitePositive(maxSizeMarket) && actual > Number(maxSizeMarket)) {
+    throw new Error("Selected contract market-order maximum is below the required portfolio size");
+  }
+  return { size, notional: actualNotional };
+}
+
+async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
+  const main = await getRequest({ method: "GET", path: "/api/v1/account/balances", query: {}, signed: true });
+  const mainFree = usdtFree(main, "main-account");
+  if (!(mainFree > 0)) return { transferred: false };
+
+  const amount = amountToEightDecimals(mainFree * (1 - MAIN_TRANSFER_RESERVE));
+  if (!(Number(amount) > 0)) return { transferred: false };
+  const day = new Date(Math.floor(now() / DAY) * DAY).toISOString().slice(0, 10).replaceAll("-", "");
+  const clientId = `sortino-fund-${day}`;
+
+  const history = await getRequest({
+    method: "GET", path: "/api/v1/assets/transfers",
+    query: { status: "ALL", limit: 100 }, signed: true,
+  });
+  const records = history?.data?.records;
+  if (!Array.isArray(records)) throw new Error("Invalid Pionex transfer-history response");
+  const existing = records.find(record => record?.clientId === clientId);
+  let transfer = existing;
+  if (!transfer) {
+    const response = await postRequest({
+      method: "POST", path: "/api/v1/assets/transfer",
+      body: {
+        fromAccount: "MAIN", toAccount: "TRADE", currency: "USDT",
+        amount, clientId, comment: "Sortino futures collateral",
+      },
+    });
+    transfer = response?.data;
+    if (!transfer || !["COMPLETED", "PROCESSING"].includes(transfer.status)) {
+      throw new Error("Pionex did not confirm the internal futures funding transfer");
+    }
+  }
+  if (transfer.status === "FAILED") throw new Error("The internal futures funding transfer failed");
+  for (let attempt = 0; transfer.status === "PROCESSING" && attempt < 15; attempt++) {
+    await sleep(1000);
+    const latest = await getRequest({
+      method: "GET", path: "/api/v1/assets/transfer",
+      query: { clientId }, signed: true,
+    });
+    transfer = latest?.data || transfer;
+  }
+  if (transfer.status !== "COMPLETED") throw new Error("Internal futures funding transfer is not yet confirmed");
+  return { transferred: true };
+}
+
+async function waitForFuturesCollateral({ getRequest }) {
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const balances = await getRequest({ method: "GET", path: "/uapi/v1/account/balances", query: {}, signed: true });
+    const free = usdtFree(balances, "futures");
+    if (free > 0) return free;
+    await sleep(1000);
+  }
+  throw new Error("No available USDT collateral was confirmed in the Futures account");
+}
+
+async function fetchMarketMetadata({ getRequest, symbols }) {
+  const response = await getRequest({
+    method: "GET", path: "/api/v1/common/symbols",
+    query: { symbols: symbols.join(",") }, signed: false,
+  });
+  const rows = response?.data?.symbols;
+  if (!Array.isArray(rows)) throw new Error("Invalid selected-contract market metadata");
+  const bySymbol = new Map(rows.map(row => [row.symbol, row]));
+  const result = {};
+  for (const symbol of symbols) {
+    const info = bySymbol.get(symbol);
+    if (!info || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
+        || !finitePositive(info.baseStep) || !finitePositive(info.minNotional)
+        || !finitePositive(info.minSizeMarket) || !Number.isInteger(info.basePrecision)) {
+      throw new Error("Selected contract is not eligible for safe market-order sizing");
+    }
+    const index = await getRequest({
+      method: "GET", path: "/api/v1/market/indexes", query: { symbol }, signed: false,
+    });
+    const item = index?.data?.indexes?.find(row => row?.symbol === symbol);
+    if (!finitePositive(item?.markPrice) || !Number.isFinite(Number(item?.updateTime))
+        || Date.now() - Number(item.updateTime) > 60_000) {
+      throw new Error("Selected contract mark price is missing or stale");
+    }
+    result[symbol] = { ...info, markPrice: Number(item.markPrice) };
+  }
+  return result;
+}
+
+async function assertNoOpenOrders({ getRequest, symbols }) {
+  for (const symbol of symbols) {
+    const response = await getRequest({
+      method: "GET", path: "/uapi/v1/trade/openOrders",
+      query: { symbol, limit: 500 }, signed: true,
+    });
+    const orders = response?.data?.orders;
+    if (!Array.isArray(orders)) throw new Error("Invalid open-order response");
+    if (orders.length > 0) throw new Error("Existing open orders detected on a selected contract; none were modified");
+  }
+}
+
+async function getOrderByClientId({ getRequest, symbol, clientOrderId }) {
+  return getRequest({
+    method: "GET", path: "/uapi/v1/trade/orderByClientOrderId",
+    query: { symbol, clientOrderId }, signed: true,
+  });
+}
+
+async function pollOrder({ getRequest, symbol, clientOrderId }) {
+  let order = null;
+  for (let attempt = 0; attempt < 20; attempt++) {
+    try {
+      const response = await getOrderByClientId({ getRequest, symbol, clientOrderId });
+      order = response?.data || order;
+      if (order?.status === "CLOSED") return order;
+    } catch (error) {
+      if (!["NOT_FOUND", "ORDER_NOT_FOUND", "API_RESULT_FALSE"].includes(error?.code)) throw error;
+    }
+    await sleep(500);
+  }
+  if (order?.status === "OPEN" && order?.orderId !== undefined) {
+    throw new Error("Market order remains open after the confirmation window");
+  }
+  throw new Error("Market order execution could not be confirmed");
+}
+
+function makeOrder({ symbol, side, positionSide, size, clientOrderId }) {
+  return {
+    symbol, side, positionSide, type: "MARKET_QTY", size,
+    reduceOnly: false, clientOrderId,
+  };
+}
+
+async function cancelOwnOrder({ postRequest, getRequest, symbol, order }) {
+  if (order?.status !== "OPEN" || order?.orderId === undefined) return order;
+  await postRequest({ method: "DELETE", path: "/uapi/v1/trade/order", body: { symbol, orderId: order.orderId } });
+  return pollOrder({ getRequest, symbol, clientOrderId: order.clientOrderId });
+}
+
+async function closeOwnFill({ postRequest, getRequest, symbol, positionMode, positionSide, side, filledSize, clientOrderId }) {
+  if (!finitePositive(filledSize)) return;
+  const closeSide = side === "BUY" ? "SELL" : "BUY";
+  const body = {
+    symbol, side: closeSide, type: "MARKET_QTY", size: String(filledSize),
+    positionSide: positionMode === "BUYSELL" ? "BOTH" : positionSide,
+    reduceOnly: positionMode === "BUYSELL",
+    clientOrderId: `${clientOrderId}-close`,
+  };
+  await postRequest({ method: "POST", path: "/uapi/v1/trade/order", body });
+  await pollOrder({ getRequest, symbol, clientOrderId: body.clientOrderId });
+}
+
+export async function runSortinoLiveDeploy({ getRequest, postRequest, now = Date.now }) {
+  if (typeof getRequest !== "function" || typeof postRequest !== "function") {
+    throw new Error("Read-only and allowlisted trading clients are required");
+  }
+  const signal = await runSortinoMonitor({
+    request: getRequest, now, statePath: "/tmp/sortino-live-deploy-last-day.txt",
+  });
+  if (!signal.ok || signal.skipped || !signal.long?.symbol || !signal.short?.symbol) {
+    throw new Error("A fresh completed-daily-candle Sortino portfolio is unavailable");
+  }
+  const symbols = [signal.long.symbol, signal.short.symbol];
+  if (new Set(symbols).size !== 2) throw new Error("Long and short contracts must be distinct");
+
+  const preflight = await runSortinoAccountPreflight({ request: getRequest, symbols });
+  if (preflight.activePositionCount !== 0 || !preflight.positionClosurePermitted) {
+    throw new Error("Open positions exist; ownership is not inferred and no position will be closed");
+  }
+  if (preflight.symbolSettings.some(item => item.activeTriggerCount > 0)) {
+    throw new Error("Active trigger orders exist on a selected contract; none were modified");
+  }
+  await assertNoOpenOrders({ getRequest, symbols });
+
+  await ensureMainFundsTransferred({ getRequest, postRequest, now });
+  const collateral = await waitForFuturesCollateral({ getRequest });
+
+  await configureSortinoAccount({ getRequest, postRequest, symbols });
+  const verified = await runSortinoAccountPreflight({ request: getRequest, symbols });
+  if (verified.activePositionCount !== 0 || !verified.positionClosurePermitted
+      || verified.symbolSettings.some(item => !item.leverageOneX || !item.crossMargin || item.activeTriggerCount > 0)) {
+    throw new Error("Final account settings or position checks failed; no live orders were placed");
+  }
+  await assertNoOpenOrders({ getRequest, symbols });
+
+  const metadata = await fetchMarketMetadata({ getRequest, symbols });
+  const deployable = collateral * (1 - COLLATERAL_RESERVE);
+  const plans = [
+    { symbol: signal.long.symbol, side: "BUY", positionSide: verified.positionMode === "BUYSELL" ? "BOTH" : "LONG", weight: signal.long.inverseVolWeight, label: "long" },
+    { symbol: signal.short.symbol, side: "SELL", positionSide: verified.positionMode === "BUYSELL" ? "BOTH" : "SHORT", weight: signal.short.inverseVolWeight, label: "short" },
+  ].map(item => {
+    const info = metadata[item.symbol];
+    const sized = orderSize({
+      notional: deployable * item.weight, price: info.markPrice,
+      baseStep: info.baseStep, basePrecision: info.basePrecision,
+      minNotional: info.minNotional, minSizeMarket: info.minSizeMarket,
+      maxSizeMarket: info.maxSizeMarket,
+    });
+    return { ...item, size: sized.size, estimatedNotional: sized.notional };
+  });
+
+  const day = new Date(Math.floor(now() / DAY) * DAY).toISOString().slice(0, 10).replaceAll("-", "");
+  const orders = plans.map(plan => makeOrder({
+    symbol: plan.symbol, side: plan.side, positionSide: plan.positionSide,
+    size: plan.size, clientOrderId: `sortino-${day}-${plan.label}`,
+  }));
+
+  const results = await Promise.allSettled(orders.map(body =>
+    postRequest({ method: "POST", path: "/uapi/v1/trade/order", body }),
+  ));
+  const acknowledgements = results.map((result, index) => ({
+    ok: result.status === "fulfilled",
+    symbol: plans[index].symbol,
+    clientOrderId: orders[index].clientOrderId,
+    error: result.status === "rejected" ? result.reason : null,
+  }));
+
+  const settled = await Promise.all(orders.map(async (order, index) => {
+    try {
+      const ack = results[index];
+      if (ack.status === "rejected") {
+        try {
+          const existing = await getOrderByClientId({ getRequest, symbol: order.symbol, clientOrderId: order.clientOrderId });
+          return { order, state: "unknown", record: existing?.data || null };
+        } catch { return { order, state: "failed", record: null }; }
+      }
+      const record = await pollOrder({ getRequest, symbol: order.symbol, clientOrderId: order.clientOrderId });
+      return { order, state: "closed", record };
+    } catch (error) {
+      try {
+        const existing = await getOrderByClientId({ getRequest, symbol: order.symbol, clientOrderId: order.clientOrderId });
+        const record = await cancelOwnOrder({ postRequest, getRequest, symbol: order.symbol, order: existing?.data });
+        return { order, state: "closed", record, error };
+      } catch {
+        return { order, state: "unknown", record: null, error };
+      }
+    }
+  }));
+
+  const complete = settled.every((item, index) =>
+    item.state === "closed" && item.record?.status === "CLOSED"
+    && Number(item.record.filledSize) >= Number(plans[index].size) * (1 - 1e-8),
+  );
+  if (!complete) {
+    for (let index = 0; index < settled.length; index++) {
+      const item = settled[index];
+      const filled = Number(item.record?.filledSize || 0);
+      if (filled > 0) {
+        try {
+          await closeOwnFill({
+            postRequest, getRequest, symbol: plans[index].symbol,
+            positionMode: verified.positionMode, positionSide: plans[index].positionSide,
+            side: plans[index].side, filledSize: item.record.filledSize,
+            clientOrderId: orders[index].clientOrderId,
+          });
+        } catch {
+          throw new Error("A partial live fill could not be automatically flattened; account requires immediate review");
+        }
+      }
+    }
+    throw new Error("Both strategy legs did not fill completely; any confirmed partial fills were flattened");
+  }
+
+  const finalPositions = await getRequest({
+    method: "GET", path: "/uapi/v1/account/positions", query: {}, signed: true,
+  });
+  if (!Array.isArray(finalPositions?.data?.positions)) throw new Error("Final position verification response is invalid");
+  const matching = finalPositions.data.positions.filter(position => symbols.includes(position?.symbol) && Number(position?.netSize) !== 0);
+  if (matching.length !== 2 || symbols.some(symbol => !matching.some(position => position.symbol === symbol))) {
+    throw new Error("Order fills were confirmed but final positions did not reconcile to both strategy legs");
+  }
+
+  return {
+    ok: true, executionMode: "LIVE_SORTINO_PORTFOLIO",
+    signalAsOfUtc: signal.asOfUtc,
+    long: { symbol: plans[0].symbol, side: plans[0].side, inverseVolWeight: plans[0].weight, filled: true },
+    short: { symbol: plans[1].symbol, side: plans[1].side, inverseVolWeight: plans[1].weight, filled: true },
+    leverageOneX: true, crossMargin: true,
+    positionCountVerified: matching.length,
+    botInteractions: 0, privateAccountDataEmitted: false,
+  };
+}
+
+async function main() {
+  const { PIONEX_API_KEY: apiKey, PIONEX_API_SECRET: apiSecret } = process.env;
+  if (!apiKey || !apiSecret) throw new Error("Required Pionex repository secrets are unavailable");
+  const getClient = createPionexClient({ apiKey, apiSecret, minRequestGapMs: 200 });
+  const postClient = createPionexTradingClient({ apiKey, apiSecret, minRequestGapMs: 350 });
+  const report = await runSortinoLiveDeploy({
+    getRequest: getClient.request, postRequest: postClient.request,
+  });
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+}
+
+if (process.argv[1]?.endsWith("sortino-live-deploy.mjs")) {
+  main().catch(error => {
+    process.stderr.write(JSON.stringify({
+      ok: false, executionMode: "LIVE_SORTINO_PORTFOLIO",
+      code: error?.code || "SORTINO_LIVE_DEPLOY_FAILED",
+      status: Number.isInteger(error?.status) ? error.status : null,
+      message: error?.message || "Live Sortino deployment failed",
+      botInteractions: 0, privateAccountDataEmitted: false,
+    }) + "\n");
+    process.exitCode = 1;
+  });
+}
