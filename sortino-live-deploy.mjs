@@ -102,6 +102,28 @@ async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
   return { transferred: true };
 }
 
+export async function loadSignalSnapshot(path, now = Date.now) {
+  try {
+    const snapshot = JSON.parse(await readFile(path, "utf8"));
+    const expectedAsOf = new Date(Math.floor(now() / DAY) * DAY).toISOString();
+    const long = snapshot?.long;
+    const short = snapshot?.short;
+    const validSymbol = value => typeof value === "string" && /^[A-Z0-9]+_USDT_PERP$/.test(value);
+    const validLeg = leg => validSymbol(leg?.symbol)
+      && Number.isFinite(Number(leg?.sortino))
+      && finitePositive(leg?.volatility)
+      && finitePositive(leg?.inverseVolWeight);
+    const weights = Number(long?.inverseVolWeight) + Number(short?.inverseVolWeight);
+    if (snapshot?.asOfUtc !== expectedAsOf || Number(snapshot?.symbolRequestsCompleted) < 100
+        || !validLeg(long) || !validLeg(short) || long.symbol === short.symbol
+        || Math.abs(weights - 1) > 1e-6) return null;
+    return { ok: true, skipped: false, asOfUtc: snapshot.asOfUtc, long, short };
+  } catch (error) {
+    if (error?.code === "ENOENT" || error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
 async function waitForFuturesCollateral({ getRequest }) {
   for (let attempt = 0; attempt < 15; attempt++) {
     const balances = await getRequest({ method: "GET", path: "/uapi/v1/account/balances", query: {}, signed: true });
@@ -212,6 +234,7 @@ export async function runSortinoLiveDeploy({
   statePath = "/tmp/sortino-live-deploy-last-day.txt",
   attemptStatePath = "/tmp/sortino-live-attempted-day.txt",
   successStatePath = "/tmp/sortino-live-deployed-day.txt",
+  signalSnapshotPath = "state/last-sortino-signal.json",
 }) {
   if (typeof getRequest !== "function" || typeof postRequest !== "function") {
     throw new Error("Read-only and allowlisted trading clients are required");
@@ -225,7 +248,7 @@ export async function runSortinoLiveDeploy({
       }
     } catch (error) { if (error?.code !== "ENOENT") throw error; }
   }
-  const signal = await runSortinoMonitor({
+  const signal = await loadSignalSnapshot(signalSnapshotPath, now) || await runSortinoMonitor({
     request: getRequest, now, statePath,
   });
   if (!signal.ok || signal.skipped || !signal.long?.symbol || !signal.short?.symbol) {
