@@ -15,6 +15,8 @@ const DEFAULT_HEADERS = Object.freeze({
   Referer: "https://www.pionex.com/",
 });
 
+const ALLOWED_DELETE_PATHS = new Set(["/uapi/v1/trade/order"]);
+
 export function buildSignedPost(path, body, apiSecret, timestamp) {
   if (typeof path !== "string" || !ALLOWED_POST_PATHS.has(path)) {
     throw new Error("Pionex trading client does not permit this POST endpoint");
@@ -49,9 +51,9 @@ export function createPionexTradingClient({
   let lastRequestAt = 0;
 
   async function request({ method = "POST", path, body } = {}) {
-    if (method !== "POST" || !ALLOWED_POST_PATHS.has(path)) {
-      throw new Error("Trading client permits only explicitly allowlisted Pionex POST endpoints");
-    }
+    const allowed = method === "POST" ? ALLOWED_POST_PATHS.has(path)
+      : method === "DELETE" ? ALLOWED_DELETE_PATHS.has(path) : false;
+    if (!allowed) throw new Error("Trading client permits only explicitly allowlisted Pionex POST/DELETE endpoints");
     if (!apiKey || !apiSecret) throw new Error("PIONEX_API_KEY and PIONEX_API_SECRET are required");
     const elapsed = now() - lastRequestAt;
     if (elapsed < minRequestGapMs) {
@@ -59,11 +61,14 @@ export function createPionexTradingClient({
     }
     lastRequestAt = now();
     const timestamp = now();
-    const { queryString, bodyText, signature } = buildSignedPost(path, body, apiSecret, timestamp);
+    const bodyText = JSON.stringify(body);
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Pionex request body must be a JSON object");
+    const queryString = `?timestamp=${timestamp}`;
+    const signature = createHmac("sha256", apiSecret).update(`${method}${path}${queryString}${bodyText}`).digest("hex");
     let response;
     try {
       response = await fetchImpl(`${API_BASE_URL}${path}${queryString}`, {
-        method: "POST",
+        method,
         headers: { ...DEFAULT_HEADERS, "PIONEX-KEY": apiKey, "PIONEX-SIGNATURE": signature },
         body: bodyText,
         signal: AbortSignal.timeout(timeoutMs),
