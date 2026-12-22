@@ -87,7 +87,7 @@ export function buildLimitPrice(info, side, slippage = 0.001) {
   }
   const cap = finitePositive(info.maxImpactLimit) ? Math.min(slippage, Number(info.maxImpactLimit)) : slippage;
   const raw = mark * (side === "BUY" ? 1 + cap : 1 - cap);
-  const units = side === "BUY" ? Math.ceil(raw / step) : Math.floor(raw / step);
+  const units = side === "BUY" ? Math.ceil(raw / step - 1e-10) : Math.floor(raw / step + 1e-10);
   return (units * step).toFixed(precision);
 }
 
