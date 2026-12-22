@@ -4,6 +4,7 @@ import { createPionexTradingClient } from "./pionex-trading-api.mjs";
 const LEVERAGE_PATH = "/uapi/v1/account/leverage";
 const MARGIN_PATH = "/uapi/v1/trade/isolatedMode";
 const CONTRACT = /^[A-Z0-9]+_USDT_PERP$/;
+export const DEFAULT_LEVERAGE = 5;
 
 function requireResult(payload, label) {
   if (!payload || payload.result !== true || !payload.data || typeof payload.data !== "object") {
@@ -19,10 +20,11 @@ function readLeverage(payload, symbol, label) {
   return row?.leverage;
 }
 
-export async function configureSortinoAccount({ getRequest, postRequest, symbols }) {
+export async function configureSortinoAccount({ getRequest, postRequest, symbols, leverage = DEFAULT_LEVERAGE }) {
   if (typeof getRequest !== "function" || typeof postRequest !== "function") {
     throw new Error("Separate read-only GET and allowlisted POST request functions are required");
   }
+  if (!Number.isInteger(leverage) || leverage < 1 || leverage > 125) throw new Error("Leverage must be an integer from 1 to 125");
   if (!Array.isArray(symbols) || symbols.length !== 2 || new Set(symbols).size !== 2
       || symbols.some(symbol => typeof symbol !== "string" || !CONTRACT.test(symbol))) {
     throw new Error("Exactly two distinct USDT perpetual symbols are required");
@@ -50,8 +52,8 @@ export async function configureSortinoAccount({ getRequest, postRequest, symbols
     const { symbol, leverage, marginMode } = item;
     let leverageChanged = false;
     let marginChanged = false;
-    if (Number(leverage) !== 1) {
-      await postRequest({ method: "POST", path: LEVERAGE_PATH, body: { symbol, leverage: "1" } });
+    if (Number(leverage) !== DEFAULT_LEVERAGE) {
+      await postRequest({ method: "POST", path: LEVERAGE_PATH, body: { symbol, leverage: String(DEFAULT_LEVERAGE) } });
       leverageChanged = true;
     }
     if (marginMode !== "CROSS") {
@@ -65,10 +67,10 @@ export async function configureSortinoAccount({ getRequest, postRequest, symbols
     ]);
     const verifiedLeverage = readLeverage(levAfter, symbol, "leverage verification");
     const verifiedMargin = requireResult(marginAfter, "margin verification").isolatedMode;
-    if (Number(verifiedLeverage) !== 1 || verifiedMargin !== "CROSS") {
-      throw new Error("Pionex did not confirm 1x cross-margin settings; trading must remain disabled");
+    if (Number(verifiedLeverage) !== DEFAULT_LEVERAGE || verifiedMargin !== "CROSS") {
+      throw new Error(`Pionex did not confirm ${DEFAULT_LEVERAGE}x cross-margin settings; trading must remain disabled`);
     }
-    configured.push({ symbol, leverageOneX: true, crossMargin: true, leverageChanged, marginChanged });
+    configured.push({ symbol, leverage: DEFAULT_LEVERAGE, leverageFiveX: true, crossMargin: true, leverageChanged, marginChanged });
   }
   return { ok: true, executionMode: "ACCOUNT_SETTINGS_ONLY", exchangeOrdersPlaced: 0, botInteractions: 0, configured };
 }
