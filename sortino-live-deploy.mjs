@@ -223,7 +223,7 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
     for (const shortCandidate of shortCandidates) {
       if (!shortCandidate || longCandidate.symbol === shortCandidate.symbol) continue;
       const shortBase = metadata[shortCandidate.symbol];
-      if (!shortBase || grossNotional < Number(longBase.minNotional) + Number(shortBase.minNotional)) continue;
+      if (!shortBase) continue;
       const longInfo = longBase;
       const shortInfo = shortBase;
       if (!finitePositive(longInfo.markPrice) || !finitePositive(shortInfo.markPrice)) continue;
