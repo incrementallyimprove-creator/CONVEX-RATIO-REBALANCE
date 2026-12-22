@@ -1,3 +1,4 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { runSortinoMonitor } from "./sortino-monitor.mjs";
 import { runSortinoAccountPreflight } from "./sortino-account-preflight.mjs";
 import { configureSortinoAccount } from "./sortino-account-configure.mjs";
@@ -190,9 +191,23 @@ async function closeOwnFill({ postRequest, getRequest, symbol, positionMode, pos
   await pollOrder({ getRequest, symbol, clientOrderId: body.clientOrderId });
 }
 
-export async function runSortinoLiveDeploy({ getRequest, postRequest, now = Date.now, statePath = "/tmp/sortino-live-deploy-last-day.txt" }) {
+export async function runSortinoLiveDeploy({
+  getRequest, postRequest, now = Date.now,
+  statePath = "/tmp/sortino-live-deploy-last-day.txt",
+  attemptStatePath = "/tmp/sortino-live-attempted-day.txt",
+  successStatePath = "/tmp/sortino-live-deployed-day.txt",
+}) {
   if (typeof getRequest !== "function" || typeof postRequest !== "function") {
     throw new Error("Read-only and allowlisted trading clients are required");
+  }
+  const dayStart = Math.floor(now() / DAY) * DAY;
+  const dayKey = new Date(dayStart).toISOString().slice(0, 10);
+  for (const path of [successStatePath, attemptStatePath]) {
+    try {
+      if ((await readFile(path, "utf8")).trim() === dayKey) {
+        return { ok: true, skipped: true, executionMode: "LIVE_SORTINO_PORTFOLIO", reason: "UTC_DAY_ALREADY_DEPLOYED_OR_ATTEMPTED", botInteractions: 0 };
+      }
+    } catch (error) { if (error?.code !== "ENOENT") throw error; }
   }
   const signal = await runSortinoMonitor({
     request: getRequest, now, statePath,
@@ -245,6 +260,8 @@ export async function runSortinoLiveDeploy({ getRequest, postRequest, now = Date
     size: plan.size, clientOrderId: `sortino-${day}-${plan.label}`,
   }));
 
+  await mkdir(new URL(".", `file://${attemptStatePath.startsWith("/") ? "" : "/"}${attemptStatePath}`).pathname, { recursive: true }).catch(() => {});
+  await writeFile(attemptStatePath, dayKey + "\\n", "utf8");
   const results = await Promise.allSettled(orders.map(body =>
     postRequest({ method: "POST", path: "/uapi/v1/trade/order", body }),
   ));
@@ -310,8 +327,10 @@ export async function runSortinoLiveDeploy({ getRequest, postRequest, now = Date
     throw new Error("Order fills were confirmed but final positions did not reconcile to both strategy legs");
   }
 
+  await mkdir(successStatePath.slice(0, successStatePath.lastIndexOf("/")) || ".", { recursive: true });
+  await writeFile(successStatePath, dayKey + "\\n", "utf8");
   return {
-    ok: true, executionMode: "LIVE_SORTINO_PORTFOLIO",
+    ok: true, skipped: false, executionMode: "LIVE_SORTINO_PORTFOLIO",
     signalAsOfUtc: signal.asOfUtc,
     long: { symbol: plans[0].symbol, side: plans[0].side, inverseVolWeight: plans[0].weight, filled: true },
     short: { symbol: plans[1].symbol, side: plans[1].side, inverseVolWeight: plans[1].weight, filled: true },
