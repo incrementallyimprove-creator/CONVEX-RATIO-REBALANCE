@@ -173,7 +173,7 @@ async function waitForFuturesCollateral({ getRequest }) {
   throw new Error("No available USDT collateral was confirmed in the Futures account");
 }
 
-async async function fetchMarketMetadata({ getRequest }) {
+async function fetchMarketMetadata({ getRequest }) {
   const [symbolsResponse, indexesResponse] = await Promise.all([
     getRequest({
       method: "GET", path: "/api/v1/common/symbols",
