@@ -11,7 +11,7 @@ const settings=await runSortinoAccountPreflight({request:async({path,query})=>{
  if(path==="/uapi/v1/account/positions")return fixtures[path];
  if(path==="/uapi/v1/account/positionMode")return fixtures[path];
  if(path==="/uapi/v1/account/detail"||path==="/uapi/v1/account/balances")return fixtures[path];
- if(path==="/uapi/v1/account/leverage")return{result:true,data:{leverage:1}};
+ if(path==="/uapi/v1/account/leverage")return{result:true,data:{leverages:[{symbol:query?.symbol,leverage:"1"}]}};
  if(path==="/uapi/v1/trade/isolatedMode")return{result:true,data:{isolatedMode:"CROSS"}};
  throw new Error("Unexpected endpoint");
 },symbols:["HPEX_USDT_PERP","UP_USDT_PERP"]});
