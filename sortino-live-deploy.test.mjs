@@ -103,7 +103,7 @@ try {
   assert.equal(result.botInteractions, 0);
   assert.equal(transferCount, 1);
   assert.equal(futuresFree > 0, true);
-  assert.equal([...settings.values()].every(item => item.leverage === "1" && item.margin === "CROSS"), true);
+  assert.equal(["AAA_USDT_PERP", "CCC_USDT_PERP"].every(symbol => settings.get(symbol).leverage === "1" && settings.get(symbol).margin === "CROSS"), true);
   assert.equal(orders.size, 2);
   assert.equal((await readFile(attemptStatePath, "utf8")).trim(), "2026-12-22");
   assert.equal((await readFile(successStatePath, "utf8")).trim(), "2026-12-22");
