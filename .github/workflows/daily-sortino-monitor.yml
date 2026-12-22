@@ -1,0 +1,59 @@
+name: Pionex daily Sortino monitor — READ ONLY
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pionex-daily-sortino-monitor
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Configure Git for SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Run tests and syntax checks
+        run: |
+          node combo-discovery.test.mjs
+          node pionex-frontend-trace.test.mjs
+          node sortino-strategy.test.mjs
+          node sortino-monitor.test.mjs
+          node --check pionex-api.mjs
+          node --check sortino-strategy.mjs
+          node --check sortino-monitor.mjs
+      - name: Calculate latest completed daily Sortino portfolio
+        run: node sortino-monitor.mjs | tee sortino-monitor-report.json
+      - name: Persist processed UTC daily-close marker
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- state/last-sortino-utc-day.txt; then
+            echo "No new UTC daily close was processed."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/last-sortino-utc-day.txt
+            git commit -m "Record processed daily Sortino close"
+            git push origin main
+          fi
+      - name: Publish read-only report
+        if: always()
+        run: |
+          {
+            echo "## Pionex daily Sortino monitor — READ ONLY"
+            echo
+            if [ -f sortino-monitor-report.json ]; then cat sortino-monitor-report.json
+            else echo "No report was produced; inspect the preceding step."
+            fi
+            echo
+            echo "Public market data only. No account data or order mutations are accessed."
+          } >> "$GITHUB_STEP_SUMMARY"
