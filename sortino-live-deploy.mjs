@@ -170,7 +170,7 @@ async function fetchMarketMetadata({ getRequest }) {
   if (!Array.isArray(rows)) throw new Error("Invalid perpetual-universe market metadata response");
   const result = {};
   for (const info of rows) {
-    if (typeof info?.symbol !== "string" || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
+    if (typeof info?.symbol !== "string" || !CONTRACT.test(info.symbol) || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
         || !finitePositive(info.baseStep) || !finitePositive(info.minNotional)
         || !finitePositive(info.minSizeMarket) || !Number.isInteger(info.basePrecision)) continue;
     result[info.symbol] = info;
