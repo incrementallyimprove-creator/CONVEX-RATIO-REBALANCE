@@ -36,7 +36,7 @@ jobs:
       - name: Persist processed UTC daily-close marker
         run: |
           set -euo pipefail
-          if git diff --quiet -- state/last-sortino-utc-day.txt; then
+          if [ -z "$(git status --porcelain -- state/last-sortino-utc-day.txt)" ]; then
             echo "No new UTC daily close was processed."
           else
             git config user.name "github-actions[bot]"
