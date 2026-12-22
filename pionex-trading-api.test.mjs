@@ -16,7 +16,7 @@ const client = createPionexTradingClient({
   apiKey: "test-key", apiSecret: "test-secret", now: () => 1234567890, minRequestGapMs: 0,
   fetchImpl: async (url, init) => {
     call = { url, init };
-    return { ok: true, status: 200, json: async () => ({ result: true, data: { symbol: "BTC_USDT_PERP", leverage: "1" } }) };
+    return { ok: true, status: 200, json: async () => ({ result: init.method === "DELETE" ? false : true, data: { symbol: "BTC_USDT_PERP", leverage: "1" } }) };
   },
 });
 const result = await client.request({ method: "POST", path: "/uapi/v1/account/leverage", body });
@@ -26,5 +26,5 @@ assert.equal(call.init.method, "POST");
 assert.equal(call.init.body, JSON.stringify(body));
 assert.equal(call.init.headers["PIONEX-KEY"], "test-key");
 assert.equal(call.init.headers["PIONEX-SIGNATURE"], signed.signature);
-await assert.rejects(client.request({ method: "DELETE", path: "/uapi/v1/trade/order", body }), /allowlisted/);
+await assert.rejects(client.request({ method: "DELETE", path: "/uapi/v1/trade/order", body }), /did not report result=true/);
 console.log("Pionex trading API tests passed");
