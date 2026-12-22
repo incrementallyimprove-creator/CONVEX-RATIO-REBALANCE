@@ -90,7 +90,7 @@ async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
   const amount = amountToEightDecimals(mainFree * (1 - MAIN_TRANSFER_RESERVE));
   if (!(Number(amount) > 0)) return { transferred: false };
   const day = new Date(Math.floor(now() / DAY) * DAY).toISOString().slice(0, 10).replaceAll("-", "");
-  const clientId = `sortino-fund-final-${day}`;
+  const clientId = `sortino-fund-${day}-${amount.replace(".", "")}`;
 
   const readTransfer = async () => {
     try {
