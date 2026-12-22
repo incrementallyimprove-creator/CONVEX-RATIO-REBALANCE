@@ -65,7 +65,7 @@ async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
       const record = response?.data;
       return record && typeof record === "object" && Object.keys(record).length > 0 ? record : null;
     } catch (error) {
-      if (error?.status === 404 || ["NOT_FOUND", "TRANSFER_NOT_FOUND", "RECORD_NOT_FOUND", "API_RESULT_FALSE", "PARAMETER_ERROR"].includes(error?.code)) return null;
+      if (error?.status === 404 || ["NOT_FOUND", "TRANSFER_NOT_FOUND", "RECORD_NOT_FOUND", "TAPI_NO_TRANSFER_RECORD", "API_RESULT_FALSE", "PARAMETER_ERROR"].includes(error?.code)) return null;
       throw error;
     }
   };
