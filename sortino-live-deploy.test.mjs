@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { orderSize, runSortinoLiveDeploy } from "./sortino-live-deploy.mjs";
@@ -105,7 +105,8 @@ try {
   assert.equal(futuresFree > 0, true);
   assert.equal([...settings.values()].every(item => item.leverage === "1" && item.margin === "CROSS"), true);
   assert.equal(orders.size, 2);
-  assert.equal((await import("node:fs/promises")).readFile ? true : false, true);
+  assert.equal((await readFile(attemptStatePath, "utf8")).trim(), "2026-12-22");
+  assert.equal((await readFile(successStatePath, "utf8")).trim(), "2026-12-22");
   const skipped = await runSortinoLiveDeploy({ getRequest: async () => { throw new Error("must skip before API reads"); }, postRequest: async () => { throw new Error("must skip before API writes"); }, now, statePath, attemptStatePath, successStatePath });
   assert.equal(skipped.skipped, true);
 } finally {
