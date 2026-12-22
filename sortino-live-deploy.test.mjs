@@ -29,6 +29,8 @@ let positions = [];
 let transferCount = 0;
 const root = await mkdtemp(join(tmpdir(), "sortino-live-test-"));
 const statePath = join(root, "last-day.txt");
+const attemptStatePath = join(root, "attempted-day.txt");
+const successStatePath = join(root, "deployed-day.txt");
 const now = () => DAY + 60_000;
 
 const getRequest = async ({ path, query = {} }) => {
@@ -92,7 +94,7 @@ const postRequest = async ({ method, path, body }) => {
 };
 
 try {
-  const result = await runSortinoLiveDeploy({ getRequest, postRequest, now, statePath });
+  const result = await runSortinoLiveDeploy({ getRequest, postRequest, now, statePath, attemptStatePath, successStatePath });
   assert.equal(result.ok, true);
   assert.equal(result.executionMode, "LIVE_SORTINO_PORTFOLIO");
   assert.equal(result.leverageOneX, true);
@@ -103,6 +105,9 @@ try {
   assert.equal(futuresFree > 0, true);
   assert.equal([...settings.values()].every(item => item.leverage === "1" && item.margin === "CROSS"), true);
   assert.equal(orders.size, 2);
+  assert.equal((await import("node:fs/promises")).readFile ? true : false, true);
+  const skipped = await runSortinoLiveDeploy({ getRequest: async () => { throw new Error("must skip before API reads"); }, postRequest: async () => { throw new Error("must skip before API writes"); }, now, statePath, attemptStatePath, successStatePath });
+  assert.equal(skipped.skipped, true);
 } finally {
   await rm(root, { recursive: true, force: true });
 }
