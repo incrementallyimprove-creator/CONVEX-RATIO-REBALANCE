@@ -26,7 +26,7 @@ function amountToEightDecimals(value) {
   return `${units / 100_000_000n}.${String(units % 100_000_000n).padStart(8, "0")}`;
 }
 
-export function orderSize({ symbol, notional, price, baseStep, basePrecision, minNotional, minSizeMarket, maxSizeMarket }) {
+export function orderSize({ symbol, notional, price, baseStep, basePrecision, minNotional, minSize, minSizeMarket, maxSize, maxSizeMarket }) {
   const step = Number(baseStep);
   if (!finitePositive(notional) || !finitePositive(price) || !finitePositive(step)
       || !Number.isInteger(basePrecision) || basePrecision < 0 || basePrecision > 12) {
@@ -63,11 +63,23 @@ export function allocateNotionals({ grossNotional, longWeight, shortWeight, long
   };
 }
 
-function requiredMarketNotional(info) {
-  const price = Number(info.markPrice);
+function requiredLimitNotional(info, price) {
   const step = Number(info.baseStep);
-  const minimum = Math.max(Number(info.minNotional), Number(info.minSizeMarket) * price);
+  const minimum = Math.max(Number(info.minNotional), Number(info.minSizeLimit) * price);
   return minimum + step * price;
+}
+
+export function buildLimitPrice(info, side, slippage = 0.001) {
+  const mark = Number(info.markPrice);
+  const step = Number(info.quoteStep);
+  const precision = Number(info.quotePrecision);
+  if (!finitePositive(mark) || !finitePositive(step) || !Number.isInteger(precision)) {
+    throw new Error("Selected contract is missing valid limit-price precision metadata");
+  }
+  const cap = finitePositive(info.maxImpactLimit) ? Math.min(slippage, Number(info.maxImpactLimit)) : slippage;
+  const raw = mark * (side === "BUY" ? 1 + cap : 1 - cap);
+  const units = side === "BUY" ? Math.ceil(raw / step) : Math.floor(raw / step);
+  return (units * step).toFixed(precision);
 }
 
 async function ensureMainFundsTransferred({ getRequest, postRequest, now }) {
@@ -180,7 +192,8 @@ async function fetchMarketMetadata({ getRequest }) {
     if (typeof info?.symbol !== "string" || !/^[A-Z0-9]+_USDT_PERP$/.test(info.symbol)
         || info.status !== "TRADING" || info.quoteCurrency !== "USDT"
         || !finitePositive(info.baseStep) || !finitePositive(info.minNotional)
-        || !finitePositive(info.minSizeMarket) || !Number.isInteger(info.basePrecision)) continue;
+        || !finitePositive(info.minSizeLimit) || !finitePositive(info.quoteStep)
+        || !Number.isInteger(info.quotePrecision) || !Number.isInteger(info.basePrecision)) continue;
     const index = indexBySymbol.get(info.symbol);
     if (!finitePositive(index?.markPrice) || !Number.isFinite(Number(index?.updateTime))
         || Date.now() - Number(index.updateTime) > 60_000) continue;
@@ -204,8 +217,10 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
       const longInfo = longBase;
       const shortInfo = shortBase;
       if (!finitePositive(longInfo.markPrice) || !finitePositive(shortInfo.markPrice)) continue;
-      const longMinimum = requiredMarketNotional(longInfo);
-      const shortMinimum = requiredMarketNotional(shortInfo);
+      const longPrice = buildLimitPrice(longInfo, "BUY");
+      const shortPrice = buildLimitPrice(shortInfo, "SELL");
+      const longMinimum = requiredLimitNotional(longInfo, Number(longPrice));
+      const shortMinimum = requiredLimitNotional(shortInfo, Number(shortPrice));
       const combinedMinimum = longMinimum + shortMinimum;
       if (!cheapestPair || combinedMinimum < cheapestPair.combinedMinimum) {
         cheapestPair = { long: longCandidate.symbol, short: shortCandidate.symbol, combinedMinimum };
@@ -223,19 +238,19 @@ export function chooseAffordablePair({ signal, metadata, grossNotional, position
         });
         const longSize = orderSize({
           symbol: longCandidate.symbol, notional: allocations.longNotional,
-          price: longInfo.markPrice, baseStep: longInfo.baseStep,
+          price: Number(longPrice), baseStep: longInfo.baseStep,
           basePrecision: longInfo.basePrecision, minNotional: longInfo.minNotional,
-          minSizeMarket: longInfo.minSizeMarket, maxSizeMarket: longInfo.maxSizeMarket,
+          minSize: longInfo.minSizeLimit, maxSize: longInfo.maxSizeLimit,
         });
         const shortSize = orderSize({
           symbol: shortCandidate.symbol, notional: allocations.shortNotional,
-          price: shortInfo.markPrice, baseStep: shortInfo.baseStep,
+          price: Number(shortPrice), baseStep: shortInfo.baseStep,
           basePrecision: shortInfo.basePrecision, minNotional: shortInfo.minNotional,
-          minSizeMarket: shortInfo.minSizeMarket, maxSizeMarket: shortInfo.maxSizeMarket,
+          minSize: shortInfo.minSizeLimit, maxSize: shortInfo.maxSizeLimit,
         });
         const plans = [
-          { symbol: longCandidate.symbol, side: "BUY", positionSide: positionMode === "BUYSELL" ? "BOTH" : "LONG", weight: weightLong, targetNotional: allocations.longNotional, size: longSize.size, estimatedNotional: longSize.notional, label: "long", sortino: longCandidate.sortino },
-          { symbol: shortCandidate.symbol, side: "SELL", positionSide: positionMode === "BUYSELL" ? "BOTH" : "SHORT", weight: weightShort, targetNotional: allocations.shortNotional, size: shortSize.size, estimatedNotional: shortSize.notional, label: "short", sortino: shortCandidate.sortino },
+          { symbol: longCandidate.symbol, side: "BUY", positionSide: positionMode === "BUYSELL" ? "BOTH" : "LONG", type: "FOK", price: longPrice, marketInfo: longInfo, weight: weightLong, targetNotional: allocations.longNotional, size: longSize.size, estimatedNotional: longSize.notional, label: "long", sortino: longCandidate.sortino },
+          { symbol: shortCandidate.symbol, side: "SELL", positionSide: positionMode === "BUYSELL" ? "BOTH" : "SHORT", type: "FOK", price: shortPrice, marketInfo: shortInfo, weight: weightShort, targetNotional: allocations.shortNotional, size: shortSize.size, estimatedNotional: shortSize.notional, label: "short", sortino: shortCandidate.sortino },
         ];
         const actualGross = plans.reduce((sum, item) => sum + item.estimatedNotional, 0);
         for (const plan of plans) plan.allocatedWeight = plan.estimatedNotional / actualGross;
