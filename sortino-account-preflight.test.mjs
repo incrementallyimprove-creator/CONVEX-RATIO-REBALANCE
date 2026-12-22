@@ -10,13 +10,13 @@ const settings=await runSortinoAccountPreflight({request:async({path,query})=>{
  settingsCalls.push({path,query});
  if(path==="/uapi/v1/account/positions")return fixtures[path];
  if(path==="/uapi/v1/account/positionMode")return fixtures[path];
- if(path==="/uapi/v1/account/detail"||path==="/uapi/v1/account/balances"||path==="/uapi/v1/trade/allTriggers")return fixtures[path];
+ if(path==="/uapi/v1/account/detail"||path==="/uapi/v1/account/balances")return fixtures[path];
  if(path==="/uapi/v1/account/leverage")return{result:true,data:{leverages:[{symbol:query?.symbol,leverage:"1"}]}};
  if(path==="/uapi/v1/trade/isolatedMode")return{result:true,data:{isolatedMode:"CROSS"}};
  if(path==="/uapi/v1/trade/allTriggers")return{result:true,data:{triggers:[],nextPageCursor:""}};
  throw new Error("Unexpected endpoint");
 },symbols:["HPEX_USDT_PERP","UP_USDT_PERP"]});
-assert.deepEqual(settings.symbolSettings,[{symbol:"HPEX_USDT_PERP",leverageOneX:true,crossMargin:true,marginModeRecognized:true,marginModeValue:"CROSS",leverageFieldType:"string"},{symbol:"UP_USDT_PERP",leverageOneX:true,crossMargin:true,marginModeRecognized:true,marginModeValue:"CROSS",leverageFieldType:"string"}]);
+assert.deepEqual(settings.symbolSettings,[{symbol:"HPEX_USDT_PERP",leverageOneX:true,crossMargin:true,marginModeRecognized:true,activeTriggerCount:0,triggerSummary:[]},{symbol:"UP_USDT_PERP",leverageOneX:true,crossMargin:true,marginModeRecognized:true,activeTriggerCount:0,triggerSummary:[]}]);
 assert.equal(settingsCalls.length,12);assert.deepEqual(settings.symbolSettings.map(x=>x.activeTriggerCount),[0,0]);
 const open=await runSortinoAccountPreflight({request:async({path})=>{if(path==="/uapi/v1/account/positions")return{result:true,data:{positions:[{positionId:"PRIVATE",symbol:"AAA_USDT_PERP",positionSide:"LONG",netSize:"0.01",unrealizedPnL:"123.45"}]}};if(path==="/uapi/v1/account/positionMode")return{result:true,data:{positionMode:"OPENCLOSE"}};if(path==="/uapi/v1/account/detail"||path==="/uapi/v1/account/balances")return{result:true,data:{balances:[]}};throw new Error("Bot endpoints must not be called");}});
 assert.equal(open.activePositionCount,1);assert.equal(open.botInteractions,0);assert.equal(open.positionOwnershipInspected,false);assert.equal(open.manualPositionClosureRequired,true);assert.equal(open.positionClosurePermitted,false);assert.equal(open.availableUsdtPositive,false);
