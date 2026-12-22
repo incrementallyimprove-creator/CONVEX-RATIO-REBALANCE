@@ -32,9 +32,10 @@ export function buildSignedGet(path, query, apiSecret, timestamp) {
   const params = new URLSearchParams(asQueryString(query));
   params.set("timestamp", String(timestamp));
   const sorted = [...params.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const signatureQuery = sorted.map(([key, value]) => `${key}=${value}`).join("&");
   const queryString = `?${new URLSearchParams(sorted).toString()}`;
   const signature = createHmac("sha256", apiSecret)
-    .update(`GET${path}${queryString}`)
+    .update(`GET${path}?${signatureQuery}`)
     .digest("hex");
 
   return { queryString, signature };
