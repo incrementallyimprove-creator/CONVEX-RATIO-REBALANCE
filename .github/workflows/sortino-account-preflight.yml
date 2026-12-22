@@ -7,6 +7,7 @@ on:
     paths:
       - ".sortino-account-preflight-trigger"
       - "sortino-account-preflight.mjs"
+      - "pionex-api.mjs"
       - "sortino-account-preflight.test.mjs"
       - ".github/workflows/sortino-account-preflight.yml"
 
