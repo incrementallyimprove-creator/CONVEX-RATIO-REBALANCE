@@ -30,6 +30,7 @@ assert.equal(result.executionMode, "ACCOUNT_SETTINGS_ONLY");
 assert.equal(result.exchangeOrdersPlaced, 0);
 assert.deepEqual(posts, [
   { path: "/uapi/v1/account/leverage", body: { symbol: "AAA_USDT_PERP", leverage: "5" } },
+  { path: "/uapi/v1/account/leverage", body: { symbol: "BBB_USDT_PERP", leverage: "5" } },
   { path: "/uapi/v1/trade/isolatedMode", body: { symbol: "BBB_USDT_PERP", isolatedMode: "CROSS" } },
 ]);
 assert.equal(settings.get("AAA_USDT_PERP").leverage, "5");
