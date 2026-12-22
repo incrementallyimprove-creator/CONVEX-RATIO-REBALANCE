@@ -24,7 +24,7 @@ function amountToEightDecimals(value) {
   return `${units / 100_000_000n}.${String(units % 100_000_000n).padStart(8, "0")}`;
 }
 
-function orderSize({ notional, price, baseStep, basePrecision, minNotional, minSizeMarket, maxSizeMarket }) {
+export function orderSize({ notional, price, baseStep, basePrecision, minNotional, minSizeMarket, maxSizeMarket }) {
   const step = Number(baseStep);
   if (!finitePositive(notional) || !finitePositive(price) || !finitePositive(step)
       || !Number.isInteger(basePrecision) || basePrecision < 0 || basePrecision > 12) {
@@ -190,12 +190,12 @@ async function closeOwnFill({ postRequest, getRequest, symbol, positionMode, pos
   await pollOrder({ getRequest, symbol, clientOrderId: body.clientOrderId });
 }
 
-export async function runSortinoLiveDeploy({ getRequest, postRequest, now = Date.now }) {
+export async function runSortinoLiveDeploy({ getRequest, postRequest, now = Date.now, statePath = "/tmp/sortino-live-deploy-last-day.txt" }) {
   if (typeof getRequest !== "function" || typeof postRequest !== "function") {
     throw new Error("Read-only and allowlisted trading clients are required");
   }
   const signal = await runSortinoMonitor({
-    request: getRequest, now, statePath: "/tmp/sortino-live-deploy-last-day.txt",
+    request: getRequest, now, statePath,
   });
   if (!signal.ok || signal.skipped || !signal.long?.symbol || !signal.short?.symbol) {
     throw new Error("A fresh completed-daily-candle Sortino portfolio is unavailable");
