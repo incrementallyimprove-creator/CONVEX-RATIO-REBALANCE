@@ -49,11 +49,10 @@ function parsePositions(rows) {
 export async function runSortinoAccountPreflight({ request }) {
   if (typeof request !== "function") throw new Error("GET-only Pionex request function required");
 
-  const [positionsPayload, modePayload, botOrders] = await Promise.all([
-    request({ method: "GET", path: ENDPOINTS.positions, query: {}, signed: true }),
-    request({ method: "GET", path: ENDPOINTS.positionMode, query: {}, signed: true }),
-    fetchAllRunningOrders(request),
-  ]);
+  // Keep signed private calls sequential; the shared client enforces a request gap.
+  const positionsPayload = await request({ method: "GET", path: ENDPOINTS.positions, query: {}, signed: true });
+  const modePayload = await request({ method: "GET", path: ENDPOINTS.positionMode, query: {}, signed: true });
+  const botOrders = await fetchAllRunningOrders(request);
 
   const positions = parsePositions(requireRows(positionsPayload, "positions", "positions"));
   const mode = modePayload?.data?.positionMode;
