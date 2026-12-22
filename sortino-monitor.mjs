@@ -4,6 +4,18 @@ import { buildDailySortinoPortfolio } from "./sortino-strategy.mjs";
 const DAY = 86_400_000;
 const STATE = "state/last-sortino-utc-day.txt";
 const utcStart = (n) => Math.floor(n / DAY) * DAY;
+async function requestWithRetry(request, args) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try { return await request(args); }
+    catch (error) {
+      const retryable = error?.status === 429 || (Number(error?.status) >= 500 && Number(error?.status) <= 599)
+        || error?.code === "NETWORK_ERROR" || error?.code === "REQUEST_TIMEOUT";
+      if (!retryable || attempt === 3) throw error;
+      await new Promise(resolve => setTimeout(resolve, 1500 * (2 ** attempt)));
+    }
+  }
+  throw new Error("Unreachable retry state");
+}
 const eligible = (r) => r && r.status === "TRADING" && r.quoteCurrency === "USDT"
   && (r.type === "PERP" || r.contractType === "PERPETUAL")
   && typeof r.symbol === "string" && r.symbol.endsWith("_USDT_PERP");
@@ -17,14 +29,14 @@ export async function runSortinoMonitor({ request, now = Date.now, statePath = S
   catch (e) { if (e.code !== "ENOENT") throw e; }
   if (last === asOfUtc) return { ok: true, skipped: true, asOfUtc };
 
-  const response = await request({ method: "GET", path: "/api/v1/common/symbols", query: { type: "PERP", status: "TRADING" }, signed: false });
+  const response = await requestWithRetry(request, { method: "GET", path: "/api/v1/common/symbols", query: { type: "PERP", status: "TRADING" }, signed: false });
   if (!Array.isArray(response?.data?.symbols)) throw new Error("Invalid symbols response");
   const symbols = response.data.symbols.filter(eligible);
   if (symbols.length < 2 || new Set(symbols.map(x => x.symbol)).size !== symbols.length) throw new Error("Invalid or duplicate eligible universe");
 
   const candlesBySymbol = {};
   for (const { symbol } of symbols) {
-    const data = await request({ method: "GET", path: "/api/v1/market/klines", query: { symbol, interval: "1D", endTime: asOf - 1, limit: 8 }, signed: false });
+    const data = await requestWithRetry(request, { method: "GET", path: "/api/v1/market/klines", query: { symbol, interval: "1D", endTime: asOf - 1, limit: 8 }, signed: false });
     if (!Array.isArray(data?.data?.klines)) throw new Error("Invalid daily kline response");
     candlesBySymbol[symbol] = data.data.klines;
   }
@@ -43,7 +55,7 @@ export async function runSortinoMonitor({ request, now = Date.now, statePath = S
   return report;
 }
 async function main() {
-  const client = createPionexClient({ minRequestGapMs: 250 });
+  const client = createPionexClient({ minRequestGapMs: 600 });
   const report = await runSortinoMonitor({ request: client.request });
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
