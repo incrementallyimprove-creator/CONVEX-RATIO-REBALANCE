@@ -27,8 +27,13 @@ export async function runSortinoAccountPreflight({request,symbols=[]}){
    request({method:"GET",path:"/uapi/v1/account/leverage",query:{symbol},signed:true}),
    request({method:"GET",path:"/uapi/v1/trade/isolatedMode",query:{symbol},signed:true}),
   ]);
-  if(typeof lev?.data?.leverage!=="string"||!["CROSS","ISOLATED"].includes(margin?.data?.isolatedMode))throw new Error("Invalid leverage or margin-mode response");
-  symbolSettings.push({symbol,leverageOneX:Number(lev.data.leverage)===1,crossMargin:margin.data.isolatedMode==="CROSS"});
+  const leverageValue=lev?.data?.leverage;
+  const marginValue=margin?.data?.isolatedMode;
+  const marginRecognized=["CROSS","ISOLATED"].includes(marginValue);
+  if(!["string","number"].includes(typeof leverageValue)||!Number.isFinite(Number(leverageValue))||typeof marginValue!=="string"){
+   throw new Error("Unrecognized account-setting response shape");
+  }
+  symbolSettings.push({symbol,leverageOneX:Number(leverageValue)===1,crossMargin:marginValue==="CROSS",marginModeRecognized:marginRecognized,marginModeValue:["CROSS","ISOLATED","ISOLATED_BOTH","ISOLATED_LONG","ISOLATED_SHORT"].includes(marginValue)?marginValue:"UNRECOGNIZED",leverageFieldType:typeof leverageValue});
  }
  return {ok:true,reportType:"Pionex Sortino account preflight — READ ONLY",executionMode:"READ_ONLY_PREFLIGHT",exchangeMutations:0,botInteractions:0,positionMode:mode,symbolSettings,activePositionCount:positions.length,positionOwnershipInspected:false,manualPositionClosureRequired:positions.length>0,positionClosurePermitted:positions.length===0,availableUsdtPositive:hasAvailableUsdt(d,b),positionPolicy:positions.length===0?"No open futures positions exist; no closure is needed. Trading bots are outside scope and remain untouched.":"Open positions exist; ownership is not inferred. Do not close any position until its non-bot ownership is independently established. Trading bots remain untouched.",privateAccountDataEmitted:false};
 }
