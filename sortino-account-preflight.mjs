@@ -9,7 +9,7 @@ function hasAvailableUsdt(detail,balancePayload){
  const x=a.find(r=>r?.coin==="USDT"),y=b.find(r=>r?.coin==="USDT");
  return positive(x?.available)||positive(x?.free)||positive(y?.free);
 }
-export async function runSortinoAccountPreflight({request}){
+export async function runSortinoAccountPreflight({request,symbols=[]}){
  if(typeof request!=="function")throw new Error("GET-only Pionex request function required");
  // Bots are intentionally out of scope: no bot endpoints or ownership inference.
  const p=await request({method:"GET",path:ENDPOINTS.positions,query:{},signed:true});
@@ -19,7 +19,18 @@ export async function runSortinoAccountPreflight({request}){
  const positions=rows(p,"positions","positions");
  for(const r of positions)if(!r||typeof r.symbol!=="string"||!CONTRACT.test(r.symbol)||!Number.isFinite(Number(r.netSize))||Number(r.netSize)===0||!["BOTH","LONG","SHORT"].includes(r.positionSide))throw new Error("Malformed active position; no position may be closed");
  const mode=m?.data?.positionMode;if(!["BUYSELL","OPENCLOSE"].includes(mode))throw new Error("Unknown futures position mode; no position may be closed");
- return {ok:true,reportType:"Pionex Sortino account preflight — READ ONLY",executionMode:"READ_ONLY_PREFLIGHT",exchangeMutations:0,botInteractions:0,positionMode:mode,activePositionCount:positions.length,positionOwnershipInspected:false,manualPositionClosureRequired:positions.length>0,positionClosurePermitted:positions.length===0,availableUsdtPositive:hasAvailableUsdt(d,b),positionPolicy:positions.length===0?"No open futures positions exist; no closure is needed. Trading bots are outside scope and remain untouched.":"Open positions exist; ownership is not inferred. Do not close any position until its non-bot ownership is independently established. Trading bots remain untouched.",privateAccountDataEmitted:false};
+ if(!Array.isArray(symbols))throw new Error("Symbol checks must be an array");
+ const symbolSettings=[];
+ for(const symbol of [...new Set(symbols)]){
+  if(typeof symbol!=="string"||!CONTRACT.test(symbol))throw new Error("Invalid symbol for account-setting preflight");
+  const [lev,margin]=await Promise.all([
+   request({method:"GET",path:"/uapi/v1/account/leverage",query:{symbol},signed:true}),
+   request({method:"GET",path:"/uapi/v1/trade/isolatedMode",query:{symbol},signed:true}),
+  ]);
+  if(typeof lev?.data?.leverage!=="string"||!["CROSS","ISOLATED"].includes(margin?.data?.isolatedMode))throw new Error("Invalid leverage or margin-mode response");
+  symbolSettings.push({symbol,leverageOneX:Number(lev.data.leverage)===1,crossMargin:margin.data.isolatedMode==="CROSS"});
+ }
+ return {ok:true,reportType:"Pionex Sortino account preflight — READ ONLY",executionMode:"READ_ONLY_PREFLIGHT",exchangeMutations:0,botInteractions:0,positionMode:mode,symbolSettings,activePositionCount:positions.length,positionOwnershipInspected:false,manualPositionClosureRequired:positions.length>0,positionClosurePermitted:positions.length===0,availableUsdtPositive:hasAvailableUsdt(d,b),positionPolicy:positions.length===0?"No open futures positions exist; no closure is needed. Trading bots are outside scope and remain untouched.":"Open positions exist; ownership is not inferred. Do not close any position until its non-bot ownership is independently established. Trading bots remain untouched.",privateAccountDataEmitted:false};
 }
-async function main(){const {PIONEX_API_KEY:apiKey,PIONEX_API_SECRET:apiSecret}=process.env;if(!apiKey||!apiSecret)throw new Error("Required Pionex repository secrets are unavailable");const client=createPionexClient({apiKey,apiSecret,minRequestGapMs:350});process.stdout.write(JSON.stringify(await runSortinoAccountPreflight({request:client.request}),null,2)+"\n");}
+async function main(){const {PIONEX_API_KEY:apiKey,PIONEX_API_SECRET:apiSecret}=process.env;if(!apiKey||!apiSecret)throw new Error("Required Pionex repository secrets are unavailable");const client=createPionexClient({apiKey,apiSecret,minRequestGapMs:350});const symbols=[process.env.SORTINO_LONG_SYMBOL,process.env.SORTINO_SHORT_SYMBOL].filter(Boolean);process.stdout.write(JSON.stringify(await runSortinoAccountPreflight({request:client.request,symbols}),null,2)+"\n");}
 if(process.argv[1]?.endsWith("sortino-account-preflight.mjs"))main().catch(error=>{process.stderr.write(JSON.stringify({ok:false,reportType:"Pionex Sortino account preflight — READ ONLY",code:error?.code||"ACCOUNT_PREFLIGHT_FAILED",status:Number.isInteger(error?.status)?error.status:null,message:error?.message||"Account preflight failed",privateAccountDataEmitted:false})+"\n");process.exitCode=1;});
