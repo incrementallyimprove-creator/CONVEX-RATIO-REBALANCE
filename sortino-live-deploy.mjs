@@ -2,12 +2,12 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { runSortinoMonitor } from "./sortino-monitor.mjs";
 import { runSortinoAccountPreflight } from "./sortino-account-preflight.mjs";
-import { configureSortinoAccount } from "./sortino-account-configure.mjs";
+import { configureSortinoAccount, DEFAULT_LEVERAGE } from "./sortino-account-configure.mjs";
 import { createPionexClient } from "./pionex-api.mjs";
 import { createPionexTradingClient } from "./pionex-trading-api.mjs";
 
 const DAY = 86_400_000;
-const COLLATERAL_RESERVE = 0;
+const COLLATERAL_RESERVE = 0.10;
 const MAIN_TRANSFER_RESERVE = 0;
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const finitePositive = value => Number.isFinite(Number(value)) && Number(value) > 0;
@@ -24,6 +24,14 @@ function amountToEightDecimals(value) {
   if (!Number.isFinite(value) || value <= 0) return "0.00000000";
   const units = BigInt(Math.floor(value * 100_000_000 + 1e-6));
   return `${units / 100_000_000n}.${String(units % 100_000_000n).padStart(8, "0")}`;
+}
+
+export function grossNotionalFromCollateral(collateral, leverage = DEFAULT_LEVERAGE, reserve = COLLATERAL_RESERVE) {
+  if (!finitePositive(collateral) || !Number.isFinite(leverage) || leverage < 1
+      || !Number.isFinite(reserve) || reserve < 0 || reserve >= 1) {
+    throw new Error("Invalid collateral, leverage, or reserve inputs");
+  }
+  return collateral * leverage * (1 - reserve);
 }
 
 export function orderSize({ symbol, notional, price, baseStep, basePrecision, minNotional, minSize, minSizeMarket, maxSize, maxSizeMarket }) {
@@ -377,7 +385,7 @@ export async function runSortinoLiveDeploy({
 
   const metadata = await fetchMarketMetadata({ getRequest });
   const chosen = chooseAffordablePair({
-    signal, metadata, grossNotional: collateral * (1 - COLLATERAL_RESERVE),
+    signal, metadata, grossNotional: grossNotionalFromCollateral(collateral),
     positionMode: account.positionMode,
   });
   const symbols = [chosen.long.symbol, chosen.short.symbol];
@@ -486,7 +494,7 @@ export async function runSortinoLiveDeploy({
     signalAsOfUtc: signal.asOfUtc,
     long: { symbol: plans[0].symbol, side: plans[0].side, sortino: plans[0].sortino, targetInverseVolWeight: plans[0].weight, allocatedWeight: plans[0].allocatedWeight, filled: true },
     short: { symbol: plans[1].symbol, side: plans[1].side, sortino: plans[1].sortino, targetInverseVolWeight: plans[1].weight, allocatedWeight: plans[1].allocatedWeight, filled: true },
-    leverage: 5, leverageFiveX: true, crossMargin: true,
+    leverage: DEFAULT_LEVERAGE, leverageFiveX: true, crossMargin: true,
     positionCountVerified: matching.length,
     botInteractions: 0, privateAccountDataEmitted: false,
   };
