@@ -212,10 +212,6 @@ async function fetchMarketMetadata({ getRequest }) {
   return result;
 }
 
-  }
-  return result;
-}
-
 export function chooseAffordablePair({ signal, metadata, grossNotional, positionMode }) {
   const longCandidates = signal.longCandidates || [signal.long];
   const shortCandidates = signal.shortCandidates || [signal.short];
