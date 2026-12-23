@@ -60,6 +60,18 @@ Bitget's official UTA Quick Start names the system-generated HMAC credentials `A
 
 These uppercase names are this repository's environment-variable convention; they are not names prescribed by Bitget.
 
+#### What the two Bitget creation-form boxes mean
+
+Choose **System-generated API key** in Bitget's API Key Management form:
+
+1. **First text box — API name / Notes:** enter a descriptive label such as `Convex Ratio Rebalance`. This is only an account-side label. It is not the generated APIKey and must not be copied into any GitHub secret.
+2. **Second text box — API passphrase:** create a password for this API key. This is the `Passphrase` value and maps only to `BITGET_API_PASSPHRASE`. It is not the generated Secretkey and is not your Bitget account password.
+3. After creation and Bitget's security verification, copy the generated `APIKey` into `BITGET_API_KEY` and the generated `Secretkey` into `BITGET_API_SECRET`. Store the generated Secretkey securely when it is displayed.
+
+The field mapping is therefore: first box = label only; second box = user-created passphrase; generated APIKey and Secretkey = the other two credentials. Bitget states that the passphrase cannot be changed or recovered; if it is lost, create a replacement API key and update the corresponding GitHub secrets. Manage permissions and key deletion separately in API Key Management.
+
+Never paste APIKey, Secretkey or Passphrase into ChatGPT, an issue, a commit, a screenshot or a log. Enter the three values directly into GitHub Repository secrets.
+
 The authenticated Bitget GitHub Actions step must map them exactly as follows:
 
 ```yaml
@@ -77,7 +89,8 @@ GitHub automatically supplies its own short-lived `GITHUB_TOKEN` to Actions work
 
 The intended Bitget main workflow must:
 - Live on the default `main` branch.
-- Have a real five-minute recurring schedule offset away from the top of the hour, plus a manual recovery trigger.
+- Have a real five-minute recurring schedule offset away from the top of the hour, plus a manual diagnostic/recovery-observation trigger.
+- Permit live Bitget order/position mutations only on scheduled events. Code-push and manual-dispatch runs remain read-only; the next scheduled run automatically activates once the three secrets exist.
 - Check all three Bitget secrets on every run without logging their values.
 - Continue public market-data monitoring when secrets are missing, while skipping all private account/trading calls.
 - Start authenticated reconciliation automatically on the next scheduled run after the secrets are present; adding/editing a secret does not itself trigger GitHub Actions.
