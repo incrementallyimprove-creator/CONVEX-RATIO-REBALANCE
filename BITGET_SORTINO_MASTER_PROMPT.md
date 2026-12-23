@@ -78,6 +78,47 @@ Verify the current official documentation for:
 
 The read-only market-data workflow should use public endpoints wherever possible and must not require private credentials just to calculate Sortino rankings.
 
+## 3A. Version policy and GitHub Actions configuration
+
+### Exchange API and runtime versions
+
+- Use Bitget Unified Trading Account (UTA) REST API v3 for the new integration. Do not mix Classic v2 endpoints into the adapter.
+- Keep the API base URL, UTA API generation, and USDT futures product category as reviewed constants in the Bitget adapter (for example, `https://api.bitget.com`, UTA v3, and `USDT-FUTURES`). Do not make endpoint routing or the product universe freely changeable by GitHub Variables.
+- Use Node.js 26 LTS for the new Bitget workflow. As of December 23, 2026, Node 26 is Active LTS. Use the supported 26.x release line and adopt security/patch updates after the full test suite passes. Do not change the existing Pionex workflows' Node version as part of this task.
+- The repository currently has no root `package.json`; do not introduce a package manager or dependencies merely to add version metadata. Prefer the existing native Node.js `.mjs` approach.
+- Use semantic versioning for the Bitget adapter as a release identity: begin at `0.1.0` while the integration is under validation; advance patch for compatible fixes, minor for backwards-compatible capabilities, and major for breaking adapter contract changes. Tag a stable `1.0.0` only after the integration has passed the acceptance and operational verification criteria.
+- Keep the financial strategy version separate from the adapter version and snapshot schema. Preserve the existing `signalVersion: 1` meaning; increment it only for a breaking snapshot-schema change. Record a stable strategy identifier such as `daily-sortino-signed-7d-v1`; do not change it unless the financial methodology changes under separate review.
+
+### GitHub Actions dependency versions
+
+As of December 23, 2026, the verified stable release references to consider are `actions/checkout v7.0.1` and `actions/setup-node v7.2.0`. Recheck the official action repositories immediately before implementation because releases can change.
+
+Pin each action to its verified full 40-character commit SHA, not a mutable major tag. Retain the human-readable release tag as a YAML comment. Verify that every SHA belongs to the official action repository. Keep checkout's SHA-256 Git object-format compatibility and explicit `ref: main`.
+
+### GitHub Actions secrets and variables — minimum required set
+
+**For the first Bitget build (public market-data-only and read-only): create no Bitget secrets and no repository variables.** Instrument discovery and daily candles are public market-data operations; credentials would add no capability to this first workflow.
+
+GitHub automatically creates a per-run `GITHUB_TOKEN`. Use that built-in token with only the permissions the workflow needs. Because this repository's planned state persistence commits the daily marker/snapshot to `main`, the Bitget workflow may need narrowly scoped `contents: write`. Do not create a personal access token, `GH_PAT`, `GITHUB_PAT` or a custom `GITHUB_TOKEN` secret.
+
+**Future private UTA API access only — system-generated HMAC key:**
+
+- Secret `BITGET_API_KEY`
+- Secret `BITGET_API_SECRET`
+- Secret `BITGET_API_PASSPHRASE`
+
+**Alternative future private UTA API access only — user-generated RSA key:**
+
+- Secret `BITGET_API_KEY`
+- Secret `BITGET_RSA_PRIVATE_KEY`
+- Secret `BITGET_API_PASSPHRASE`
+
+Do not create both signing credentials for one key configuration. RSA mode replaces `BITGET_API_SECRET`; it does not supplement it. Do not create placeholders or request credentials for the initial public-only build.
+
+No repository-level `BITGET_*` Variables are required for the initial build. Keep these values as reviewed adapter constants rather than operator-editable variables: API base URL, UTA API generation/version, product category, settlement coin, read-only capability boundary, retry policy and financial methodology. Do not introduce a `BITGET_ENABLE_TRADING` variable or any runtime switch that can activate account mutation. If a separate future private-API project is authorized, record the selected authentication type in reviewed non-secret configuration; do not let an untrusted workflow input select or change the signing scheme.
+
+Keep existing `PIONEX_API_KEY` and `PIONEX_API_SECRET` exclusively in the existing Pionex deployment workflow. Never pass Pionex credentials to the Bitget job.
+
 ## 4. Bitget authentication — exact credential contract
 
 **Do not assume that Bitget has only one API-key type or one universal signing credential.** Bitget's current UTA documentation supports HMAC and RSA signing. The credential inputs depend on the key type created in Bitget.
