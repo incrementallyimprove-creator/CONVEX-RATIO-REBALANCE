@@ -44,58 +44,91 @@ The frontend detail function identified is `queryGridOrderBasicByIdWithRestApi(o
 
 ## Future Bitget integration: credential decision
 
-This section replaces the previous OKX integration decision. It records the credential contract for a possible future Bitget implementation. **It does not mean that Bitget integration or live execution has been implemented.** Existing Pionex workflows and credentials remain unchanged.
+This section records the authentication contract for a possible future Bitget implementation. **It does not mean that Bitget integration or live execution has been implemented.** Existing Pionex workflows and credentials remain unchanged.
 
-### Identity verification and account eligibility
+### Account and API generation
 
-Bitget's support documentation states that identity verification has been required since January 1, 2024 to access core services including trading. Bitget's demo-trading API documentation also explicitly states that KYC is needed. Therefore, Bitget should not be treated as a way to avoid identity verification. API-key creation instructions do not, by themselves, guarantee that a user is eligible to trade derivatives or use every API product. Confirm account verification, jurisdictional eligibility, and USDT perpetual availability in the actual Bitget account before any private trading integration is enabled.
+Bitget recommends its Unified Trading Account (UTA); its documentation says the Classic account is in maintenance mode and receives only essential updates. Prefer UTA and its current v3 API for a new integration when the required market-data and account/trading operations are supported.
 
-### Exact credential contract
+Do not mix UTA v3 and Classic v2 endpoint conventions without an explicit compatibility requirement. Verify every endpoint, product category, permission and request schema against current official Bitget documentation before implementation.
 
-Bitget API authentication uses three credential values:
+Bitget's UTA documentation supports both **system-generated HMAC API keys** and **user-generated RSA API keys**. They are different authentication configurations. The project's secret/environment-variable contract therefore depends on which key type is created.
 
-| GitHub Actions repository secret | Bitget credential | Purpose |
+### Credential contract — choose the key type, do not mix the schemes
+
+**A. System-generated HMAC API key (default for a new implementation)**
+
+Bitget's UTA documentation identifies three values for a system-generated API key: API key, system-generated secret key, and user-set passphrase. Use these exact repository secret names and matching environment variables:
+
+| GitHub Actions repository secret / environment variable | Bitget value | Purpose |
 | --- | --- | --- |
 | `BITGET_API_KEY` | API key | Identifies the API key |
 | `BITGET_API_SECRET` | Secret key | HMAC-SHA256 signing key |
-| `BITGET_API_PASSPHRASE` | Passphrase | The passphrase selected when the API key was created |
+| `BITGET_API_PASSPHRASE` | Passphrase | Password selected when creating the API key |
 
-**Decision: use exactly these three secret names if and when private Bitget API access is implemented.** Do not create a fourth credential secret. Do not rename the passphrase to `BITGET_API_PASSWORD`.
+This is the default authentication mode for a new implementation unless the intended Bitget key is explicitly an RSA user-generated key.
 
-Use the matching environment variables exactly:
+**B. User-generated RSA API key (alternative)**
 
-- `process.env.BITGET_API_KEY`
-- `process.env.BITGET_API_SECRET`
-- `process.env.BITGET_API_PASSPHRASE`
+Bitget also documents creating an RSA key pair locally, registering the public key with Bitget as a user-generated API key, and retaining the private key for request signing. For this key type, use:
 
-Bitget private REST requests require the `ACCESS-KEY`, `ACCESS-SIGN`, `ACCESS-TIMESTAMP`, and `ACCESS-PASSPHRASE` headers. The signature is Base64-encoded HMAC-SHA256 using the secret key over the documented concatenation of the millisecond timestamp, uppercase HTTP method, request path, query string (when present), and request body (when present). The exact canonicalization must follow the selected current Bitget API version's official documentation. Bitget documents a 30-second request timestamp validity window and recommends synchronizing with server time.
+| GitHub Actions repository secret / environment variable | Value | Purpose |
+| --- | --- | --- |
+| `BITGET_API_KEY` | Bitget API key | Identifies the registered RSA API key |
+| `BITGET_RSA_PRIVATE_KEY` | Locally generated RSA private key (PEM) | RSA-SHA256 signing key |
+| `BITGET_API_PASSPHRASE` | Passphrase | Password selected when creating the API key |
 
-Public market-data endpoints do not require authentication. The three secrets are needed only for private account, position, order or trading operations. Do not unnecessarily expose credentials to public market-data code.
+For RSA mode, **do not require or use `BITGET_API_SECRET`**. The private key used for signing is the locally generated RSA private key, not the system-generated HMAC secret. The public key is registered with Bitget and is not a signing secret; do not place the private key in source control.
 
-### API generation and product choice
+**Per key configuration, there are three credential inputs, but the signing credential differs by authentication type.** Do not create a fourth credential secret, silently switch authentication modes, or attempt to fall back from one signing algorithm to another when authentication fails. Record the selected key type in non-secret documentation/configuration. Do not assume that Bitget mandates GitHub variable names; the names above are this repository's explicit environment-variable convention.
 
-Bitget's current documentation recommends the Unified Trading Account (UTA); its Classic account is described as being in maintenance mode and receiving only essential updates. Prefer the current UTA API where the required USDT perpetual market-data and account/trading operations are supported. Before implementation, explicitly verify the current UTA product endpoints, contract identifiers, instrument metadata, candle pagination, permissions, and account-mode semantics. Do not mix Classic v2 and UTA v3 endpoint conventions without a documented compatibility reason.
+### Authentication and signatures
 
-The target research universe is all eligible, actively trading USDT-margined perpetual swaps supported by the selected Bitget account/API product. Do not impose arbitrary asset-category or top-volume limits. Public market data should be used for the read-only Sortino monitor.
+For authenticated REST calls, Bitget's UTA documentation requires these headers:
 
-### Permissions and key security
+- `ACCESS-KEY`
+- `ACCESS-SIGN`
+- `ACCESS-TIMESTAMP`
+- `ACCESS-PASSPHRASE`
 
-For least privilege:
-- A read-only signal monitor needs no private API key at all.
-- If private account inspection is later implemented, grant only the required read permissions.
-- If live order placement is separately authorized and implemented, grant only the required trade permission.
-- Do not grant transfer or withdrawal permissions.
-- Bind the API key to trusted source IP addresses where the runner architecture makes that practical. Do not assume GitHub-hosted runner egress addresses are stable.
-- Bitget states that a forgotten passphrase cannot be retrieved; the API key must be recreated.
+For HMAC mode, `ACCESS-SIGN` is Base64-encoded HMAC-SHA256 of the UTF-8 concatenation:
 
-Store the three values only as GitHub Actions secrets (or equivalent secure local environment variables), never in source, committed configuration, logs, summaries or artifacts.
+`timestamp + uppercase_method + requestPath + ("?" + queryString when non-empty) + body`
+
+Use the same millisecond timestamp in `ACCESS-TIMESTAMP`. The query string must match the actual transmitted query string; Bitget's examples sort GET query parameters by key. The body must be the exact serialized body sent over the wire.
+
+For RSA mode, sign the same canonical request message using the RSA private key with SHA-256 and Base64-encode the signature, as specified by Bitget. Follow the documented RSA key format and scheme. Do not treat the RSA private key as an HMAC secret.
+
+Bitget documents a 30-second request timestamp validity window and recommends synchronizing local time with the API server time. Implement server-time offset handling and fail closed when timestamps cannot be trusted.
+
+Public market-data endpoints do not require authentication. The read-only Sortino market-data workflow should use public endpoints and require **no Bitget API credentials**. Private account, position, order and trading endpoints require authentication and the exact permission set documented for each endpoint.
+
+### Permissions and security
+
+Map the permissions required by each intended UTA endpoint instead of assuming one generic permission label covers every operation. Bitget documents separate UTA trade read-only/read-write and UTA management read-only/read-write permissions. Order placement/cancellation requires the relevant trade write permission; account reads and account setting changes may require distinct management permissions.
+
+Use the least privilege needed:
+- Public market-data-only ranking: no API key or private credentials.
+- Private account/position inspection: only the relevant read-only permissions.
+- Live order placement/cancellation, only after separately authorized and independently validated: the relevant trade read/write permission.
+- Account setting changes such as leverage or position mode: management write permission only if the implementation genuinely requires them.
+- Do not grant transfer or withdrawal permission.
+
+Bitget strongly recommends IP-binding API keys. Use trusted, stable runner egress IPs where practical; do not assume standard GitHub-hosted runner egress addresses are stable or suitable for a narrow allowlist.
+
+Bitget states that the passphrase cannot be retrieved or changed after creation; if it is lost, recreate the API key. Keep HMAC secret keys and RSA private keys out of source, committed configuration, logs, summaries and artifacts. Store the selected signing credential and other credential inputs only as GitHub Actions secrets or equivalent secure environment variables.
+
+### Identity verification and account eligibility
+
+Bitget's API documentation states that demo trading requires KYC. Do not assume Bitget avoids identity verification. Before any private trading integration, verify the account's current identity-verification status, jurisdictional eligibility, product availability and permissions in the account itself. Never attempt to bypass verification or product restrictions.
 
 ### Official references
 
-- [Bitget API documentation — REST API, authentication, permissions and signature](https://www.bitget.com/docs/uta/rest-api)
-- [Bitget API documentation — UTA quick start](https://www.bitget.com/docs/uta/quick-start)
-- [Bitget support — individual identity verification requirements](https://www.bitget.com/support/articles/12560603808893)
-- [Bitget API documentation — demo trading](https://www.bitget.com/docs/classic/demo-trading/rest-api)
+- [Bitget UTA REST API — credentials, permissions, authenticated/public interfaces and signature](https://www.bitget.com/docs/uta/rest-api)
+- [Bitget UTA Quick Start — key setup, HMAC/RSA signing, timestamps and WebSocket authentication](https://www.bitget.com/docs/uta/quick-start)
+- [Bitget Support — creating an RSA key pair and user-generated RSA API key](https://www.bitget.com/support/articles/12560603795900)
+- [Bitget UTA upgrade guide — v2/v3 authentication compatibility](https://www.bitget.com/docs/classic/uta-api-upgrade-guide)
+- [Bitget UTA Demo Trading — separate demo API key and `paptrading: 1` header; KYC note](https://www.bitget.com/docs/uta/demo-trading/rest-api)
 
 ## Credentials and privacy
 
