@@ -46,6 +46,8 @@ The frontend detail function identified is `queryGridOrderBasicByIdWithRestApi(o
 
 This section records the authentication contract for a possible future Bitget implementation. **It does not mean that Bitget integration or live execution has been implemented.** Existing Pionex workflows and credentials remain unchanged.
 
+The implementation master prompt is maintained in [`BITGET_SORTINO_MASTER_PROMPT.md`](./BITGET_SORTINO_MASTER_PROMPT.md).
+
 ### Account and API generation
 
 Bitget recommends its Unified Trading Account (UTA); its documentation says the Classic account is in maintenance mode and receives only essential updates. Prefer UTA and its current v3 API for a new integration when the required market-data and account/trading operations are supported.
