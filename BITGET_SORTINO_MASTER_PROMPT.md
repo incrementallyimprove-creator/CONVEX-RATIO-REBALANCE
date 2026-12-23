@@ -56,7 +56,6 @@ Use the current official Bitget documentation, preferring the UTA documentation 
 - UTA REST API: https://www.bitget.com/docs/uta/rest-api
 - UTA Quick Start: https://www.bitget.com/docs/uta/quick-start
 - UTA/Classic upgrade guide: https://www.bitget.com/docs/classic/uta-api-upgrade-guide
-- RSA key creation instructions: https://www.bitget.com/support/articles/12560603795900
 - UTA demo API documentation: https://www.bitget.com/docs/uta/demo-trading/rest-api
 
 Bitget recommends UTA; its documentation describes Classic as in maintenance mode receiving essential updates. Prefer UTA and its current v3 interface where the necessary public market-data operations are supported.
@@ -95,105 +94,64 @@ As of December 23, 2026, the verified stable release references to consider are 
 
 Pin each action to its verified full 40-character commit SHA, not a mutable major tag. Retain the human-readable release tag as a YAML comment. Verify that every SHA belongs to the official action repository. Keep checkout's SHA-256 Git object-format compatibility and explicit `ref: main`.
 
-### GitHub Actions secrets and variables — minimum required set
+### GitHub Actions secrets and variables — only Bitget API credentials
 
-**For the first Bitget build (public market-data-only and read-only): create no Bitget secrets and no repository variables.** Instrument discovery and daily candles are public market-data operations; credentials would add no capability to this first workflow.
+The initial market-data-only stage uses public Bitget endpoints and requires no API credentials. When the authorized private Bitget API integration is ready, the only user-created GitHub Actions secrets for Bitget must be these three:
 
-GitHub automatically creates a per-run `GITHUB_TOKEN`. Use that built-in token with only the permissions the workflow needs. Because this repository's planned state persistence commits the daily marker/snapshot to `main`, the Bitget workflow may need narrowly scoped `contents: write`. Do not create a personal access token, `GH_PAT`, `GITHUB_PAT` or a custom `GITHUB_TOKEN` secret.
+- `BITGET_API_KEY`
+- `BITGET_API_SECRET`
+- `BITGET_API_PASSPHRASE`
 
-**Future private UTA API access only — system-generated HMAC key:**
+Do not require, create or document any other user-supplied token secret, GitHub personal access token, `GH_PAT`, `GITHUB_PAT`, custom `GITHUB_TOKEN`, or RSA private-key secret.
 
-- Secret `BITGET_API_KEY`
-- Secret `BITGET_API_SECRET`
-- Secret `BITGET_API_PASSPHRASE`
+GitHub Actions provides its own short-lived `GITHUB_TOKEN` automatically for workflow operations. It is platform-generated, not a user-created repository secret, and the user must not be asked to add or maintain it. Declare only the minimal workflow permissions needed for state persistence. Do not create a repository-level variable for it.
 
-**Alternative future private UTA API access only — user-generated RSA key:**
-
-- Secret `BITGET_API_KEY`
-- Secret `BITGET_RSA_PRIVATE_KEY`
-- Secret `BITGET_API_PASSPHRASE`
-
-Do not create both signing credentials for one key configuration. RSA mode replaces `BITGET_API_SECRET`; it does not supplement it. Do not create placeholders or request credentials for the initial public-only build.
-
-No repository-level `BITGET_*` Variables are required for the initial build. Keep these values as reviewed adapter constants rather than operator-editable variables: API base URL, UTA API generation/version, product category, settlement coin, read-only capability boundary, retry policy and financial methodology. Do not introduce a `BITGET_ENABLE_TRADING` variable or any runtime switch that can activate account mutation. If a separate future private-API project is authorized, record the selected authentication type in reviewed non-secret configuration; do not let an untrusted workflow input select or change the signing scheme.
+No repository-level Bitget Variables are required. Keep API base URL, UTA API generation/version, product category, settlement coin, retry policy and financial methodology as reviewed code constants. Do not introduce a `BITGET_ENABLE_TRADING` variable or any runtime switch that can activate account mutation.
 
 Keep existing `PIONEX_API_KEY` and `PIONEX_API_SECRET` exclusively in the existing Pionex deployment workflow. Never pass Pionex credentials to the Bitget job.
 
-## 4. Bitget authentication — exact credential contract
+## 4. Bitget authentication — HMAC-SHA256 only
 
-**Do not assume that Bitget has only one API-key type or one universal signing credential.** Bitget's current UTA documentation supports HMAC and RSA signing. The credential inputs depend on the key type created in Bitget.
+**Decision: use Bitget's system-generated HMAC API key for this repository. Do not implement RSA authentication or support multiple signing modes.**
 
-### A. System-generated HMAC API key — default for this implementation
+Bitget supports RSA signing as well, but this project will deliberately use HMAC-SHA256 because it is directly documented in the UTA Quick Start, uses Node.js built-in cryptography, and has a simpler implementation, test, rotation and maintenance path. RSA would introduce a separate private-key generation, storage and parsing path without removing the need for the API key and passphrase. Reconsider RSA only if Bitget changes its support for HMAC or a separately reviewed security requirement justifies the additional operational complexity.
 
-Unless the repository or explicit user instructions establish that the intended key is an RSA user-generated key, implement the system-generated HMAC API-key path.
-
-Use exactly these repository GitHub Actions secret names and matching environment-variable names:
+Use exactly these three repository GitHub Actions secrets and matching environment-variable names:
 
 - `BITGET_API_KEY` — Bitget API key.
-- `BITGET_API_SECRET` — Bitget system-generated secret key, used for HMAC-SHA256 signing.
+- `BITGET_API_SECRET` — system-generated Bitget secret key used for HMAC-SHA256 signing.
 - `BITGET_API_PASSPHRASE` — user-selected passphrase associated with the API key.
 
-Matching Node.js environment variable access:
+Matching Node.js accesses:
 
 - `process.env.BITGET_API_KEY`
 - `process.env.BITGET_API_SECRET`
 - `process.env.BITGET_API_PASSPHRASE`
 
-These names are the repository's internal secret/environment-variable convention; they are not names mandated by Bitget.
+These names are the repository's internal conventions; Bitget does not prescribe GitHub secret names.
 
-### B. User-generated RSA API key — distinct alternative
+Do not create a fourth credential. Do not implement `BITGET_RSA_PRIVATE_KEY`, RSA key generation, RSA key parsing or automatic HMAC/RSA fallback. Do not ask the user to paste credentials into chat or commit them to the repository.
 
-Bitget also documents a user-generated RSA key flow: generate an RSA key pair locally, register the public key with Bitget, and retain the private key for signing.
-
-For this key type, the corresponding repository secret/environment variables are:
-
-- `BITGET_API_KEY` — Bitget API key associated with the registered RSA public key.
-- `BITGET_RSA_PRIVATE_KEY` — locally generated RSA private key, normally stored as PEM.
-- `BITGET_API_PASSPHRASE` — passphrase selected when creating the API key.
-
-For RSA mode, do **not** require or read `BITGET_API_SECRET`. The RSA private key replaces the HMAC secret as the signing credential; it is not an additional fourth credential.
-
-### Scheme-selection rules
-
-- The implementation must know which key type it is using.
-- Default to system-generated HMAC mode for this initial integration unless the intended API key is explicitly identified as RSA.
-- Never try HMAC and then silently fall back to RSA, or vice versa, after an authentication failure.
-- Never infer the key type by probing, printing, or exposing secret values.
-- Do not ask the user to paste API credentials into chat or commit them to the repository.
-- Do not invent a fourth credential or rename the passphrase to `BITGET_API_PASSWORD`.
-- Do not require both signing secrets in a single key configuration.
-- If an RSA key is later selected, update the documented deployment configuration to use `BITGET_RSA_PRIVATE_KEY` instead of `BITGET_API_SECRET`.
-
-For either key type, the private REST authentication contract requires the documented headers:
+For authenticated REST requests, Bitget UTA requires:
 
 - `ACCESS-KEY`
 - `ACCESS-SIGN`
 - `ACCESS-TIMESTAMP`
 - `ACCESS-PASSPHRASE`
 
-### HMAC signing
-
-For HMAC mode, Bitget documents Base64-encoded HMAC-SHA256 over the UTF-8 request prehash:
+Generate `ACCESS-SIGN` as Base64-encoded HMAC-SHA256 of the UTF-8 request prehash:
 
 `timestamp + uppercase_method + requestPath + ("?" + queryString if non-empty) + body`
 
 Use the millisecond timestamp sent in `ACCESS-TIMESTAMP`. The request path, query string and exact serialized request body used in signing must match the request actually transmitted. Follow Bitget's documented query-string ordering/canonicalization rules.
 
-### RSA signing
-
-For RSA mode, sign the same canonical request message using the registered RSA key pair's private key with SHA-256, then Base64-encode the signature according to Bitget's current RSA instructions.
-
-Keep the RSA private key in a dedicated secret. Do not confuse it with the HMAC secret and do not store the registered public key as though it were a secret.
-
-### Timestamp handling and security
-
 Bitget documents a 30-second validity window for request timestamps. Synchronize local time against Bitget server time, maintain a measured offset if needed, and fail closed if time cannot be trusted.
 
 Use `Content-Type: application/json` for JSON POST requests and the documented locale header where required or useful.
 
-Public endpoints do not require authentication. Do not inject API credentials into public calls.
+Public endpoints do not require authentication. Do not inject API credentials into public calls. Do not access private endpoints in the read-only market-data workflow.
 
-Never print credentials, signatures, auth headers, passphrases, private keys or account data in logs, job summaries, artifacts or error messages.
+Never print credentials, signatures, auth headers, passphrases or account data in logs, job summaries, artifacts or error messages.
 
 ## 5. Permissions, identity verification and account eligibility
 
@@ -361,17 +319,15 @@ Add deterministic Bitget-specific tests, without requiring live secrets.
 At minimum test:
 
 ### Authentication
-- HMAC signing prehash and Base64 HMAC-SHA256 output against official documented test vectors or independently reproducible fixtures.
-- RSA signing if RSA mode is implemented; otherwise test that RSA credentials are not accidentally treated as HMAC credentials.
+- HMAC prehash construction and Base64 HMAC-SHA256 output against official documented examples or independently reproducible fixtures.
+- Exact API key, secret key and passphrase environment-variable mapping.
+- Missing credentials fail closed for private requests.
 - Correct request-path and GET query canonicalization.
 - Exact body serialization used for signing and transmission.
 - Millisecond timestamp format and 30-second time-window handling.
 - Server-time offset handling.
 - Public requests operate without credentials.
-- Private requests fail safely when the selected scheme's required credentials are missing.
-- HMAC mode reads `BITGET_API_SECRET`, not `BITGET_RSA_PRIVATE_KEY`.
-- RSA mode reads `BITGET_RSA_PRIVATE_KEY`, not `BITGET_API_SECRET`.
-- No silent authentication-method fallback.
+- No RSA code, RSA private-key variable, extra token secret or alternate signing fallback.
 
 ### Market data
 - Instrument-universe filtering.
