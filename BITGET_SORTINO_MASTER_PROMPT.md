@@ -23,6 +23,23 @@ This is an implementation mandate, not a plan-only task. Plan, challenge the pla
 - Do not implement RSA, `BITGET_RSA_PRIVATE_KEY`, multiple signing schemes or authentication fallback.
 - Do not mix Classic v2 endpoints into the UTA v3 adapter.
 
+### Bitget API key creation form — field meanings are non-negotiable
+
+When creating the Bitget key in API Key Management, choose **System-generated API key** and interpret the creation form as follows. Bitget's UI wording may show the first field as **API name**, **Notes** or a localized equivalent; verify the visible label, but never confuse that field with a credential.
+
+| Creation-form field / generated value | What it means | What the user does with it |
+| --- | --- | --- |
+| First text box: API name / Notes | A human-readable label used only to identify the key inside Bitget (for example, `Convex Ratio Rebalance`). It is not the API key, secret key or passphrase. | Enter a descriptive label. Never copy this text into any GitHub secret or application credential field. |
+| Second text box: API passphrase | A password chosen by the user for this API key. It is not the API secret key and is not the Bitget account password. | Create and securely retain it. This exact value maps only to `BITGET_API_PASSPHRASE`. |
+| Generated after creation/security verification: `APIKey` | Bitget-generated API identifier. It is not the first text box's label. | Copy the generated APIKey into `BITGET_API_KEY`. |
+| Generated after creation/security verification: `Secretkey` | Bitget-generated private signing key. It is not the passphrase. | Copy the generated Secretkey into `BITGET_API_SECRET` and store it securely when Bitget displays it. |
+
+The expected user-facing creation sequence is: select System-generated API key; enter a descriptive API name/Notes in the first field; create the API passphrase in the second field; configure only the required UTA permissions and any supported IP restriction; complete Bitget's own security verification; then copy the generated `APIKey` and `Secretkey` plus the passphrase the user created. The first field is metadata only. The second field is the passphrase only. Neither field is the generated APIKey or generated Secretkey.
+
+Bitget states that the passphrase cannot be changed or recovered. If it is lost, the API key must be recreated. Manage API-key permissions, IP restrictions or deletion separately through Bitget API Key Management; do not describe the passphrase as a code for editing API details later.
+
+Never ask the user to paste any of the three credential values into chat, a prompt, an issue, a commit, a screenshot, or a log. The user must enter them directly into GitHub Repository secrets. If a screenshot or other supplied evidence contains visible credential material, do not repeat or store it; tell the user to revoke/rotate the exposed key and create a replacement. Do not ask the user to expose the one-time generated Secretkey merely to let Codex verify setup.
+
 ### Canonical GitHub Actions secret names — exact and mandatory
 
 Bitget's official UTA Quick Start identifies the three values of a system-generated HMAC API key as:
@@ -209,6 +226,28 @@ Use red/green/refactor:
 Keep the pure financial logic exchange-independent. Keep all exchange-specific symbols, response parsing, timestamp conventions, endpoints, permissions and order schemas inside the Bitget adapter.
 
 Update `BITGET_MIGRATION_PLAN.md` and create/update `BITGET_MIGRATION_BUILD_LOG.md` with observed work and actual test evidence. Do not write predicted test results as completed facts.
+
+### Phase 3 — iterative agent execution, evidence and anti-slop discipline
+
+Treat this as a verified engineering objective, not a large code-generation exercise.
+
+Maintain a requirements traceability table in `BITGET_MIGRATION_PLAN.md` with one row per material requirement and these columns: requirement ID, observable expected behavior, authoritative source, implementation path, automated test/evidence, status and any blocker. Keep the plan current as discoveries change the implementation. Do not leave items marked in-progress at completion; mark each Done, Blocked with a precise reason, or Not Applicable with justification.
+
+For every implementation loop:
+1. State the smallest concrete behavior being changed and the risk it addresses.
+2. Inspect the relevant source and current official contract before editing.
+3. Add or update a deterministic test that would fail without the fix.
+4. Implement the smallest cohesive change; avoid broad rewrites, speculative abstractions, unnecessary dependencies and unrelated cleanup.
+5. Run the focused test and relevant syntax/type/lint checks.
+6. Inspect the actual diff for unintended changes, secret exposure, unsafe side effects and mismatch with the requirement.
+7. Update the build log with the actual command, outcome and concise evidence.
+8. Reassess the remaining plan and choose the next highest-risk unresolved item.
+
+Use sub-agents only when they materially improve independent review or parallel read-only research. Give each read-only reviewer a narrow question and require file/line or official-document evidence. One lead agent owns all edits, integration, tests and commits; never allow parallel agents to modify the same working tree or make overlapping changes. Treat sub-agent output as untrusted until independently verified.
+
+Apply a strict source-of-truth hierarchy: current official Bitget UTA documentation and observed API behavior for exchange contracts; actual repository code/workflows for current implementation; this prompt and README for user-authorized intent; third-party articles or SDKs only as secondary corroboration. If official pages conflict, identify the exact conflict and fail closed for the affected operation instead of choosing whichever example is easiest. Record official source URLs and verification date for each critical endpoint/permission decision.
+
+Do not use placeholders, guessed schemas, fabricated test results, claims based only on code inspection, or silent scope reductions. Search the repository for stale Pionex assumptions, contradictory instructions and every call site before declaring a migration complete. No new dependency or extra user setup is justified merely by convenience. If a requirement cannot be completed without violating a safety boundary, record the exact blocker and leave that capability disabled; do not invent a workaround that weakens security.
 
 ## 5. Official Bitget UTA v3 documentation requirements
 
@@ -460,18 +499,18 @@ This workflow must handle the public market-data/signal phase and the authentica
 ### Triggers
 
 Use:
-- `schedule` with a five-minute cadence, offset away from the top of the hour, e.g. `2-59/5 * * * *` (UTC).
-- `workflow_dispatch` as a recovery/diagnostic option, subject to exactly the same idempotency and safety checks.
-- A narrowly path-filtered `push` to `main` for relevant Bitget source/tests/workflow changes so a completed migration can start automatically when the code is committed and secrets are already present.
+- `schedule` with a five-minute cadence, offset away from the top of the hour, e.g. `2-59/5 * * * *` (UTC). This is the **only event type permitted to submit, cancel, amend or otherwise mutate live Bitget trading orders or positions**.
+- `workflow_dispatch` as a manual diagnostic/recovery-observation option. It may run public checks and authenticated read-only preflight/reconciliation, but it must not submit, cancel, amend or close live orders/positions.
+- A narrowly path-filtered `push` to `main` for relevant Bitget source/tests/workflow changes. It may run CI, public-market-data checks and authenticated read-only preflight, but it must not submit, cancel, amend or close live orders/positions.
 
-Do not trigger live trading merely because README or unrelated Combo files change.
+Do not trigger live trading merely because code is committed, a secret changes, README or unrelated Combo files change, or a user manually dispatches a diagnostic run. Enforce the event gate inside the application/orchestrator as well as in YAML; a workflow-level conditional alone is not sufficient. Tests must prove that every non-`schedule` event is incapable of reaching any Bitget mutation method.
 
 GitHub does not trigger a workflow when a repository secret is added or edited. Therefore:
 - The scheduled workflow must check whether all three Bitget secrets are present on every run.
 - If any are missing, complete the public market-data/signal stage, skip every private-account and mutation operation, publish a sanitized skipped status, and do not write a live-attempt marker.
-- When all three secrets are later added, the next scheduled run should detect them and proceed automatically. No manual dispatch, custom token or additional variable must be required.
-- The migration commit's path-filtered push trigger can also start the workflow immediately if the secrets are already configured.
-- The first scheduled run after secret setup is subject to GitHub's schedule timing; do not promise an exact start time.
+- When all three secrets are later added, the next eligible scheduled run should detect them and proceed automatically. No manual dispatch, custom token or additional variable must be required.
+- The migration commit's path-filtered push trigger may validate the deployed code, but it must remain read-only.
+- The first live rebalance after setup must occur only on a scheduled event after the complete runtime preflight succeeds. GitHub schedule timing is best-effort; do not promise an exact start time.
 
 GitHub scheduled workflows run on the default branch, have a minimum interval of five minutes, can be delayed or dropped during high load, and may be automatically disabled in public repositories after 60 days without repository activity. Document these platform limits accurately. Choose a five-minute offset away from minute zero. Do not create dummy commits just to keep the scheduler alive.
 
@@ -491,6 +530,8 @@ GitHub scheduled workflows run on the default branch, have a minimum interval of
 - The workflow must not need a manually supplied `GITHUB_TOKEN`, PAT, GitHub App credential, or any other token.
 - No `BITGET_ENABLE_TRADING` switch. The presence of all three valid credentials plus successful safety preflight makes the live strategy eligible to execute automatically; no manual approval environment or approval click.
 - Keep live order execution in a distinct, clearly named step after all preflight and risk guards pass.
+- Enforce `github.event_name === "schedule"` (or an equivalently strict trusted event check) immediately before every live mutation boundary; default-deny all other event types, including `push` and `workflow_dispatch`.
+- Make the event gate part of the domain/orchestration layer so it cannot be bypassed by calling the exchange adapter through another entry point. Test every mutation method under each non-schedule event and assert zero calls.
 - A signal-only success must never be reported as a successful exchange rebalance.
 
 ### Schedule and state efficiency
@@ -547,6 +588,10 @@ Add automated tests that inspect the actual workflow and source and assert:
 6. No additional user-created secret/token reference exists for Bitget.
 7. Missing any one canonical secret prevents all private account/order/trailing-stop calls, while public market-data calls can still run.
 8. No credential value is printed, serialized into artifacts or included in thrown errors.
+9. Documentation and any setup helper explicitly distinguish the first API name/Notes field (non-secret label) from the second API passphrase field and the two generated credentials; the label is never used as an API credential.
+10. The central loader maps only generated Bitget `APIKey` to `BITGET_API_KEY`, generated `Secretkey` to `BITGET_API_SECRET`, and the user-created second-field `Passphrase` to `BITGET_API_PASSPHRASE`.
+11. No code, tests, docs or workflow asks for the API name/Notes field as a secret or asks the user to paste a credential into chat.
+12. The orchestrator proves that non-`schedule` workflow events cannot reach any Bitget order, cancel, amend, strategy-order or position-mutation function.
 
 These assertions must run in CI and be part of the full migration test suite. If the names are inconsistent, fix the implementation; do not ask the user to rename secrets or add aliases.
 
@@ -561,6 +606,8 @@ These assertions must run in CI and be part of the full migration test suite. If
 - Public requests operate without credentials.
 - No RSA path, extra secret, PAT or custom token.
 - Secrets never appear in thrown error messages or reports.
+- The API name/Notes value is never treated as a credential.
+- The API passphrase is never confused with the generated Secretkey.
 
 ### Market-data tests
 
@@ -645,6 +692,8 @@ Verify:
 - There is no second token, RSA secret, custom GitHub token, extra variable or personal access token.
 - Workflow truly runs on the five-minute schedule from `main`.
 - Secret creation alone is not represented as a trigger; the next scheduled run is the trigger.
+- The first Bitget form field (API name/Notes) is treated only as a label; the second field (API passphrase) maps only to `BITGET_API_PASSPHRASE`; generated `APIKey` and `Secretkey` map to their respective secrets.
+- Push and manual-dispatch events cannot mutate live trading state; scheduled events are the only production trading trigger.
 - The workflow is able to automatically start after secrets exist without manual dispatch.
 - The Pionex Combo workflow and client remain unchanged.
 - README, AGENTS and API discovery documentation match actual implementation.
@@ -668,7 +717,8 @@ Final report must include:
 - The exact active Bitget workflow filename.
 - Actual schedule and triggers.
 - Confirmation that it runs on `main` and requires no manual dispatch after secrets are configured.
-- The only three user-supplied secrets: `BITGET_API_KEY`, `BITGET_API_SECRET`, `BITGET_API_PASSPHRASE`.
+- The only three user-supplied secrets: `BITGET_API_KEY`, `BITGET_API_SECRET`, `BITGET_API_PASSPHRASE`, with the exact source-field mapping.
+- Explicit user setup guidance: first API name/Notes box is just a label; second API passphrase box maps to `BITGET_API_PASSPHRASE`; generated APIKey and Secretkey map to the other two secrets.
 - Required Bitget API-key permission categories and confirmation that no transfer/withdrawal permissions are needed.
 - Bitget UTA v3 endpoints implemented.
 - Strategy calculations and preserved sizing rules.
