@@ -198,5 +198,5 @@ Status reflects code, tests and documentation actually completed. `Blocked` rows
 | R33 | README, AGENTS and API discovery describe actual boundaries | User prompt | Documentation review | Done |
 | R34 | Tests, syntax, YAML and diff checks are reported from actual runs | User prompt | Build log with exact commands/results | Done |
 | R35 | No real Bitget mutation is used during implementation/verification | User prompt | No exchange mutation method or call; build log attestation | Done |
-| R36 | Commit on main and refetch/verify commit if repository allows | User prompt/repo permissions | Commit SHA, fetched file SHAs, clean worktree | In progress |
+| R36 | Commit on main and refetch/verify commit if repository allows | User prompt/repo permissions | GitHub owner connection advanced `main` to `f973b9c776f45c830aed9c3c13e4e7a69ce1b7d14844bc81ca7db0c2d6494949`; fetched tree `c3c2819605f4cbee117c2b94f7aebbd3747cd1412739a3fdd389b932aad0dc96` matches the reviewed local tree | Done |
 | R37 | Independently assess the trailing multiplier at 1.0x, 1.5x and 2.0x using a reproducible out-of-sample historical window; do not tune the baseline to the ranking sample | User prompt; public Bitget historical market data | Public price history cannot establish stop activation/fill semantics; do not present a price-only proxy as a trailing backtest | Blocked by R24 |\n

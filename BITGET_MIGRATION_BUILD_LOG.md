@@ -45,7 +45,7 @@
 - Ran `git diff --check`; it passed. Git emitted only expected LF-to-CRLF working-tree notices for three text files.
 - Recomputed all six preserved Combo/GET-only Git blob hashes and confirmed they match the baseline values recorded above.
 - The unauthenticated full-universe public smoke recorded earlier passed with 922 eligible instruments, 911 ranked instruments and `liveTradingEnabled=false`. The report stayed outside the repository. No private API call or exchange mutation was made.
-- The implementation remains blocked for live trading by `BITGET_TRAILING_STOP_CONTRACT_UNVERIFIED`; no order mutation route exists in the Bitget client. R36 remains open until the commit is pushed and fetched back from `main`.
+- The implementation remains blocked for live trading by `BITGET_TRAILING_STOP_CONTRACT_UNVERIFIED`; no order mutation route exists in the Bitget client. The GitHub owner connection advanced `main` to `f973b9c776f45c830aed9c3c13e4e7a69ce1b7d14844bc81ca7db0c2d6494949`; `git fetch origin main` returned the same commit, and its tree SHA `c3c2819605f4cbee117c2b94f7aebbd3747cd1412739a3fdd389b932aad0dc96` exactly matched the reviewed local tree.
 
 ## Implementation iterations
 
