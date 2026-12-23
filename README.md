@@ -50,19 +50,28 @@ The intended replacement is:
 
 ### The only three user-created Bitget Actions secrets
 
-When the authenticated Bitget integration is deployed, create exactly these repository Actions secrets:
+Bitget's official UTA Quick Start names the system-generated HMAC credentials `APIKey`, `Secretkey` and `Passphrase`. Create exactly these three GitHub **Repository secrets** (not Actions Variables):
 
-| Secret name | Bitget value |
-|---|---|
-| `BITGET_API_KEY` | System-generated Bitget API key |
-| `BITGET_API_SECRET` | Corresponding HMAC secret key |
-| `BITGET_API_PASSPHRASE` | Passphrase chosen when the API key was created |
+| Exact GitHub Actions Secret name | Copy this Bitget API Key Management value | Node.js environment variable |
+|---|---|---|
+| `BITGET_API_KEY` | `APIKey` | `process.env.BITGET_API_KEY` |
+| `BITGET_API_SECRET` | `Secretkey` | `process.env.BITGET_API_SECRET` |
+| `BITGET_API_PASSPHRASE` | `Passphrase` | `process.env.BITGET_API_PASSPHRASE` |
 
-Matching process environment variables use the same names. Do not create any other user-supplied token/secret, RSA private-key secret, PAT, `GH_PAT`, `GITHUB_PAT`, custom `GITHUB_TOKEN`, or any Bitget repository Variable.
+These uppercase names are this repository's environment-variable convention; they are not names prescribed by Bitget.
 
-GitHub Actions supplies its own short-lived `GITHUB_TOKEN` automatically for workflow operations. The user must not create or maintain it. Use only the minimum workflow permission necessary for validated state commits.
+The authenticated Bitget GitHub Actions step must map them exactly as follows:
 
-The public market-data stage does not require the Bitget secrets. The authenticated account/rebalance stage uses only the three secrets above.
+```yaml
+env:
+  BITGET_API_KEY: ${{ secrets.BITGET_API_KEY }}
+  BITGET_API_SECRET: ${{ secrets.BITGET_API_SECRET }}
+  BITGET_API_PASSPHRASE: ${{ secrets.BITGET_API_PASSPHRASE }}
+```
+
+The Node.js client must read those same three names with `process.env`. Do not substitute `BITGET_SECRET_KEY`, `BITGET_SECRETKEY`, `BITGET_PASSPHRASE`, `BITGET_API_PASSWORD` or any alias. Do not create RSA credentials, an extra API token, a PAT or additional Bitget Variables.
+
+GitHub automatically supplies its own short-lived `GITHUB_TOKEN` to Actions workflows; it is not a secret you need to create. It must not be passed to the Bitget API client. The initial public market-data stage does not need Bitget credentials; the authenticated stage uses the three secrets above.
 
 ### Automatic workflow behavior
 
