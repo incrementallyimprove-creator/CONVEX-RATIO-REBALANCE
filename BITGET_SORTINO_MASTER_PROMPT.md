@@ -1,427 +1,619 @@
-# Master Prompt: Build the Bitget UTA Main Daily Sortino Workflow
+# Codex Master Prompt: Complete Pionex-to-Bitget UTA Sortino Migration, Verify, and Activate on main
 
-## Role and mandate
+## Mission and completion outcome
 
-Act as an autonomous senior quantitative developer, exchange-integration engineer, and reliability auditor.
-
-Implement a reliable, Bitget-native main GitHub Actions workflow for the existing daily Sortino ranking strategy in:
+You are Codex operating as the autonomous lead exchange-integration engineer, quantitative implementation engineer, reliability engineer, and adversarial reviewer for:
 
 `incrementallyimprove-creator/CONVEX-RATIO-REBALANCE`
 
-This is an execution task, not a request for recommendations alone. Inspect the repository, research the current official Bitget API documentation, write a comprehensive implementation plan, challenge that plan, wait for the required review interval, implement the authorized scope, test it, commit the completed changes to `main`, and verify the committed files.
+Complete the migration of the repository's **entire Sortino perpetual strategy lifecycle** from Pionex to Bitget Unified Trading Account (UTA) v3. This includes market data, the existing signed-Sortino strategy, account preflight, collateral and sizing, position ownership/reconciliation, order execution, native protective trailing stops, durable state, GitHub Actions automation, tests, documentation and deactivation of obsolete Pionex Sortino automation.
 
-The strategy is responsible for the financial ranking and candidate-selection decisions. Exchange integration code must deliver complete and accurate data and safe infrastructure without substituting a different financial strategy.
+Commit the completed migration directly to `main` when repository permissions permit. The desired end state is an automatically operating Bitget Sortino workflow: after the user has configured the three Bitget API secrets listed below, the next eligible scheduled run should authenticate, validate prerequisites and manage the strategy without requiring a manual workflow dispatch, extra token, approval click, or additional configuration variable.
 
-## 1. Scope boundaries
+This is an implementation mandate, not a plan-only task. Plan, challenge the plan, implement, test, repair, commit and verify end-to-end. Do not stop after producing recommendations.
 
-Create a separate Bitget-native Sortino data/monitoring path and a clearly named main Bitget Sortino workflow.
+## 1. User-authorized decisions and strict credential contract
 
-Keep the existing Pionex implementation and Futures Combo discovery process intact unless a minimal, demonstrably necessary shared-code refactor is required. Any shared refactor must preserve Pionex behavior and pass its existing regression suite.
+### Exchange and authentication
 
-The initial Bitget workflow is a read-only market-data and signal workflow. It must not place, cancel, amend, transfer, withdraw, close or otherwise mutate anything on a Bitget account. The presence of credentials must never activate live trading.
+- Exchange: Bitget Unified Trading Account (UTA).
+- API generation: current UTA REST API v3 only for the new integration.
+- Product: USDT-margined perpetual futures, category `USDT-FUTURES`.
+- Authentication: **system-generated HMAC-SHA256 API key only**.
+- Do not implement RSA, `BITGET_RSA_PRIVATE_KEY`, multiple signing schemes or authentication fallback.
+- Do not mix Classic v2 endpoints into the UTA v3 adapter.
 
-Do not implement Bitget live order execution in this task. A later live-execution project would require separate authorization, account-state verification, ownership rules, order lifecycle safeguards, fill reconciliation and failure recovery.
+### The only three user-created GitHub Actions secrets
 
-## 2. Required repository reconnaissance
+Use exactly these secret names and matching environment-variable names:
 
-Before planning implementation, inspect the repository tree and the relevant source files, tests, configuration, state and workflows.
+1. `BITGET_API_KEY`
+2. `BITGET_API_SECRET`
+3. `BITGET_API_PASSPHRASE`
 
-At minimum inspect:
+Meaning:
+- `BITGET_API_KEY`: Bitget system-generated API key.
+- `BITGET_API_SECRET`: corresponding system-generated HMAC secret key.
+- `BITGET_API_PASSPHRASE`: passphrase chosen when the API key was created.
 
-- `README.md`
-- `sortino-strategy.mjs`
-- `sortino-strategy.test.mjs`
-- `sortino-monitor.mjs`
-- `sortino-monitor.test.mjs`
-- `pionex-api.mjs`
-- Existing Pionex account/deployment modules and tests
-- `.github/workflows/daily-sortino-monitor.yml`
-- `.github/workflows/sortino-live-deploy.yml`
-- Relevant state files and existing signal snapshots
-- Any existing Bitget-specific files, workflows, credentials contract or notes
-
-Inspect actual workflow triggers rather than assuming that a README description accurately reflects the current workflow. Record any documentation/workflow discrepancy rather than silently propagating it.
-
-### Important shared-code issue
-
-The existing `buildDailySortinoPortfolio` implementation contains a Pionex-specific symbol suffix check for `_USDT_PERP`. Bitget uses its own native instrument identifiers (for example, symbols in the `BTCUSDT` form in current UTA examples).
-
-Do not fabricate Pionex-style Bitget symbols. Prefer separating exchange-specific instrument eligibility from exchange-independent mathematical ranking so the pure Sortino engine can consume validated native exchange symbols. Preserve the existing Pionex eligibility behavior in its adapter and tests. Do not weaken duplicate detection, candle validation or data-integrity checks.
-
-## 3. Official Bitget documentation research
-
-Use the current official Bitget documentation, preferring the UTA documentation for a new integration:
-
-- UTA introduction: https://www.bitget.com/docs/uta/Introduction
-- UTA REST API: https://www.bitget.com/docs/uta/rest-api
-- UTA Quick Start: https://www.bitget.com/docs/uta/quick-start
-- UTA/Classic upgrade guide: https://www.bitget.com/docs/classic/uta-api-upgrade-guide
-- UTA demo API documentation: https://www.bitget.com/docs/uta/demo-trading/rest-api
-
-Bitget recommends UTA; its documentation describes Classic as in maintenance mode receiving essential updates. Prefer UTA and its current v3 interface where the necessary public market-data operations are supported.
-
-Do not mix UTA v3 and Classic v2 endpoint conventions. Do not invent endpoints, response fields, parameter names, instrument identifiers or API capabilities.
-
-Verify the current official documentation for:
-
-- USDT perpetual instrument discovery and product category.
-- Instrument status and eligibility metadata.
-- Daily candle endpoint, interval, response shape and timestamp units.
-- Candle pagination and historical coverage.
-- Server-time endpoint and timestamp handling.
-- Rate limits and retryable errors.
-- Public versus private endpoint classification.
-- API key type and signing scheme.
-- Required permissions for each private endpoint considered.
-- Any relevant product or jurisdiction restrictions.
-
-The read-only market-data workflow should use public endpoints wherever possible and must not require private credentials just to calculate Sortino rankings.
-
-## 3A. Version policy and GitHub Actions configuration
-
-### Exchange API and runtime versions
-
-- Use Bitget Unified Trading Account (UTA) REST API v3 for the new integration. Do not mix Classic v2 endpoints into the adapter.
-- Keep the API base URL, UTA API generation, and USDT futures product category as reviewed constants in the Bitget adapter (for example, `https://api.bitget.com`, UTA v3, and `USDT-FUTURES`). Do not make endpoint routing or the product universe freely changeable by GitHub Variables.
-- Use Node.js 26 LTS for the new Bitget workflow. As of December 23, 2026, Node 26 is Active LTS. Use the supported 26.x release line and adopt security/patch updates after the full test suite passes. Do not change the existing Pionex workflows' Node version as part of this task.
-- The repository currently has no root `package.json`; do not introduce a package manager or dependencies merely to add version metadata. Prefer the existing native Node.js `.mjs` approach.
-- Use semantic versioning for the Bitget adapter as a release identity: begin at `0.1.0` while the integration is under validation; advance patch for compatible fixes, minor for backwards-compatible capabilities, and major for breaking adapter contract changes. Tag a stable `1.0.0` only after the integration has passed the acceptance and operational verification criteria.
-- Keep the financial strategy version separate from the adapter version and snapshot schema. Preserve the existing `signalVersion: 1` meaning; increment it only for a breaking snapshot-schema change. Record a stable strategy identifier such as `daily-sortino-signed-7d-v1`; do not change it unless the financial methodology changes under separate review.
-
-### GitHub Actions dependency versions
-
-As of December 23, 2026, the verified stable release references to consider are `actions/checkout v7.0.1` and `actions/setup-node v7.2.0`. Recheck the official action repositories immediately before implementation because releases can change.
-
-Pin each action to its verified full 40-character commit SHA, not a mutable major tag. Retain the human-readable release tag as a YAML comment. Verify that every SHA belongs to the official action repository. Keep checkout's SHA-256 Git object-format compatibility and explicit `ref: main`.
-
-### GitHub Actions secrets and variables — only Bitget API credentials
-
-The initial market-data-only stage uses public Bitget endpoints and requires no API credentials. When the authorized private Bitget API integration is ready, the only user-created GitHub Actions secrets for Bitget must be these three:
-
-- `BITGET_API_KEY`
-- `BITGET_API_SECRET`
-- `BITGET_API_PASSPHRASE`
-
-Do not require, create or document any other user-supplied token secret, GitHub personal access token, `GH_PAT`, `GITHUB_PAT`, custom `GITHUB_TOKEN`, or RSA private-key secret.
-
-GitHub Actions provides its own short-lived `GITHUB_TOKEN` automatically for workflow operations. It is platform-generated, not a user-created repository secret, and the user must not be asked to add or maintain it. Declare only the minimal workflow permissions needed for state persistence. Do not create a repository-level variable for it.
-
-No repository-level Bitget Variables are required. Keep API base URL, UTA API generation/version, product category, settlement coin, retry policy and financial methodology as reviewed code constants. Do not introduce a `BITGET_ENABLE_TRADING` variable or any runtime switch that can activate account mutation.
-
-Keep existing `PIONEX_API_KEY` and `PIONEX_API_SECRET` exclusively in the existing Pionex deployment workflow. Never pass Pionex credentials to the Bitget job.
-
-## 4. Bitget authentication — HMAC-SHA256 only
-
-**Decision: use Bitget's system-generated HMAC API key for this repository. Do not implement RSA authentication or support multiple signing modes.**
-
-Bitget supports RSA signing as well, but this project will deliberately use HMAC-SHA256 because it is directly documented in the UTA Quick Start, uses Node.js built-in cryptography, and has a simpler implementation, test, rotation and maintenance path. RSA would introduce a separate private-key generation, storage and parsing path without removing the need for the API key and passphrase. Reconsider RSA only if Bitget changes its support for HMAC or a separately reviewed security requirement justifies the additional operational complexity.
-
-Use exactly these three repository GitHub Actions secrets and matching environment-variable names:
-
-- `BITGET_API_KEY` — Bitget API key.
-- `BITGET_API_SECRET` — system-generated Bitget secret key used for HMAC-SHA256 signing.
-- `BITGET_API_PASSPHRASE` — user-selected passphrase associated with the API key.
-
-Matching Node.js accesses:
-
+Use:
 - `process.env.BITGET_API_KEY`
 - `process.env.BITGET_API_SECRET`
 - `process.env.BITGET_API_PASSPHRASE`
 
-These names are the repository's internal conventions; Bitget does not prescribe GitHub secret names.
+These are repository naming conventions, not names imposed by Bitget.
 
-Do not create a fourth credential. Do not implement `BITGET_RSA_PRIVATE_KEY`, RSA key generation, RSA key parsing or automatic HMAC/RSA fallback. Do not ask the user to paste credentials into chat or commit them to the repository.
+**Do not require or create any other user-supplied secret, token, personal access token, GitHub App token, deploy key, webhook secret or API credential.** In particular, do not introduce `GH_PAT`, `GITHUB_PAT`, a custom `GITHUB_TOKEN` secret, RSA credentials, `BITGET_AUTH_MODE`, `BITGET_ENABLE_TRADING` or any other `BITGET_*` repository Variable.
 
-For authenticated REST requests, Bitget UTA requires:
+GitHub Actions supplies its own short-lived `GITHUB_TOKEN` automatically. It is not a user-created secret. Use it with the minimum workflow permission needed to commit validated public strategy state to `main` (normally `contents: write`). Do not ask the user to create or copy a token. Do not require `actions: write` if the architecture does not dispatch another workflow.
 
+Do not place API values in source, committed configuration, state files, artifacts, logs, summaries, test fixtures or chat output. Never print environment dumps, signatures, auth headers, passphrases or account/private data.
+
+### API-key permissions required
+
+Verify the current Bitget UTA permission names and endpoint-level permissions immediately before implementation. The key must have the minimum permissions that actually support:
+- UTA trade read/write for account positions, orders/fills, cancellations and placing strategy/order instructions.
+- UTA management read/write only if the implementation uses the leverage-setting endpoint to establish the existing 5x target.
+
+Do not grant transfer, withdrawal or unrelated copy-trading permissions. Do not implement any transfer or withdrawal function. If a necessary permission is missing, fail closed with a sanitized explanation and retry on the next scheduled run; never try to bypass the permission restriction.
+
+## 2. Current repository facts to verify before changing anything
+
+The live repository is the source of truth. Read:
+- `AGENTS.md`
+- `README.md`
+- `API_DISCOVERY.md`
+- This master prompt
+- The full repository tree
+- All Sortino sources, tests, state and workflows
+- All Combo-discovery sources, tests and workflows
+
+Known current architecture, which must be re-verified:
+- `sortino-monitor.mjs` and `sortino-strategy.mjs` are Pionex-specific.
+- `sortino-live-deploy.mjs` is a Pionex live-order deployment path.
+- `sortino-account-preflight.mjs` and `sortino-account-configure.mjs` are Pionex-specific.
+- `pionex-trading-api.mjs` is the Pionex mutation client.
+- `.github/workflows/daily-sortino-monitor.yml`, `.github/workflows/sortino-account-preflight.yml` and `.github/workflows/sortino-live-deploy.yml` are legacy Sortino workflows.
+- `.github/workflows/combo-discovery.yml`, `combo-discovery.mjs`, `pionex-frontend-trace.mjs` and the GET-only `pionex-api.mjs` serve a separate Pionex Futures Combo discovery function.
+
+A previously inspected discrepancy: README described the Pionex Sortino monitor as running every five minutes, but its actual workflow YAML had no `schedule` trigger. Do not preserve this discrepancy. The new Bitget workflow must have a real recurring schedule on `main`.
+
+## 3. Hard workstream boundaries
+
+### Migrate the complete Sortino workstream
+
+The Bitget migration must replace all Pionex-specific Sortino runtime dependencies:
+- Daily market data and instrument discovery.
+- Pure Sortino strategy integration.
+- Account state and position-mode preflight.
+- Per-instrument leverage/margin preflight and configuration.
+- Available collateral discovery and position sizing.
+- Strategy-owned position identification and reconciliation.
+- Entry, close/reduce and rebalancing order lifecycle.
+- Native trailing-stop creation, discovery, verification and lifecycle.
+- Idempotency, recovery, state persistence and sanitized reporting.
+- GitHub Actions schedule and deployment.
+
+The intended live strategy must not continue using Pionex market data, Pionex account state or Pionex trading endpoints.
+
+### Preserve the separate Pionex Futures Combo workstream
+
+Do not change its behavior or weaken its safety boundary:
+- `combo-discovery.mjs`
+- `pionex-frontend-trace.mjs`
+- Their tests
+- `.github/workflows/combo-discovery.yml`
+- `pionex-api.mjs` GET-only request guard
+
+Do not add trading mutations to the Pionex GET-only client or Combo workflow. Do not modify, create, cancel or close any Pionex bot or position.
+
+### Retire obsolete Pionex Sortino automation
+
+Disable or remove the old Pionex Sortino workflows from `.github/workflows/` so they cannot perform Pionex Sortino trading after the migration. Preserve useful historical source/tests as clearly marked legacy/archive material where appropriate, but ensure no active Pionex Sortino workflow can be accidentally triggered by a push, schedule, workflow-run event or manual dispatch.
+
+Do not delete or disable the separate Pionex Combo discovery workflow.
+
+Remove Pionex secrets from the migrated Bitget Sortino workflow. The new Bitget Sortino workflow must depend only on the three Bitget API secrets for authenticated exchange operations.
+
+Update `AGENTS.md`, `README.md` and relevant API documentation so their instructions describe the new ownership boundaries accurately and no longer contradict the actual workflows.
+
+## 4. Autonomous engineering process: plan, challenge, execute, review
+
+Use Codex's strongest available reasoning mode and repository tools. Work end-to-end. If sub-agents are available, delegate independent **read-only** tasks such as:
+- Bitget API documentation/endpoint audit.
+- Security and trading-lifecycle threat review.
+- Strategy-calculation and regression-test review.
+
+Do not allow multiple agents to modify the same working tree concurrently. One lead agent owns implementation and integration.
+
+### Phase 0 — read-only preflight
+
+Before modifying files:
+1. Inspect the complete tree and actual `main` state.
+2. Read `AGENTS.md`, `README.md`, `API_DISCOVERY.md`, the full Sortino implementation, tests, state and all affected workflows.
+3. Identify every Pionex Sortino API dependency and every live side effect.
+4. Identify every Combo dependency that must remain untouched.
+5. Inspect current GitHub Actions permissions, triggers, checkout pins, Node versions and state-commit design.
+6. Verify current official Bitget UTA v3 documentation for every intended endpoint, field, permission, pagination rule, order status and rate limit.
+7. Record any mismatch between current repository behavior and documentation.
+
+### Phase 1 — write and adversarially review a concrete plan
+
+Create or update a concise `BITGET_MIGRATION_PLAN.md` before application-code changes. Include:
+- Current-state findings and exact source paths.
+- Target architecture and data-flow diagram.
+- API endpoint/permission matrix.
+- HMAC signing contract.
+- Signal and sizing invariants.
+- Position ownership and reconciliation design.
+- Native trailing-stop policy.
+- Workflow triggers and state machine.
+- Files to add, change, retire or preserve.
+- Test matrix and exact commands.
+- Rollback and recovery plan.
+- Explicit unsafe conditions that cause a no-trade result.
+
+Then independently challenge the plan for:
+- Wrong API generation or endpoint.
+- Wrong product category, symbols, field units or candle boundaries.
+- Incomplete universe/candle pagination.
+- HMAC prehash/query/body mismatch or timestamp drift.
+- Leaked secrets/account data.
+- Incorrect one-way/hedge-mode semantics.
+- Misidentified manual positions, orders or protective stops.
+- Over-closing, reversal, partial fills, duplicate orders or unprotected exposure.
+- Workflow recursion, missing schedule, missing secret access or missing state permissions.
+- Any route that can still use Pionex for Sortino trading.
+- Any requirement for a fourth secret, token or additional manual setup.
+
+Revise the plan before implementation. No approval is required for work within this prompt: the user has authorized the migration, scheduled automation and Bitget live strategy execution after credentials are configured. Do not stop to ask for routine implementation confirmation. If the official API does not support a required safety guarantee, do not guess; implement a fail-closed behavior and clearly record that exact blocker.
+
+### Phase 2 — implement using test-first, small verified increments
+
+Use red/green/refactor:
+1. Add the smallest deterministic failing test for a behavior.
+2. Implement the minimal correct behavior.
+3. Run focused tests.
+4. Refactor only while preserving tested behavior.
+5. Run the broader regression suite at milestones.
+
+Keep the pure financial logic exchange-independent. Keep all exchange-specific symbols, response parsing, timestamp conventions, endpoints, permissions and order schemas inside the Bitget adapter.
+
+Update `BITGET_MIGRATION_PLAN.md` and create/update `BITGET_MIGRATION_BUILD_LOG.md` with observed work and actual test evidence. Do not write predicted test results as completed facts.
+
+## 5. Official Bitget UTA v3 documentation requirements
+
+Use current official Bitget UTA docs, not third-party SDK assumptions. Start from:
+- https://www.bitget.com/docs/uta/rest-api
+- https://www.bitget.com/docs/uta/quick-start
+- https://www.bitget.com/docs/uta/best-practices-guide
+- https://www.bitget.com/docs/uta/Introduction
+
+Relevant endpoint families to verify against current docs before coding:
+- UTA market instruments: `GET /api/v3/market/instruments`
+- UTA market candles: `GET /api/v3/market/candles`
+- UTA server time: `GET /api/v3/market/time`
+- UTA account settings: `GET /api/v3/account/settings`
+- UTA positions: `GET /api/v3/position/current-position`
+- UTA unfilled orders: `GET /api/v3/trade/unfilled-orders`
+- UTA order information: `GET /api/v3/trade/order-info`
+- UTA fills: `GET /api/v3/trade/fills`
+- UTA regular order: `POST /api/v3/trade/place-order`
+- UTA cancel order: `POST /api/v3/trade/cancel-order`
+- UTA set leverage: `POST /api/v3/account/set-leverage`
+- UTA place strategy order: `POST /api/v3/trade/place-strategy-order`
+- UTA unfilled strategy orders: `GET /api/v3/trade/unfilled-strategy-orders`
+- UTA historical strategy orders: `GET /api/v3/trade/history-strategy-orders`
+- UTA cancel strategy order: verify the current documented cancel-strategy endpoint before using it.
+
+These are research starting points, not permission to assume fields or semantics. Verify exact request/response structures, timestamp units, pagination cursors, maximum date ranges, market filters and endpoint permissions from current official documentation. Never invent or copy a Classic v2 payload into UTA v3.
+
+Use:
+- API base URL `https://api.bitget.com`
+- Product category `USDT-FUTURES`
+- Native Bitget symbols such as `BTCUSDT`; never transform them into Pionex suffix identifiers.
+
+## 6. HMAC authentication implementation
+
+Implement one small, well-tested HMAC authentication module using Node.js built-in `node:crypto`; no third-party dependency is needed for signing.
+
+Private REST headers:
 - `ACCESS-KEY`
 - `ACCESS-SIGN`
 - `ACCESS-TIMESTAMP`
 - `ACCESS-PASSPHRASE`
+- Include documented JSON content and locale headers as required.
 
-Generate `ACCESS-SIGN` as Base64-encoded HMAC-SHA256 of the UTF-8 request prehash:
+Construct the HMAC-SHA256 prehash exactly as the current Bitget docs specify:
+`timestamp + uppercase_method + requestPath + ("?" + canonicalQueryString when non-empty) + exactBodyText`
 
-`timestamp + uppercase_method + requestPath + ("?" + queryString if non-empty) + body`
+Base64-encode the HMAC digest. The exact timestamp, URL path, transmitted query string and serialized body must be byte-for-byte identical to what is signed.
 
-Use the millisecond timestamp sent in `ACCESS-TIMESTAMP`. The request path, query string and exact serialized request body used in signing must match the request actually transmitted. Follow Bitget's documented query-string ordering/canonicalization rules.
+Required:
+- GET query parameters canonicalized exactly as official docs specify.
+- POST body serialized once and reuse the exact string for both signature and fetch.
+- Millisecond timestamp.
+- Server-time offset measured from Bitget's server-time endpoint.
+- Fail closed if server time is unavailable or outside the documented validity window.
+- Bounded timeout, retry only idempotent reads and documented transient failures; never blindly retry a POST with an unknown outcome.
+- Validate `code === "00000"` and response shape.
+- Redact all auth material from errors.
 
-Bitget documents a 30-second validity window for request timestamps. Synchronize local time against Bitget server time, maintain a measured offset if needed, and fail closed if time cannot be trusted.
+The three Bitget secrets must be injected only into the authenticated private-exchange step(s). Public instrument and candle requests must not receive API credentials.
 
-Use `Content-Type: application/json` for JSON POST requests and the documented locale header where required or useful.
+## 7. Strategy rules — preserve existing financial methodology
 
-Public endpoints do not require authentication. Do not inject API credentials into public calls. Do not access private endpoints in the read-only market-data workflow.
+Do not turn this migration into a strategy redesign. Preserve the current strategy mathematics and signal priority.
 
-Never print credentials, signatures, auth headers, passphrases or account data in logs, job summaries, artifacts or error messages.
+### Universe
 
-## 5. Permissions, identity verification and account eligibility
+Discover all eligible actively trading Bitget USDT-margined perpetual swaps supported by UTA. Do not apply arbitrary category, market-cap, popularity, turnover or top-volume filters.
 
-Map each private endpoint to the precise current UTA permission it requires. Bitget documents distinct UTA trade read-only/read-write and UTA management read-only/read-write permission groups. Do not assume one generic "read" permission enables all account, trade and management endpoints.
+Verify each instrument's:
+- Product category.
+- Perpetual/contract status.
+- Native symbol.
+- Quote/settlement currency.
+- Active/trading status.
+- Quantity step, precision, minimum/maximum quantity and notional.
+- Price tick/precision.
+- Any documented restrictions necessary for valid order placement.
 
-The initial read-only Sortino workflow should not need any private API key.
+If instrument pagination is incomplete, duplicated or malformed, abort the cycle rather than rank a partial universe.
 
-If a future, separately authorized feature needs private access:
-
-- Use only the read permissions required for the exact account endpoints.
-- Use trade read/write only if order placement or cancellation is separately authorized.
-- Use management write only if an actual account-setting change is separately authorized and required.
-- Do not grant transfer or withdrawal permission.
-
-Bitget's UTA demo-trading documentation states that KYC is needed. Do not assume Bitget avoids identity verification or account eligibility rules. Before any future authenticated trading project, verify the account's current identity-verification status, jurisdictional eligibility and derivatives-product availability in the actual account. Never attempt to bypass verification or product restrictions.
-
-Bitget strongly recommends IP-binding API keys. Use stable trusted runner egress IPs where practical. Do not assume standard GitHub-hosted runner egress IPs are fixed or suitable for a narrow allowlist.
-
-Bitget states that the passphrase cannot be retrieved if lost; the API key must be recreated. Keep all selected credentials in GitHub Actions secrets or equivalent secure environment variables only.
-
-## 6. Financial ranking rules — preserve exactly
-
-Use the existing repository's strategy definitions. Do not silently optimize, replace or reinterpret the financial methodology.
-
-### Observation window
+### Return window
 
 - Seven completed UTC daily close-to-close returns.
-- Eight consecutive completed UTC daily closes are required.
-- Exclude the currently forming daily candle.
-- The last close in the calculation must be the close immediately preceding the current UTC daily boundary.
-- The calculation must use the exact same UTC candle boundaries across all instruments.
+- Eight consecutive completed UTC daily closes.
+- Exclude the currently forming candle.
+- Use identical daily boundaries across the entire universe.
+- Require positive finite closes and exact consecutive timestamps.
+- If any individual instrument has an invalid history, exclude it with a reason; if the request or universe pagination is incomplete, abort the complete cycle.
 
 ### Sortino calculation
 
-For each eligible Bitget perpetual:
+For seven daily returns:
+- MAR = 0.
+- Mean return = arithmetic mean of all seven returns.
+- Downside deviation = square root of the mean of squared negative returns, treating non-negative returns as zero and dividing by all seven observations.
+- Sortino = mean return / downside deviation.
 
-1. Calculate the seven daily close-to-close returns.
-2. Minimum acceptable return (MAR) = zero.
-3. Mean return = arithmetic mean of the seven daily returns.
-4. Downside deviation = root mean square of the negative daily returns, treating non-negative returns as zero. Divide by the total number of seven observations, not only the number of negative observations.
-5. Sortino = mean daily return / downside deviation.
-
-If downside deviation is zero or non-finite, the Sortino is undefined and that instrument must be excluded with a clear reason. Do not replace undefined metrics with zero or infinity.
+If downside deviation is zero or non-finite, the Sortino is undefined: exclude it. Do not substitute zero or infinity.
 
 ### Ranking
 
-- Long = instrument with the highest signed Sortino.
-- Short = instrument with the lowest signed Sortino.
-- This is signed ranking, not absolute-Sortino ranking.
-- Do not turn the highest positive Sortino into a short because of its absolute magnitude.
-- Do not impose an arbitrary minimum positive Sortino threshold.
-- Do not add a funding, momentum, turnover, volume or asset-category ranking overlay.
-- Do not restrict the universe to a predetermined top-N set.
+- Long = highest **signed** Sortino.
+- Short = lowest **signed** Sortino.
+- Never rank by absolute Sortino.
+- Never reverse the short candidate queue.
+- Do not introduce funding, momentum, turnover, volume or other financial ranking overlays.
+- Do not set arbitrary positive-Sortino thresholds.
+- Require distinct long and short instruments.
 
 ### Volatility and weights
 
-- Calculate sample standard deviation from the same seven daily returns.
-- Calculate inverse-volatility weights for the selected long and short.
-- Normalize the two weights to sum to one.
-- This is a relative signal weight only; it is not an account-equity allocation, leverage instruction or order quantity.
+- Sample standard deviation of the same seven daily returns.
+- Inverse-volatility weights normalized across the selected long and short.
+- Preserve full ranked candidate queues:
+  - Long: highest to lowest signed Sortino.
+  - Short: lowest to highest signed Sortino.
+- If the first-ranked pair cannot satisfy exchange order minimums, traverse candidates in the correct direction without changing ranking priority or imposing arbitrary top-N cuts.
 
-The ranking must contain distinct long and short instruments. If fewer than two valid instruments remain, fail the cycle rather than invent a position.
+Use deterministic tie-breaking (native symbol ascending) and test it.
 
-## 7. Bitget universe and historical data
+## 8. Position sizing and account configuration
 
-Discover all eligible actively trading USDT-margined perpetual swaps supported by the chosen UTA API product.
+Migrate existing sizing values unless current Bitget contract constraints make them invalid:
+- Target leverage: 5x, never exceed 5x.
+- Margin preference: cross margin (`crossed`).
+- Collateral reserve: 10%.
+- Entry price protection/slippage cap: 0.5%.
+- Order execution: limit FOK where supported and appropriate.
 
-Do not arbitrarily restrict by asset category, market capitalization, volume or an arbitrary instrument count.
+Calculate gross target notional from **available USDT collateral actually usable by UTA**, not from total account equity:
+`availableCollateral × 5 × (1 - 0.10)`
 
-For every instrument, verify:
+Allocate that notional using the strategy's inverse-volatility weights, respecting exchange minimums and precision. Quantities must be rounded down to permitted steps; never round upward beyond the validated target exposure.
 
-- UTA product category corresponding to USDT futures.
-- Correct perpetual contract type.
-- Native Bitget symbol/instrument identifier.
-- Quote/settlement currency.
-- Active/trading status.
-- Exchange contract metadata needed for eligibility.
-- Daily candle interval and timestamp units.
-- Eight exact, consecutive completed UTC daily closes.
-- Positive finite closing prices.
-- Duplicate timestamps and conflicting duplicate records.
-- Pagination completeness and endpoint-specific request limits.
+Do not transfer assets between accounts. Do not withdraw. Do not use any transfer endpoint. Do not automatically switch account mode, asset mode, margin mode globally or position mode as a convenience.
 
-Do not assume Pionex identifiers such as `BTC_USDT_PERP` are Bitget identifiers. Preserve Bitget's native identifiers in reports and state.
+Read current UTA account settings and support the documented one-way or hedge position modes correctly. Use exact side/position-side/reduce-only semantics for the discovered mode. If the account is in an unsupported or transitional mode, skip live execution.
 
-Do not assume the candle response has the same object shape as the Pionex response. Parse the actual documented Bitget UTA response and normalize it into the generic strategy input format without altering the values or timestamp semantics.
+For each selected instrument, verify cross-margin and leverage configuration. If setting per-symbol leverage is necessary, use only the documented UTA management permission and the exact per-symbol endpoint; read back and verify the resulting configuration before placing an order. Never increase above 5x. Do not change global hold mode to force the strategy to run.
 
-A failed request, malformed response or incomplete universe must not silently produce a biased or partial ranking. Invalid individual candle histories may be excluded with explicit reasons only when the overall universe discovery and request cycle itself completed successfully. If the instrument-universe request or pagination is incomplete, abort the entire cycle.
+If available collateral is insufficient, do not place a smaller unvalidated pair or use borrowed/transfer funds. Follow the candidate queues and existing order-minimum logic; otherwise skip safely.
 
-## 8. Signal output and durable state
+## 9. Strategy-owned position identification and rebalance safety
 
-Reuse existing output field conventions where useful, retaining their meanings:
+This is a critical acceptance condition. Never infer that a position or order belongs to this strategy merely because its symbol appears in the latest signal.
 
-- `asOfUtc`
-- `symbolRequestsCompleted`
-- `eligibleUniverseCount`
-- `rankedCount`
-- `long`
-- `short`
-- `longCandidates`
-- `shortCandidates`
-- `ranking`
-- `excluded`
+### Strategy order identity
 
-Keep the following state paths compatible where practical:
+For ordinary orders, use deterministic unique `clientOid` values containing a compact strategy prefix/version, UTC signal day, leg and short signal digest. Respect Bitget's maximum length and documented character set. Make IDs unique per action and retry-safe.
 
-- `state/last-sortino-utc-day.txt`
-- `state/last-sortino-signal.json`
+Example shape only: `srt1-YYMMDD-L-<hash>`. Do not reuse the same client order ID for a different action.
 
-Do not allow exchange-specific field requirements to silently change the meaning of common fields. Add explicit metadata such as `exchange: "BITGET"`, API product/version, instrument category and data-source timestamps where useful.
+### Ownership proof
 
-The complete ranked candidate list should remain available for inspection. If candidate queues are persisted:
+Use current UTA fills and order history to prove which current exposure came from this strategy's own tagged opening/closing orders. Current Bitget fill-history documentation limits access to the most recent 90 days and each query range to at most 30 days; implement these limits and cursor pagination exactly.
 
-- `longCandidates` must be ordered from highest to lowest signed Sortino.
-- `shortCandidates` must be ordered from lowest to highest signed Sortino.
+Reconstruct net strategy-owned exposure by instrument and position side, using documented open/close semantics. Reconcile the reconstructed amount against current UTA positions.
 
-Do not reverse a candidate queue in a way that changes the financial selection priority.
+A position is strategy-owned only if:
+- Its origin is proven by this strategy's own tagged execution history.
+- The reconstructed net quantity and side exactly reconcile to the live position within exchange precision.
+- There are no unexplained or external fills affecting that same net position.
+- Its protective-order association is unambiguous.
 
-Sanitize output. Do not emit private account data or credentials.
+If fill history has aged out, the repository ledger is inconsistent, pagination incomplete, or any unexplained activity exists, ownership is unknown. Fail closed. Never close an unknown/manual position.
 
-## 9. Reliability and idempotency
+If the UTA account contains unrelated open positions or open orders in USDT-FUTURES that cannot be proven to belong to this strategy, do not mutate them. It is acceptable to skip the entire rebalance rather than risk mixing manual and automated exposure.
 
-The main workflow must:
+Do not write private account balances, position quantities, PnL, user IDs, order IDs, client order IDs, fills, credentials or other account-specific data into the repository's public state, logs, summaries or artifacts. Persist only public signal information and non-sensitive UTC idempotency/status markers. Keep any necessary private in-run values in memory and redact them from output.
 
-- Identify the latest completed UTC daily close.
-- Process each UTC daily date no more than once.
-- Persist the processed UTC date only after the cycle has successfully produced and validated a complete signal snapshot.
-- Recover safely from interrupted runs.
-- Prevent concurrent workflow runs from corrupting state.
-- Use bounded retries and exponential backoff for documented transient/network/rate-limit failures.
-- Respect endpoint-specific rate limits.
-- Fail closed on authentication errors, incomplete universe discovery, bad timestamps, malformed responses and data corruption.
-- Avoid duplicate decisions.
-- Never confuse a successful read-only ranking with successful trade execution.
+### Rebalance lifecycle
 
-Use a durable state-write pattern so a failed run cannot mark an unprocessed day as complete.
+Build an idempotent, crash-recoverable state machine:
+1. Acquire exclusive workflow concurrency.
+2. Read current public signal snapshot and verify exact as-of date, schema and ranking integrity.
+3. Read UTA account settings, available collateral, current positions, open regular orders and active strategy orders.
+4. Reconstruct strategy-owned exposure from documented fill/order history.
+5. Reconcile each current position and its protective trailing stop.
+6. Compute the target pair and target quantities.
+7. If positions already match the target signal and target exposure within documented tolerances, make no unnecessary changes.
+8. If an owned position must change, cancel only its own protective strategy order after exact identity proof, close/reduce only the proven owned quantity using the correct reduce-only/position-side method, and verify the close fill and zero residual.
+9. Open the required long and short using unique `clientOid` values and exchange-valid quantity/price precision.
+10. Treat an order acknowledgement as an acknowledgement only, not as a fill. Confirm order status and executions using the documented order/fill endpoints.
+11. If one leg partially fills or the two legs fail to reconcile, automatically attempt to reduce/flatten only the newly opened strategy-owned fill, then verify no residual exposure or open order. Never close unrelated positions.
+12. Establish and verify the native trailing protection for every open strategy leg before marking the rebalance complete.
+13. Persist the success/idempotency state only after both legs, quantities and protective orders are confirmed.
 
-## 10. Main workflow requirements
+Never use a close-all endpoint. Never cancel all orders. Never close an account-wide or symbol-wide position without exact ownership and quantity proof.
 
-Create a clearly named Bitget main daily Sortino workflow under `.github/workflows/`, following repository conventions.
+### Unknown outcomes and recovery
 
-The workflow must:
+- Before retrying a submission with uncertain outcome, query by its deterministic `clientOid` and reconcile actual fills.
+- Do not resubmit if an order may already have been accepted.
+- Use reduce-only close orders, exact position side and exact owned quantity.
+- On partial fills, attempt only to neutralize the known partial exposure; verify final positions and open orders.
+- If automatic rollback cannot be proved complete, halt all further entries and emit a sanitized critical status. Do not continue opening new legs.
+- Keep state transitions durable and atomic. A crash must not permit duplicate exposure on the next five-minute run.
+- Retry safe reads and reconciliation on future scheduled runs. Do not mark an unresolved failed cycle as successfully deployed.
 
-- Use manual dispatch and only appropriate existing event-driven triggers.
-- Run the relevant tests before calculating rankings.
-- Invoke the Bitget-specific market-data adapter and generic Sortino engine.
-- Persist the processed UTC daily marker and signal snapshot only after validation.
-- Publish a sanitized GitHub Actions summary.
-- Use explicit minimal permissions.
-- Use a concurrency group that prevents overlapping state writes.
-- Set `cancel-in-progress: false` for stateful processing unless there is a tested alternative.
-- Configure SHA-256 Git object format before checkout.
-- Keep `ref: main` explicit in checkout configuration.
-- Pin GitHub Actions to immutable commit SHAs consistent with repository conventions.
-- Never echo secret values or print environment dumps.
+## 10. Native Bitget trailing-stop protection
 
-**Scheduling restriction:** Do not add or enable a recurring cron schedule. Preserve the repository's existing disabled-schedule decision. Do not change existing Pionex schedules, workflow triggers or automation without a direct necessity and explicit authorization.
+Use Bitget's native UTA strategy-order API for USDT-FUTURES trailing-stop protection, not a client-side polling stop.
 
-Do not modify the existing Futures Combo discovery workflow.
+The documented UTA strategy-order endpoint is:
+`POST /api/v3/trade/place-strategy-order`
 
-## 11. Testing requirements
+For USDT-FUTURES, documented strategy type `trailing_stop` is supported. Its documented parameters include:
+- `activationPrice`
+- `activationType` (market/mark/index)
+- `trailType` (ratio/spread)
+- `trailVariance`
+- `preOrderType` (limit/market)
+- `preOrderPrice` when required for a limit preset order.
 
-Add deterministic Bitget-specific tests, without requiring live secrets.
+Verify exact current schema, units, side/position-side rules, reduce-only behavior, quantity requirements, allowed ratio range, response shape and cancel/history operations before implementation. Current UTA documentation indicates that trailing-stop ratio variance for futures is constrained to 0.1–10. Do not pass an out-of-range value or silently guess units.
 
-At minimum test:
+### Versioned trailing policy
 
-### Authentication
-- HMAC prehash construction and Base64 HMAC-SHA256 output against official documented examples or independently reproducible fixtures.
-- Exact API key, secret key and passphrase environment-variable mapping.
-- Missing credentials fail closed for private requests.
-- Correct request-path and GET query canonicalization.
-- Exact body serialization used for signing and transmission.
-- Millisecond timestamp format and 30-second time-window handling.
-- Server-time offset handling.
+Use a transparent, deterministic volatility-adaptive policy rather than inventing a fixed arbitrary percentage:
+- `trailType = ratio`
+- `activationType = mark`
+- Start trailing immediately from a fresh mark price obtained after the entry fill has been confirmed.
+- `preOrderType = market` for the protective exit.
+- Baseline `trailVariance = clamp(2.0 × dailySampleVolatility × 100, 0.1, 10)`, where sample volatility is the decimal daily standard deviation already calculated from the same seven close-to-close returns.
+- Version this rule separately as `trailingPolicyVersion: 1`.
+- Test boundary behavior and the percentage conversion explicitly; do not confuse decimal returns with percent units.
+- Do not opportunistically tune the 2.0 multiplier against the same sample used for ranking. Run a separate historical sensitivity check against 1.0x, 1.5x and 2.0x daily volatility, clearly separating in-sample and out-of-sample observations. Keep the approved baseline at 2.0x unless a robust, reproducible out-of-sample failure proves it invalid; any change must be versioned and justified in the build log.
+
+For a long, the protective exit side is sell; for a short, it is buy. Use the exact hedge/one-way position-side and reduce-only semantics verified in current Bitget documentation. Pass the exact confirmed filled base quantity.
+
+### Trailing-stop ownership and verification
+
+Bitget documentation states that `clientOid` is only supported for certain strategy order types and may not be supported for `trailing_stop`. Do not assume a client ID can be used to tag a trailing stop.
+
+Use the documented unfilled-strategy-orders and history-strategy-orders endpoints to inspect all trailing stops. Associate a stop with an owned position only when its category, symbol, side, position side, quantity, creation/update timing and full trailing parameters provide a unique exact match to the strategy's expected stop. If more than one candidate matches, or association is ambiguous, do not cancel or alter any candidate and do not claim the position is safely protected.
+
+Do not cancel a manual or unknown trailing stop. Do not create duplicate stops when a matching active native stop already exists. Confirm the newly submitted stop appears in the active strategy-order list with correct parameters before declaring the leg protected.
+
+If protective order creation or verification fails after an entry fill, immediately follow the tested fail-safe for that newly opened owned exposure: cancel any remaining entry orders, reduce/flatten only the exact known strategy-owned fill using verified close semantics, reconcile positions and open orders, and halt if flatness cannot be proven.
+
+## 11. Automatic GitHub Actions operation — no manual workflow start
+
+Create one clearly named main workflow, preferably:
+`.github/workflows/bitget-sortino-main.yml`
+
+This workflow must handle the public market-data/signal phase and the authenticated Bitget rebalance phase in one idempotent orchestration path, so no second workflow token or manual dispatch bridge is needed.
+
+### Triggers
+
+Use:
+- `schedule` with a five-minute cadence, offset away from the top of the hour, e.g. `2-59/5 * * * *` (UTC).
+- `workflow_dispatch` as a recovery/diagnostic option, subject to exactly the same idempotency and safety checks.
+- A narrowly path-filtered `push` to `main` for relevant Bitget source/tests/workflow changes so a completed migration can start automatically when the code is committed and secrets are already present.
+
+Do not trigger live trading merely because README or unrelated Combo files change.
+
+GitHub does not trigger a workflow when a repository secret is added or edited. Therefore:
+- The scheduled workflow must check whether all three Bitget secrets are present on every run.
+- If any are missing, complete the public market-data/signal stage, skip every private-account and mutation operation, publish a sanitized skipped status, and do not write a live-attempt marker.
+- When all three secrets are later added, the next scheduled run should detect them and proceed automatically. No manual dispatch, custom token or additional variable must be required.
+- The migration commit's path-filtered push trigger can also start the workflow immediately if the secrets are already configured.
+- The first scheduled run after secret setup is subject to GitHub's schedule timing; do not promise an exact start time.
+
+GitHub scheduled workflows run on the default branch, have a minimum interval of five minutes, can be delayed or dropped during high load, and may be automatically disabled in public repositories after 60 days without repository activity. Document these platform limits accurately. Choose a five-minute offset away from minute zero. Do not create dummy commits just to keep the scheduler alive.
+
+### Workflow operation and security
+
+- Branch: `main`; use explicit checkout `ref: main`.
+- Set SHA-256 Git object format before checkout.
+- Pin all GitHub Actions to verified, immutable, full 40-character commit SHAs from their official repositories; keep human-readable release tags in comments. Recheck latest supported releases immediately before implementation.
+- Use Node.js 26 LTS for the new Bitget workflow; do not change unrelated Combo workflow runtime unless necessary.
+- Use minimal permissions. `contents: write` only if required for the validated public state commit. Do not create a PAT or custom token secret.
+- Use a single state-writing concurrency group with `cancel-in-progress: false`.
+- No overlapping executions or simultaneous rebalance attempts.
+- Inject the three secrets only into the private Bitget step(s), never into public market-data steps.
+- Check all three secrets are non-empty without printing, hashing, masking through shell output, or otherwise revealing their values.
+- If secrets are missing, skip private calls cleanly and retry automatically on the next scheduled run.
+- If credentials are present but API permissions/KYC/account eligibility fail, do not mutate anything. Emit a sanitized reason and retry on later scheduled runs.
+- The workflow must not need a manually supplied `GITHUB_TOKEN`, PAT, GitHub App credential, or any other token.
+- No `BITGET_ENABLE_TRADING` switch. The presence of all three valid credentials plus successful safety preflight makes the live strategy eligible to execute automatically; no manual approval environment or approval click.
+- Keep live order execution in a distinct, clearly named step after all preflight and risk guards pass.
+- A signal-only success must never be reported as a successful exchange rebalance.
+
+### Schedule and state efficiency
+
+The monitor may run every five minutes, but it must not redownload the entire market universe and all candles on every tick after the current UTC daily signal has been fully processed. Read and validate the existing current-day snapshot first; refresh the universe/candles only when a new completed UTC daily boundary is due or the prior signal is missing/invalid.
+
+Even when the signal is already current, the scheduled run must perform the minimal safe authenticated reconciliation needed to:
+- Detect whether credentials have now been added.
+- Detect whether a previous rebalance needs idempotent recovery.
+- Determine whether today's signal has already been successfully deployed.
+- Ensure no unresolved order/fill/protection state is ignored.
+
+Persist only public signal snapshots and non-sensitive UTC processing/rebalance status. Do not put private account/order identifiers or quantities into public repository state.
+
+## 12. Version and implementation policy
+
+- UTA API v3 only.
+- Node.js 26 LTS for new Bitget workflow.
+- Bitget adapter SemVer starts at `0.1.0`; only label `1.0.0` after the full acceptance suite passes.
+- Preserve existing signal schema `signalVersion: 1` unless a deliberate breaking schema change is necessary.
+- Stable strategy identifier: `daily-sortino-signed-7d-v1`.
+- Trailing policy identifier: `trailingPolicyVersion: 1`.
+- Keep adapter, financial methodology, trailing policy and signal schema versioning separate.
+- Keep the implementation in native Node.js `.mjs` modules unless the repository already has a dependency-management standard; do not add dependencies without demonstrated need.
+
+## 13. Testing and verification requirements
+
+All tests must use deterministic fixtures/mocks. Do not submit a real order, place/cancel a real trailing stop, transfer funds or otherwise mutate a Bitget account to test the migration.
+
+### Authentication tests
+
+- HMAC prehash and Base64 HMAC-SHA256 against official examples or independently reproducible fixtures.
+- GET canonical query ordering.
+- POST exact body serialization.
+- Correct millisecond timestamp and server-time offset.
+- Expired/future timestamp fail-closed behavior.
+- Missing key/secret/passphrase fail safely.
 - Public requests operate without credentials.
-- No RSA code, RSA private-key variable, extra token secret or alternate signing fallback.
+- No RSA path, extra secret, PAT or custom token.
+- Secrets never appear in thrown error messages or reports.
 
-### Market data
-- Instrument-universe filtering.
-- Native Bitget symbol preservation.
-- Product category and settlement currency filtering.
-- Daily candle pagination.
-- Candle normalization and timestamp units.
-- Completed daily candle selection.
-- Eight closes generate exactly seven returns.
-- Exact Sortino math.
-- Highest signed Sortino long.
-- Lowest signed Sortino short.
-- Inverse-volatility weights sum to one.
-- Missing, duplicated, stale, malformed and non-finite candles.
-- Universe pagination or request failure aborts the cycle.
-- Individual invalid histories are recorded with explicit exclusion reasons.
+### Market-data tests
 
-### Workflow and state
-- UTC daily-close idempotency.
-- Recovery after interrupted processing.
-- No completion marker written after a failed calculation.
-- Concurrency and state persistence behavior.
-- Sanitized summary output.
-- No private account calls from the read-only market-data workflow.
-- No order, transfer, withdrawal or other mutation call is reachable from the main Bitget signal workflow.
+- UTA instrument pagination, duplicate detection and active USDT perpetual filters.
+- Native symbol preservation.
+- Candle endpoint interval, timestamp units, response parsing and pagination.
+- Exact completed daily candle boundaries.
+- Eight closes -> exactly seven returns.
+- Sortino mean/downside calculation with MAR=0.
+- Zero downside deviation exclusion.
+- Sample volatility and inverse-volatility weights.
+- Signed long/short ranking and deterministic ties.
+- Full candidate ordering and correct fallback search direction.
+- Invalid, duplicated, stale and incomplete candle handling.
+- Any incomplete universe request aborts the cycle.
 
-Run all relevant repository tests and syntax checks, including the existing Pionex and Futures Combo tests. Do not report only the new Bitget tests.
+### Account and execution tests
 
-## 12. Antifragile implementation discipline
+- UTA account settings and supported account modes.
+- One-way and hedge order-side/position-side/reduce-only semantics.
+- Cross-margin and 5x leverage validation.
+- Available collateral parsing; no transfer/withdraw paths exist.
+- Instrument quantity, price, notional and min/max rules.
+- FOK acknowledgement versus actual fill distinction.
+- Deterministic `clientOid` uniqueness and max length.
+- Duplicate submission/uncertain acknowledgement reconciliation.
+- Partial fills and exact reduce-only rollback.
+- Current position versus fills-history ownership reconciliation.
+- 90-day/30-day fill-history window and cursor pagination.
+- Unknown/manual positions and orders cause a no-trade result.
+- Native trailing-stop ratio bounds, activation, side, position mode and exact parameters.
+- Existing matching trailing stop is preserved; duplicates or ambiguous stops halt.
+- Missing/unconfirmed trailing stop triggers tested rollback.
+- No close-all or cancel-all endpoint can be called.
+- No Pionex trading call exists in Bitget Sortino execution.
 
-Prefer the smallest maintainable architecture that meets the requirements.
+### Workflow and state tests
 
-Avoid duplicate strategy calculations and avoid exchange-specific logic inside the pure financial ranking engine where an adapter boundary is cleaner.
+- Five-minute cron syntax, default-branch schedule, path filters and workflow name.
+- All-three-secret presence gate without logging values.
+- Missing secrets still permits public signal monitoring but skips private operations.
+- Secret addition requires no manual workflow dispatch; next scheduled run proceeds.
+- Daily UTC idempotency, repeated runs, crash recovery and concurrency.
+- Signal state is committed only after complete validation.
+- Rebalance state is committed only after reconciled orders and active protection.
+- No private account information is persisted or published.
+- Built-in GitHub token permissions are minimal.
+- Obsolete Pionex Sortino workflows are no longer triggerable.
+- Pionex Combo discovery behavior and GET-only guard remain intact.
 
-For every significant safeguard:
+Run every existing repository test plus all new Bitget tests. Run `node --check` for every changed JavaScript module. Validate all changed workflow YAML with a real parser/linter available in the environment. Run `git diff --check`.
 
-- State the failure mode it prevents.
-- Verify that it works.
-- Add a deterministic test when practical.
-- Remove redundant complexity that does not reduce a real risk.
+## 14. Live-data validation boundary
 
-Do not leave an implementation blocker unresolved when a safe automated solution exists. Do not require human intervention for ordinary automated implementation steps. Never bypass account verification, permissions or security controls.
+If the three secrets already exist in Codex's execution environment, perform read-only authenticated Bitget smoke checks (account settings, permissions, current positions, order/strategy-order reads) and verify that the key is eligible. Do not expose returned private account data.
 
-## 13. Implementation plan and mandatory wait
+If the secrets are not available in the Codex environment, do not ask the user to paste them into chat or stop the code migration. Complete all mock/fixture tests and leave the workflow ready to use repository secrets. The first scheduled production run will perform the authenticated smoke checks.
 
-Before making the first repository modification:
+Never dispatch the live workflow, call a live order endpoint, place/cancel an order or submit a strategy order during implementation or verification. The first actual production rebalance must occur only through the committed scheduled workflow after runtime preflight succeeds.
 
-1. Complete repository reconnaissance.
-2. Complete official Bitget documentation research.
-3. Determine the correct Bitget UTA endpoints and schemas.
-4. Establish the key-authentication mode and exact variable contract.
-5. Write a step-by-step implementation plan listing files to add/change, tests, security boundaries and rollback strategy.
-6. Independently challenge the plan for incorrect endpoints, wrong credential names, HMAC/RSA confusion, timestamp errors, pagination gaps, incomplete candles, symbol-format assumptions, state corruption and accidental live trading.
-7. Revise the plan to address those risks.
-8. **Then wait for at least four full minutes before making the first code or workflow modification.**
+Do not claim an authenticated exchange test, live order, fill, trailing stop or real account migration succeeded unless it was actually observed from Bitget. Distinguish:
+- Mocked unit/integration verification.
+- Public live market-data verification.
+- Authenticated read-only account verification.
+- Actual live trading, which is not to be invoked as a build test.
 
-Use a real available delay mechanism. Do not simulate the delay, claim it elapsed when it did not, or substitute an immediate implementation.
+## 15. Final adversarial review before commit
 
-During the wait, continue independent design review where possible. After the wait, begin implementation only when the plan remains coherent and the official documentation supports the required calls.
+Perform a separate read-only review of the complete diff as if trying to find a way to cause an unintended trade or strand exposure.
 
-## 14. Final independent verification
+Verify:
+- No legacy Pionex Sortino workflow can run automatically or manually.
+- No live Bitget mutation is reachable before every guard passes.
+- No unknown/manual positions, open orders or protective stops can be closed or cancelled.
+- All order submissions are idempotent and recoverable.
+- Both strategy legs and their native stops are confirmed before success.
+- A failed run cannot silently leave one unprotected leg and continue.
+- All secrets stay within their designated environment.
+- There is no second token, RSA secret, custom GitHub token, extra variable or personal access token.
+- Workflow truly runs on the five-minute schedule from `main`.
+- Secret creation alone is not represented as a trigger; the next scheduled run is the trigger.
+- The workflow is able to automatically start after secrets exist without manual dispatch.
+- The Pionex Combo workflow and client remain unchanged.
+- README, AGENTS and API discovery documentation match actual implementation.
 
-After implementation:
+Fix all defects found by the review and rerun the affected tests.
 
-1. Review the complete diff.
-2. Run all relevant Bitget tests and the entire existing regression suite.
-3. Run syntax checks on changed JavaScript files.
-4. Verify the exact selected credential variables in all affected modules and workflows.
-5. Verify the HMAC and RSA secret contracts are not mixed.
-6. Verify public market-data calls require no credentials.
-7. Verify no private account data or secrets are logged.
-8. Verify the financial ranking rules independently against deterministic fixtures.
-9. Verify no recurring cron schedule was added or enabled.
-10. Verify no Bitget order, transfer or withdrawal mutations are reachable from the main signal workflow.
-11. Verify existing Pionex and Futures Combo behavior and workflows remain intact.
-12. Re-fetch the changed files from GitHub and confirm the committed contents.
+## 16. Commit, main-branch verification and completion report
 
-Commit successful changes directly to `main`, consistent with the repository's established workflow.
+Commit the finished changes directly to `main` if authorized repository permissions allow. Do not force-push, bypass branch protections or weaken repository security rules. If the repository blocks direct main pushes, report the exact constraint rather than pretending the migration was committed.
 
-If an essential requirement cannot be implemented or verified, do not claim success. Document the exact blocker and leave the system in a safe state.
+After commit:
+1. Fetch the committed files from `main` again.
+2. Verify workflow triggers, cron expression, branch, runtime, action SHAs, secret names and permission scope.
+3. Verify retired Pionex Sortino workflow files are absent/disabled.
+4. Verify Combo discovery files and GET-only behavior are unchanged.
+5. Verify the commit SHA and clean working tree.
+6. Record exact test commands and actual pass/fail results in the build log.
 
-## 15. Final report
+Final report must include:
+- Commit SHA and links to the changed files.
+- The exact active Bitget workflow filename.
+- Actual schedule and triggers.
+- Confirmation that it runs on `main` and requires no manual dispatch after secrets are configured.
+- The only three user-supplied secrets: `BITGET_API_KEY`, `BITGET_API_SECRET`, `BITGET_API_PASSPHRASE`.
+- Required Bitget API-key permission categories and confirmation that no transfer/withdrawal permissions are needed.
+- Bitget UTA v3 endpoints implemented.
+- Strategy calculations and preserved sizing rules.
+- Position ownership and native trailing-stop safeguards.
+- Test commands and observed results.
+- Whether public live data and authenticated read-only smoke tests were actually completed.
+- Explicit statement that no real order was submitted during build verification.
+- Remaining blockers or platform limitations.
 
-Report:
-
-- Implemented files and their purpose.
-- Main Bitget workflow filename and actual triggers.
-- Bitget API product/version and endpoints used.
-- Selected authentication mode.
-- Exact GitHub Actions secret names and matching environment-variable names for that mode.
-- Confirmation that the alternate authentication mode was not mixed into the selected configuration.
-- Ranking methodology.
-- Universe size, eligible count and exclusions from any test/live public-data run, clearly identifying the data date and source.
-- Tests executed and exact results.
-- Commit SHA and repository links.
-- Remaining blockers.
-- Confirmation that the Bitget signal workflow is read-only and no cron schedule was enabled.
+Do not report "successful exchange migration" unless all required code, workflow, tests, main-branch commit and post-commit checks are genuinely complete.
