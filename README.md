@@ -42,33 +42,60 @@ The Combo investigation remains unchanged and read-only. Its workflow is `.githu
 
 The frontend detail function identified is `queryGridOrderBasicByIdWithRestApi(orderId, orderType)`. For `futures_combo`, it calls `Network.get` at `{tradingBotApiHost}/futures_combo/{orderId}/`. The runtime host and compatible authorized credential remain unresolved. Do not guess a host, bypass Cloudflare, or use undocumented internal endpoints as if they were public APIs.
 
-## Future OKX integration: credential decision
+## Future Bitget integration: credential decision
 
-This section records the credential contract for a possible future OKX implementation. **It does not mean that OKX integration or live execution has been implemented.** The current Pionex workflows and credentials remain unchanged.
+This section replaces the previous OKX integration decision. It records the credential contract for a possible future Bitget implementation. **It does not mean that Bitget integration or live execution has been implemented.** Existing Pionex workflows and credentials remain unchanged.
 
-OKX's official API v5 REST authentication documentation requires three distinct credential values for private (authenticated) requests:
+### Identity verification and account eligibility
 
-| GitHub Actions repository secret | OKX credential | Purpose |
+Bitget's support documentation states that identity verification has been required since January 1, 2024 to access core services including trading. Bitget's demo-trading API documentation also explicitly states that KYC is needed. Therefore, Bitget should not be treated as a way to avoid identity verification. API-key creation instructions do not, by themselves, guarantee that a user is eligible to trade derivatives or use every API product. Confirm account verification, jurisdictional eligibility, and USDT perpetual availability in the actual Bitget account before any private trading integration is enabled.
+
+### Exact credential contract
+
+Bitget API authentication uses three credential values:
+
+| GitHub Actions repository secret | Bitget credential | Purpose |
 | --- | --- | --- |
-| `OKX_API_KEY` | API key | Identifies the API key |
-| `OKX_API_SECRET` | Secret key | HMAC-SHA256 signing key |
-| `OKX_API_PASSPHRASE` | Passphrase | The passphrase chosen when the API key was created |
+| `BITGET_API_KEY` | API key | Identifies the API key |
+| `BITGET_API_SECRET` | Secret key | HMAC-SHA256 signing key |
+| `BITGET_API_PASSPHRASE` | Passphrase | The passphrase selected when the API key was created |
 
-**Decision: use exactly these three secret names if and when private OKX API access is implemented.** Do not create a fourth credential secret based on the currently documented REST authentication requirements. Do not rename the passphrase to `OKX_API_PASSWORD`.
+**Decision: use exactly these three secret names if and when private Bitget API access is implemented.** Do not create a fourth credential secret. Do not rename the passphrase to `BITGET_API_PASSWORD`.
 
-All private REST requests require the `OK-ACCESS-KEY`, `OK-ACCESS-SIGN`, `OK-ACCESS-TIMESTAMP` and `OK-ACCESS-PASSPHRASE` headers. The signature is Base64-encoded HMAC-SHA256 over the concatenation of the ISO-8601 UTC timestamp, uppercase HTTP method, request path (including the query string for GET requests), and request body (when present), using `OKX_API_SECRET` as the signing key. The timestamp must be synchronized closely with OKX server time; OKX documents a 30-second tolerance.
+Use the matching environment variables exactly:
 
-Public market-data endpoints do not require these credentials. The three secrets are therefore needed only when the implementation uses private endpoints, such as account, position, order or trading operations. OKX WebSocket private-channel login uses the same API key, secret key for signing, and passphrase; it does not establish a need for additional secret variables.
+- `process.env.BITGET_API_KEY`
+- `process.env.BITGET_API_SECRET`
+- `process.env.BITGET_API_PASSPHRASE`
 
-No separate demo/production configuration variable is being adopted. If demo trading is later implemented, its environment selection and required simulated-trading request header must be handled explicitly in the implementation and documented with its tests, not introduced as an unrequested repository variable.
+Bitget private REST requests require the `ACCESS-KEY`, `ACCESS-SIGN`, `ACCESS-TIMESTAMP`, and `ACCESS-PASSPHRASE` headers. The signature is Base64-encoded HMAC-SHA256 using the secret key over the documented concatenation of the millisecond timestamp, uppercase HTTP method, request path, query string (when present), and request body (when present). The exact canonicalization must follow the selected current Bitget API version's official documentation. Bitget documents a 30-second request timestamp validity window and recommends synchronizing with server time.
 
-For least privilege, an API key intended for account inspection and eventual order execution should receive only the required `Read` and `Trade` permissions. Do not grant `Withdraw`. Bind the key to trusted source IP addresses where the runner architecture makes that practical. GitHub-hosted runner egress addresses can be dynamic; do not assume a generic hosted runner has a stable IP suitable for a narrow allowlist.
+Public market-data endpoints do not require authentication. The three secrets are needed only for private account, position, order or trading operations. Do not unnecessarily expose credentials to public market-data code.
 
-The passphrase is selected by the account owner when creating the API key and cannot be recovered from OKX if lost; a replacement API key must then be created. Store all three values only as GitHub Actions secrets (or equivalent secure local environment variables), never in source, committed configuration, logs, summaries or artifacts.
+### API generation and product choice
 
-Official references:
-- [OKX API v5 documentation — REST authentication and signing](https://www.okx.com/docs-v5/en/#overview-rest-authentication)
-- [OKX API FAQ — creating and managing API keys and passphrases](https://www.okx.com/help/api-faq)
+Bitget's current documentation recommends the Unified Trading Account (UTA); its Classic account is described as being in maintenance mode and receiving only essential updates. Prefer the current UTA API where the required USDT perpetual market-data and account/trading operations are supported. Before implementation, explicitly verify the current UTA product endpoints, contract identifiers, instrument metadata, candle pagination, permissions, and account-mode semantics. Do not mix Classic v2 and UTA v3 endpoint conventions without a documented compatibility reason.
+
+The target research universe is all eligible, actively trading USDT-margined perpetual swaps supported by the selected Bitget account/API product. Do not impose arbitrary asset-category or top-volume limits. Public market data should be used for the read-only Sortino monitor.
+
+### Permissions and key security
+
+For least privilege:
+- A read-only signal monitor needs no private API key at all.
+- If private account inspection is later implemented, grant only the required read permissions.
+- If live order placement is separately authorized and implemented, grant only the required trade permission.
+- Do not grant transfer or withdrawal permissions.
+- Bind the API key to trusted source IP addresses where the runner architecture makes that practical. Do not assume GitHub-hosted runner egress addresses are stable.
+- Bitget states that a forgotten passphrase cannot be retrieved; the API key must be recreated.
+
+Store the three values only as GitHub Actions secrets (or equivalent secure local environment variables), never in source, committed configuration, logs, summaries or artifacts.
+
+### Official references
+
+- [Bitget API documentation — REST API, authentication, permissions and signature](https://www.bitget.com/docs/uta/rest-api)
+- [Bitget API documentation — UTA quick start](https://www.bitget.com/docs/uta/quick-start)
+- [Bitget support — individual identity verification requirements](https://www.bitget.com/support/articles/12560603808893)
+- [Bitget API documentation — demo trading](https://www.bitget.com/docs/classic/demo-trading/rest-api)
 
 ## Credentials and privacy
 
