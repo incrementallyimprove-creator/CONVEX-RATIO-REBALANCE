@@ -56,6 +56,20 @@ Do not mix UTA v3 and Classic v2 endpoint conventions without an explicit compat
 
 Bitget's UTA documentation supports both **system-generated HMAC API keys** and **user-generated RSA API keys**. They are different authentication configurations. The project's secret/environment-variable contract therefore depends on which key type is created.
 
+### Build/runtime version policy
+
+The planned Bitget adapter uses Bitget UTA REST API v3 only and Node.js 26 LTS for its new workflow. Node 26 is Active LTS as of December 23, 2026. Keep the existing Pionex workflows' runtime unchanged. Pin GitHub Actions to verified full commit SHAs; as of this decision, the stable release references to recheck before implementation are `actions/checkout v7.0.1` and `actions/setup-node v7.2.0`.
+
+Keep the Bitget API base URL, UTA v3 generation, and `USDT-FUTURES` category as reviewed adapter constants rather than freely editable GitHub Variables. Use adapter SemVer `0.1.0` during validation, and preserve the existing signal snapshot schema version independently (`signalVersion: 1)). Do not change the financial strategy version unless its methodology is deliberately changed and separately reviewed.
+
+### GitHub Actions secrets and variables — initial build
+
+The initial Bitget workflow uses public market-data endpoints and is read-only. **It requires no Bitget secrets and no repository-level Bitget Variables.** Do not create placeholder credentials.
+
+GitHub automatically supplies a per-run `GITHUB_TOKEN`. Use that built-in token with minimal permissions; the Bitget workflow may need `contents: write` solely to commit its validated state marker/snapshot to `main`. Do not create a PAT, `GH_PAT`, `GITHUB_PAT` or custom `GITHUB_TOKEN` secret.
+
+Only a separately authorized future private-API feature would need the HMAC or RSA secrets documented below. Keep Pionex credentials restricted to the existing Pionex deployment workflow. Never pass them to the Bitget job.
+
 ### Credential contract — choose the key type, do not mix the schemes
 
 **A. System-generated HMAC API key (default for a new implementation)**
