@@ -1,101 +1,120 @@
-### Build/runtime version policy
+# CONVEX-RATIO-REBALANCE
 
-The planned Bitget adapter uses Bitget UTA REST API v3 only and Node.js 26 LTS for its new workflow. Node 26 is Active LTS as of December 23, 2026. Keep the existing Pionex workflows' runtime unchanged. Pin GitHub Actions to verified full commit SHAs; as of this decision, the stable release references to recheck before implementation are `actions/checkout v7.0.1` and `actions/setup-node v7.2.0`.
+This repository contains two separate workstreams:
 
-Keep the Bitget API base URL, UTA v3 generation, and `USDT-FUTURES` category as reviewed adapter constants rather than freely editable GitHub Variables. Use adapter SemVer `0.1.0` during validation, and preserve the existing signal snapshot schema version independently (`signalVersion: 1`). Do not change the financial strategy version unless its methodology is deliberately changed and separately reviewed.
+1. **Pionex Futures Combo discovery** — read-only research and API discovery. It does not create, change, cancel or close bots.
+2. **Daily Sortino perpetual strategy** — currently implemented with legacy Pionex-specific market-data and account/trading modules. The intended migration target is Bitget Unified Trading Account (UTA) v3, as specified in [BITGET_SORTINO_MASTER_PROMPT.md](./BITGET_SORTINO_MASTER_PROMPT.md).
 
-### GitHub Actions secrets and variables — only Bitget API credentials
+**Migration status:** the Bitget master prompt is prepared, but the Bitget runtime migration is not yet implemented or verified. Do not treat this documentation or prompt as evidence of a completed exchange migration. The existing Pionex Sortino workflows and code remain present until Codex completes the migration and retires the obsolete Sortino automation.
 
-The initial market-data-only stage uses public Bitget endpoints and requires no API credentials. When the authorized private Bitget API integration is ready, the only user-created GitHub Actions secrets for Bitget are:
+## Existing Pionex Sortino implementation — pre-migration baseline
 
-- `BITGET_API_KEY`
-- `BITGET_API_SECRET`
-- `BITGET_API_PASSPHRASE`
+The current Sortino code contains:
+- A daily market-data monitor using Pionex USDT perpetual instruments and completed UTC daily candles.
+- A pure ranking calculation for seven completed daily close-to-close returns from eight consecutive closes.
+- A Pionex account preflight and account-configuration path.
+- A Pionex live deployment path and a separate live-deployment workflow.
 
-Use the system-generated HMAC-SHA256 API-key method. Do not configure RSA or create a fourth credential.
+The existing financial ranking rules to preserve during migration are:
+- Universe: all eligible actively trading USDT perpetuals; no arbitrary asset-category or top-volume cutoff.
+- Seven completed UTC daily close-to-close returns, derived from eight consecutive completed daily closes.
+- Sortino: arithmetic mean daily return divided by downside deviation, MAR = 0; downside deviation is the RMS of negative returns, treating non-negative observations as zero and dividing by all seven observations.
+- Long: highest **signed** Sortino. Short: lowest **signed** Sortino. Never rank by absolute Sortino.
+- Volatility: sample standard deviation from the same seven daily returns.
+- Sizing: inverse-volatility weights normalized across the selected long and short.
+- Invalid individual histories are excluded with reasons; incomplete universe requests, malformed responses, duplicated symbols or incomplete pagination must fail the cycle rather than silently produce a biased ranking.
 
-No additional user-supplied token is required. GitHub Actions automatically supplies its own short-lived `GITHUB_TOKEN` for workflow operations; it is not a repository secret that the user needs to create, enter or maintain. Set only the minimal workflow permissions needed for state persistence. Do not create a personal access token, `GH_PAT`, `GITHUB_PAT` or custom `GITHUB_TOKEN` secret.
+The legacy Pionex deployment currently contains exchange-specific sizing/configuration assumptions (including 5x leverage, cross margin, a 10% collateral reserve, and a 0.5% entry price protection/slippage cap). The migration prompt requires Codex to verify and preserve these only where the corresponding Bitget UTA contract and account constraints support them. The old Pionex asset-transfer path must not be copied to Bitget.
 
-No repository-level Bitget Variables are required. Keep API base URL, UTA API generation/version, product category, settlement coin, retry policy and financial methodology as reviewed code constants. Do not introduce a `BITGET_ENABLE_TRADING` variable or any runtime switch that can activate account mutation.
+## Pionex Futures Combo discovery
 
-Keep existing `PIONEX_API_KEY` and `PIONEX_API_SECRET` exclusively in the existing Pionex deployment workflow. Never pass Pionex credentials to the Bitget job.
+The Combo investigation is deliberately separate and must remain read-only:
+- Workflow: `.github/workflows/combo-discovery.yml`.
+- Source: `combo-discovery.mjs`, `pionex-frontend-trace.mjs`, and the GET-only `pionex-api.mjs`.
+- It must not create, change, cancel or close any bot or position.
+- Do not add trading mutations to the Pionex GET-only client or Combo workflow.
 
-### Credential contract — HMAC-SHA256 only
+The frontend detail function previously identified is `queryGridOrderBasicByIdWithRestApi(orderId, orderType)`. For `futures_combo`, it calls `Network.get` at `{tradingBotApiHost}/futures_combo/{orderId}/`. The runtime host and compatible authorized credential must not be guessed. Do not bypass Cloudflare or present undocumented internal endpoints as public APIs.
 
-Bitget supports HMAC and RSA signatures. For this repository, select **system-generated HMAC-SHA256** because it is directly documented in the UTA Quick Start, uses Node.js built-in cryptography, and has a simpler implementation, testing, rotation and maintenance path. Do not implement RSA, add an RSA fallback or create an RSA private-key secret. Reconsider only if Bitget changes HMAC support or a separately reviewed security requirement justifies the extra complexity.
+## Bitget Sortino migration decision
 
-Use exactly these three GitHub Actions repository secrets and matching environment variables:
+The intended replacement is:
+- Exchange: Bitget Unified Trading Account (UTA).
+- REST API: UTA v3 only; do not mix Classic v2 conventions.
+- Product: USDT-margined perpetual futures (`USDT-FUTURES`).
+- Authentication: system-generated HMAC-SHA256 API key only. Do not implement RSA or multiple authentication methods.
+- Runtime: Node.js 26 LTS for the new Bitget workflow, after checking currently supported action/runtime versions immediately before implementation.
+- Adapter version: `0.1.0` during validation; only declare `1.0.0` after acceptance tests pass.
+- Strategy identity: `daily-sortino-signed-7d-v1`.
+- Keep adapter, strategy, trailing-policy and signal-schema versions independent.
 
-| Secret / environment variable | Bitget credential | Purpose |
-| --- | --- | --- |
-| `BITGET_API_KEY` | API key | Identifies the API key |
-| `BITGET_API_SECRET` | System-generated secret key | HMAC-SHA256 signing key |
-| `BITGET_API_PASSPHRASE` | User-selected passphrase | Passphrase selected when creating the API key |
+### The only three user-created Bitget Actions secrets
 
-Matching Node.js accesses:
+When the authenticated Bitget integration is deployed, create exactly these repository Actions secrets:
 
-- `process.env.BITGET_API_KEY`
-- `process.env.BITGET_API_SECRET`
-- `process.env.BITGET_API_PASSPHRASE`
+| Secret name | Bitget value |
+|---|---|
+| `BITGET_API_KEY` | System-generated Bitget API key |
+| `BITGET_API_SECRET` | Corresponding HMAC secret key |
+| `BITGET_API_PASSPHRASE` | Passphrase chosen when the API key was created |
 
-These names are this repository's conventions, not variable names mandated by Bitget. Do not rename the passphrase to `BITGET_API_PASSWORD`.
+Matching process environment variables use the same names. Do not create any other user-supplied token/secret, RSA private-key secret, PAT, `GH_PAT`, `GITHUB_PAT`, custom `GITHUB_TOKEN`, or any Bitget repository Variable.
 
-### Authentication and signatures
+GitHub Actions supplies its own short-lived `GITHUB_TOKEN` automatically for workflow operations. The user must not create or maintain it. Use only the minimum workflow permission necessary for validated state commits.
 
-For authenticated REST calls, Bitget's UTA documentation requires these headers:
+The public market-data stage does not require the Bitget secrets. The authenticated account/rebalance stage uses only the three secrets above.
 
-- `ACCESS-KEY`
-- `ACCESS-SIGN`
-- `ACCESS-TIMESTAMP`
-- `ACCESS-PASSPHRASE`
+### Automatic workflow behavior
 
-Generate `ACCESS-SIGN` as Base64-encoded HMAC-SHA256 of the UTF-8 concatenation:
+The intended Bitget main workflow must:
+- Live on the default `main` branch.
+- Have a real five-minute recurring schedule offset away from the top of the hour, plus a manual recovery trigger.
+- Check all three Bitget secrets on every run without logging their values.
+- Continue public market-data monitoring when secrets are missing, while skipping all private account/trading calls.
+- Start authenticated reconciliation automatically on the next scheduled run after the secrets are present; adding/editing a secret does not itself trigger GitHub Actions.
+- Use daily UTC idempotency, concurrency protection and recoverable order state.
+- Never require a manual workflow dispatch after the secrets have been configured.
+- Fail closed on missing permissions, ineligible accounts, ambiguous positions, unknown orders, incomplete data or unverified protective stops.
 
-`timestamp + uppercase_method + requestPath + ("?" + queryString when non-empty) + body`
+GitHub schedule events run on the default branch and may be delayed or dropped during high load. GitHub's documented minimum schedule interval is five minutes. Scheduled workflows in public repositories can be automatically disabled after 60 days without repository activity; this platform behavior must not be described as a guaranteed real-time scheduler.
 
-Use the same millisecond timestamp in `ACCESS-TIMESTAMP`. The query string must match the actual transmitted query string; follow Bitget's documented ascending-key canonicalization. The body must be the exact serialized body sent over the wire.
+### Position ownership and protective orders
 
-Bitget documents a 30-second request timestamp validity window and recommends synchronizing local time with server time. Implement server-time offset handling and fail closed when timestamps cannot be trusted.
+The Bitget migration must implement:
+- Ownership proof from strategy-tagged fills/order history reconciled against actual open positions.
+- No changes to manual, unrelated or ambiguous positions/orders.
+- Exact reduce-only/position-side handling for the account's verified one-way or hedge mode.
+- Idempotent order submissions and actual fill confirmation; an order acknowledgement is not proof of a fill.
+- Native Bitget UTA trailing-stop strategy orders for USDT-FUTURES, with full documented field/permission checks and verified association to each strategy-owned position.
+- Automatic rollback/flattening only of confirmed new strategy-owned fills if one leg or protective order fails.
+- No close-all, cancel-all, asset transfer or withdrawal operations.
 
-Public market-data endpoints do not require authentication. The read-only Sortino market-data workflow should use public endpoints and require **no Bitget API credentials**. Private account, position, order and trading endpoints require authentication and the exact permission set documented for each endpoint.
+Current Bitget documentation states that UTA supports `type=trailing_stop` on USDT-FUTURES through `POST /api/v3/trade/place-strategy-order`. The implementation must verify the live documented schema, variance range, position-side behavior, stop discovery and cancellation endpoints before use. Do not guess missing parameters.
 
-### Permissions and security
+## Credentials, permissions and privacy
 
-Map the permissions required by each intended UTA endpoint instead of assuming one generic permission label covers every operation. Bitget documents separate UTA trade read-only/read-write and UTA management read-only/read-write permissions. Order placement/cancellation requires the relevant trade write permission; account reads and account setting changes may require distinct management permissions.
+Bitget API-key permissions must be limited to the exact UTA trading and management capabilities proven necessary by the endpoints used. Do not grant transfer or withdrawal permissions.
 
-Use the least privilege needed:
-- Public market-data-only ranking: no API key or private credentials.
-- Private account/position inspection: only the relevant read-only permissions.
-- Live order placement/cancellation, only after separately authorized and independently validated: the relevant trade read/write permission.
-- Account setting changes such as leverage or position mode: management write permission only if the implementation genuinely requires them.
-- Do not grant transfer or withdrawal permission.
+Verify account identity/region eligibility and USDT-FUTURES availability. Never attempt to bypass verification or product restrictions.
 
-Bitget strongly recommends IP-binding API keys. Use trusted, stable runner egress IPs where practical; do not assume standard GitHub-hosted runner egress addresses are stable or suitable for a narrow allowlist.
+Do not emit API keys, signatures, passphrases, cookies, user/key/order IDs, fills, balances, private account data, investment amounts or PnL in public repository state, logs, summaries or artifacts.
 
-Bitget states that the passphrase cannot be retrieved or changed after creation; if it is lost, recreate the API key. Keep the HMAC secret key out of source, committed configuration, logs, summaries and artifacts. Store the selected signing credential and other credential inputs only as GitHub Actions secrets or equivalent secure environment variables.
+## Migration implementation plan
 
-### Identity verification and account eligibility
+The authoritative execution specification is [BITGET_SORTINO_MASTER_PROMPT.md](./BITGET_SORTINO_MASTER_PROMPT.md). It requires Codex to:
+1. Inspect the complete repository and current official Bitget UTA v3 documentation.
+2. Write and adversarially review a file-level migration plan before code changes.
+3. Build the Bitget adapter, auth signer, market-data pipeline, account preflight, position ownership/reconciliation, execution lifecycle and native trailing-stop safeguards.
+4. Retire active Pionex Sortino workflows while preserving the read-only Futures Combo workstream.
+5. Add a five-minute scheduled Bitget workflow that starts automatically after the three secrets exist.
+6. Run deterministic tests, full existing regression tests, YAML validation, syntax checks and an independent final diff/security review.
+7. Commit to `main`, re-fetch committed files and report actual evidence.
 
-Bitget's API documentation states that demo trading requires KYC. Do not assume Bitget avoids identity verification. Before any private trading integration, verify the account's current identity-verification status, jurisdictional eligibility, product availability and permissions in the account itself. Never attempt to bypass verification or product restrictions.
+Codex must not submit live orders or mutate a Bitget account to test the migration. The first production rebalance occurs only through the committed scheduled workflow after runtime preflight succeeds.
 
-### Official references
+## Existing repository checks
 
-- [Bitget UTA REST API — credentials, permissions, authenticated/public interfaces and signature](https://www.bitget.com/docs/uta/rest-api)
-- [Bitget UTA Quick Start — key setup, HMAC/RSA signing, timestamps and WebSocket authentication](https://www.bitget.com/docs/uta/quick-start)
-- [Bitget Support — creating an RSA key pair and user-generated RSA API key](https://www.bitget.com/support/articles/12560603795900)
-- [Bitget UTA upgrade guide — v2/v3 authentication compatibility](https://www.bitget.com/docs/classic/uta-api-upgrade-guide)
-- [Bitget UTA Demo Trading — separate demo API key and `paptrading: 1` header; KYC note](https://www.bitget.com/docs/uta/demo-trading/rest-api)
-
-## Credentials and privacy
-
-The read-only Sortino monitor needs no secrets. The existing Combo discovery workflow uses only the existing repository secrets:
-
-- `PIONEX_API_KEY`
-- `PIONEX_API_SECRET`
-
-Never emit credentials, signatures, cookies, tokens, user/key/order IDs, custom notes, private bot names, balances, investment amounts or PnL in logs, summaries or artifacts.
-
-## Local verification
+The pre-migration Pionex/Combo checks include:
 
 ```sh
 node combo-discovery.test.mjs
