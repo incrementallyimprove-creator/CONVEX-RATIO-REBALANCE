@@ -11,6 +11,7 @@ assert.match(workflow, /BITGET_API_KEY: \$\{\{ secrets\.BITGET_API_KEY \}\}/);
 assert.match(workflow, /BITGET_API_SECRET: \$\{\{ secrets\.BITGET_API_SECRET \}\}/);
 assert.match(workflow, /BITGET_API_PASSPHRASE: \$\{\{ secrets\.BITGET_API_PASSPHRASE \}\}/);
 assert.match(workflow, /- name: Check secrets and run trusted read-only Bitget preflight\s+if: github\.event_name == 'schedule'\s+env:/);
+assert.match(workflow, /for attempt in 1 2 3; do\s+git fetch origin main\s+git rebase origin\/main\s+if git push origin HEAD:main; then/);
 assert.doesNotMatch(workflow, /PIONEX_API|BITGET_ENABLE_TRADING|place-order|cancel-order|set-leverage|place-strategy-order/);
 assert.match(workflow, /Check secrets and run trusted read-only Bitget preflight/);
 assert.match(workflow, /Persist public daily signal snapshot/);
