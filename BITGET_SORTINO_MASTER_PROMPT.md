@@ -124,6 +124,8 @@ Known current architecture, which must be re-verified:
 
 A previously inspected discrepancy: README described the Pionex Sortino monitor as running every five minutes, but its actual workflow YAML had no `schedule` trigger. Do not preserve this discrepancy. The new Bitget workflow must have a real recurring schedule on `main`.
 
+**Known stale-instruction conflict to resolve before implementation:** the current pre-migration `AGENTS.md` describes the Sortino monitor as Pionex-only and read-only, prohibits enabling live Sortino trading, and refers to Pionex secrets. Those instructions are obsolete for the Sortino workstream and conflict with this explicit, current user-authorized Bitget live-migration mandate. Reconcile and update `AGENTS.md` before application changes: remove the obsolete Pionex/read-only constraints from Sortino guidance, replace them with the Bitget UTA architecture and the safeguards in this prompt, and retain the independent Pionex Combo discovery/GET-only restrictions. Do not copy legacy Pionex credentials or transfer behavior into Bitget. If the live file has materially changed, inspect it and resolve the actual conflict rather than blindly applying this description.
+
 ## 3. Hard workstream boundaries
 
 ### Migrate the complete Sortino workstream
