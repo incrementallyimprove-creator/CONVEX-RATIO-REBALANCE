@@ -45,6 +45,8 @@
 - Ran `git diff --check`; it passed. Git emitted only expected LF-to-CRLF working-tree notices for three text files.
 - Recomputed all six preserved Combo/GET-only Git blob hashes and confirmed they match the baseline values recorded above.
 - The unauthenticated full-universe public smoke recorded earlier passed with 922 eligible instruments, 911 ranked instruments and `liveTradingEnabled=false`. The report stayed outside the repository. No private API call or exchange mutation was made.
+- The first Bitget Actions run passed tests, syntax checks, and public signal generation but failed when publishing its snapshot because `main` advanced while the full scan ran. Its job log showed Git's `fetch first` rejection. Added a bounded fetch/rebase/push retry and a workflow contract assertion; focused Node 26 and YAML checks passed.
+- The follow-up Bitget Actions run `51246487433` completed successfully: tests, syntax, the full public signal, and the public snapshot push all passed. Its private-preflight step was skipped for the push event. The snapshot was committed as `29171db40cc165bcad9138f3fb6e9dc63560d09011d6a9dd0d988c800344f762` and fetched from `origin/main`. Repository tests run `51246487508` also passed.
 - The implementation remains blocked for live trading by `BITGET_TRAILING_STOP_CONTRACT_UNVERIFIED`; no order mutation route exists in the Bitget client. The GitHub owner connection advanced `main` to `f973b9c776f45c830aed9c3c13e4e7a69ce1b7d14844bc81ca7db0c2d6494949`; `git fetch origin main` returned the same commit, and its tree SHA `c3c2819605f4cbee117c2b94f7aebbd3747cd1412739a3fdd389b932aad0dc96` exactly matched the reviewed local tree.
 
 ## Implementation iterations

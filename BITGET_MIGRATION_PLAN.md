@@ -192,7 +192,7 @@ Status reflects code, tests and documentation actually completed. `Blocked` rows
 | R27 | Only schedule can call any mutation from trusted event context | User prompt/GitHub workflow context | Event decision tests; workflow has no mutation step | Done (all events are unable to mutate) |
 | R28 | Push/dispatch stay read-only and receive no secrets; scheduled preflight skips private calls if any secret is missing | User prompt | Schedule-scoped secret env and workflow/event tests | Done |
 | R29 | Workflow runs each five minutes on main with pinned actions and Node 26 | GitHub Actions docs/current action releases | Workflow contract test and verified action SHA refs | Done |
-| R30 | State writes are serialized, non-sensitive, atomic and recoverable | User prompt/GitHub Actions | Atomic public signal write; concurrency group | Done for public signal state |
+| R30 | State writes are serialized, non-sensitive, atomic and recoverable | User prompt/GitHub Actions | Atomic public signal write; concurrency group; bounded fetch/rebase/push retry; verified public state commit | Done for public signal state |
 | R31 | Legacy Pionex Sortino workflows cannot run; old mutation path is retired | User prompt/current workflow files | Legacy workflows, modules, and markers removed | Done |
 | R32 | Combo discovery and GET-only client are unchanged | User prompt/baseline hashes | Baseline hash comparison and Combo regression tests | Done |
 | R33 | README, AGENTS and API discovery describe actual boundaries | User prompt | Documentation review | Done |
