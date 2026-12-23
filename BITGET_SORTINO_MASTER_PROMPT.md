@@ -98,8 +98,10 @@ Never place API values in source, committed configuration, state files, artifact
 ### API-key permissions required
 
 Verify the current Bitget UTA permission names and endpoint-level permissions immediately before implementation. The key must have the minimum permissions that actually support:
-- UTA trade read/write for account positions, orders/fills, cancellations and placing strategy/order instructions.
-- UTA management read/write only if the implementation uses the leverage-setting endpoint to establish the existing 5x target.
+- **UTA trade read** for current positions, regular orders, order/fill history, strategy-order reads, and the read-only `POST /api/v3/account/max-open-available` preflight endpoint.
+- **UTA trade read/write** for placing/cancelling regular orders and placing/cancelling strategy orders.
+- **UTA management read** for `GET /api/v3/account/settings` and `GET /api/v3/account/assets`.
+- **UTA management read/write** only if the implementation uses `POST /api/v3/account/set-leverage` to establish the existing per-symbol 5x target.
 
 Do not grant transfer, withdrawal or unrelated copy-trading permissions. Do not implement any transfer or withdrawal function. If a necessary permission is missing, fail closed with a sanitized explanation and retry on the next scheduled run; never try to bypass the permission restriction.
 
@@ -251,6 +253,8 @@ Apply a strict source-of-truth hierarchy: current official Bitget UTA documentat
 
 Do not use placeholders, guessed schemas, fabricated test results, claims based only on code inspection, or silent scope reductions. Search the repository for stale Pionex assumptions, contradictory instructions and every call site before declaring a migration complete. No new dependency or extra user setup is justified merely by convenience. If a requirement cannot be completed without violating a safety boundary, record the exact blocker and leave that capability disabled; do not invent a workaround that weakens security.
 
+If an official API safety guarantee remains unsupported, the affected live capability must stay disabled and every such traceability row must be marked `Blocked` with the exact source-level reason. A blocked safety gate means the exchange migration is incomplete; passing public-data and mocked-code tests is not enough to call it successful.
+
 ## 5. Official Bitget UTA v3 documentation requirements
 
 Use current official Bitget UTA docs, not third-party SDK assumptions. Start from:
@@ -265,6 +269,7 @@ Relevant endpoint families to verify against current docs before coding:
 - UTA server time: `GET /api/v3/market/time`
 - UTA account settings: `GET /api/v3/account/settings`
 - UTA positions: `GET /api/v3/position/current-position`
+- UTA maximum available futures margin / order feasibility: `POST /api/v3/account/max-open-available` (read-only operation; verify its endpoint permission)
 - UTA unfilled orders: `GET /api/v3/trade/unfilled-orders`
 - UTA order information: `GET /api/v3/trade/order-info`
 - UTA fills: `GET /api/v3/trade/fills`
@@ -274,7 +279,9 @@ Relevant endpoint families to verify against current docs before coding:
 - UTA place strategy order: `POST /api/v3/trade/place-strategy-order`
 - UTA unfilled strategy orders: `GET /api/v3/trade/unfilled-strategy-orders`
 - UTA historical strategy orders: `GET /api/v3/trade/history-strategy-orders`
-- UTA cancel strategy order: verify the current documented cancel-strategy endpoint before using it.
+- UTA cancel strategy order: `POST /api/v3/trade/cancel-strategy-order` (verify the current request and response contract before use).
+
+Use the current UTA documentation catalog and current changelog as the primary source. Older `legacy-docs` pages may be stale; when an older page conflicts with current catalog documentation or changelog, record the conflict and follow the current contract. Do not copy a legacy field or restriction into the adapter without current-source verification.
 
 These are research starting points, not permission to assume fields or semantics. Verify exact request/response structures, timestamp units, pagination cursors, maximum date ranges, market filters and endpoint permissions from current official documentation. Never invent or copy a Classic v2 payload into UTA v3.
 
@@ -300,7 +307,7 @@ Construct the HMAC-SHA256 prehash exactly as the current Bitget docs specify:
 Base64-encode the HMAC digest. The exact timestamp, URL path, transmitted query string and serialized body must be byte-for-byte identical to what is signed.
 
 Required:
-- GET query parameters canonicalized exactly as official docs specify.
+- Serialize the GET query once and sign the exact query string that is transmitted. Do not invent a separate canonical ordering rule; a deterministic key order is acceptable only when the exact same serialized string is used for both URL and signature.
 - POST body serialized once and reuse the exact string for both signature and fetch.
 - Millisecond timestamp.
 - Server-time offset measured from Bitget's server-time endpoint.
@@ -329,16 +336,19 @@ Verify each instrument's:
 - Price tick/precision.
 - Any documented restrictions necessary for valid order placement.
 
-If instrument pagination is incomplete, duplicated or malformed, abort the cycle rather than rank a partial universe.
+The current UTA instruments endpoint documents one complete response and no pagination parameter. Validate the returned array and reject malformed or duplicate rows; do not guess a pagination scheme.
+
+Bitget's current candle catalog does not specify the UTC offset used by the `1D` interval. A read-only live public-data check on 2026-12-23 observed `1D` candle timestamps at 16:00 UTC, so those bars do not represent the required UTC day boundaries. Do not use Bitget `1D` candles for this strategy. For each symbol request `1H` candles with `startTime=asOfUtc-8*86,400,000`, `endTime=asOfUtc-1`, and `limit=200`; validate hourly UTC alignment and derive each UTC daily close from the close of the `23:00 UTC` hourly candle. Require the exact final completed hour and reject internal gaps or duplicate/malformed rows. A recently listed instrument with a contiguous but shorter history may be excluded as an incomplete individual history; a broken response or missing latest completed hour aborts the whole cycle. Keep the 1D timestamp observation and the reason for using hourly data in `API_DISCOVERY.md` and the build log.
 
 ### Return window
 
 - Seven completed UTC daily close-to-close returns.
 - Eight consecutive completed UTC daily closes.
-- Exclude the currently forming candle.
+- Reconstruct each UTC daily close from the close of that day's 23:00 UTC 1H candle; do not rely on Bitget 1D bars because their UTC offset is undocumented and live data was observed at 16:00 UTC.
+- Exclude the currently forming hourly candle and the current UTC day.
 - Use identical daily boundaries across the entire universe.
 - Require positive finite closes and exact consecutive timestamps.
-- If any individual instrument has an invalid history, exclude it with a reason; if the request or universe pagination is incomplete, abort the complete cycle.
+- If an individual instrument has a contiguous but too-short history, exclude it with a reason. If the instrument response is malformed or duplicated, any hourly response has an internal gap or duplicate, or the latest completed UTC hour is absent, abort the complete cycle.
 
 ### Sortino calculation
 
@@ -383,6 +393,8 @@ Migrate existing sizing values unless current Bitget contract constraints make t
 Calculate gross target notional from **available USDT collateral actually usable by UTA**, not from total account equity:
 `availableCollateral × 5 × (1 - 0.10)`
 
+Use the documented read-only `POST /api/v3/account/max-open-available` response for `category=USDT-FUTURES` to obtain the futures `available` amount, which is denominated in quote coin (USDT). Validate the chosen buy and sell legs against their directional `maxBuyOpen`/`maxSellOpen` and `buyOpenCost`/`sellOpenCost` fields as documented. Do not treat `GET /api/v3/account/assets` `assets[].available` as futures collateral (the docs describe it for spot), and do not treat USD `effEquity` as available USDT. Do not enable `autoBorrow`.
+
 Allocate that notional using the strategy's inverse-volatility weights, respecting exchange minimums and precision. Quantities must be rounded down to permitted steps; never round upward beyond the validated target exposure.
 
 Do not transfer assets between accounts. Do not withdraw. Do not use any transfer endpoint. Do not automatically switch account mode, asset mode, margin mode globally or position mode as a convenience.
@@ -399,7 +411,7 @@ This is a critical acceptance condition. Never infer that a position or order be
 
 ### Strategy order identity
 
-For ordinary orders, use deterministic unique `clientOid` values containing a compact strategy prefix/version, UTC signal day, leg and short signal digest. Respect Bitget's maximum length and documented character set. Make IDs unique per action and retry-safe.
+For ordinary orders and strategy orders, use deterministic unique `clientOid` values containing a compact strategy prefix/version, UTC signal day, leg and short signal digest. Respect Bitget's maximum length and documented character set. Make IDs unique per action and retry-safe. Current UTA strategy-order docs support `clientOid` for `trailing_stop` too; its documented idempotency period is six hours, so later recovery still requires full history/list reconciliation.
 
 Example shape only: `srt1-YYMMDD-L-<hash>`. Do not reuse the same client order ID for a different action.
 
@@ -416,6 +428,8 @@ A position is strategy-owned only if:
 - Its protective-order association is unambiguous.
 
 If fill history has aged out, the repository ledger is inconsistent, pagination incomplete, or any unexplained activity exists, ownership is unknown. Fail closed. Never close an unknown/manual position.
+
+If an open strategy position remains after its ownership evidence has aged beyond the documented 90-day fill-history window and cannot be proven from current exchange history, leave it untouched and halt further management. Do not force a close/reopen cycle or add a fourth credential or private durable-state store to work around the evidence limit. Record this as a blocked live-management capability, not as permission to alter the position.
 
 If the UTA account contains unrelated open positions or open orders in USDT-FUTURES that cannot be proven to belong to this strategy, do not mutate them. It is acceptable to skip the entire rebalance rather than risk mixing manual and automated exposure.
 
@@ -467,6 +481,8 @@ For USDT-FUTURES, documented strategy type `trailing_stop` is supported. Its doc
 
 Verify exact current schema, units, side/position-side rules, reduce-only behavior, quantity requirements, allowed ratio range, response shape and cancel/history operations before implementation. Current UTA documentation indicates that trailing-stop ratio variance for futures is constrained to 0.1–10. Do not pass an out-of-range value or silently guess units.
 
+Current catalog docs list `clientOid` as supported for every strategy type, including `trailing_stop`, with format `^[\\.A-Z\\:/a-z0-9_-]{1,32}$` and a six-hour idempotency period. Prefer current catalog documentation and changelog over an older legacy page that says otherwise.
+
 ### Versioned trailing policy
 
 Use a transparent, deterministic volatility-adaptive policy rather than inventing a fixed arbitrary percentage:
@@ -483,11 +499,15 @@ For a long, the protective exit side is sell; for a short, it is buy. Use the ex
 
 ### Trailing-stop ownership and verification
 
-Bitget documentation states that `clientOid` is only supported for certain strategy order types and may not be supported for `trailing_stop`. Do not assume a client ID can be used to tag a trailing stop.
+Generate a deterministic unique `clientOid` for each trailing-stop action, respecting the current strategy-order format and 32-character maximum. Use that identifier for bounded unknown-outcome recovery and correlate it with the documented unfilled/history strategy-order lists. After the six-hour idempotency window, use complete list/history reconciliation rather than assuming a repeated submission is safe.
 
 Use the documented unfilled-strategy-orders and history-strategy-orders endpoints to inspect all trailing stops. Associate a stop with an owned position only when its category, symbol, side, position side, quantity, creation/update timing and full trailing parameters provide a unique exact match to the strategy's expected stop. If more than one candidate matches, or association is ambiguous, do not cancel or alter any candidate and do not claim the position is safely protected.
 
 Do not cancel a manual or unknown trailing stop. Do not create duplicate stops when a matching active native stop already exists. Confirm the newly submitted stop appears in the active strategy-order list with correct parameters before declaring the leg protected.
+
+As of the current documentation review, the current catalog lists `trailing_stop` for USDT-FUTURES and its common side rules, but omits the detailed `trailingStopParams` schema. The August 2026 changelog lists those parameter names, while the older legacy detail page conflicts with current catalog `clientOid` support. The current material also does not establish a side-relative activation boundary or explicit reduce-only behavior for `trailing_stop`. Treat this as a release blocker unless newer official documentation resolves each point. Do not open a new leg, do not implement a guessed mutation payload, and keep the live mutation path disabled. Record the source URLs and verification date. An accepted/pending strategy order is not proof that the position is already protected.
+
+If the exact official safety contract cannot be established, implement and test the public signal and read-only preflight path, remove the legacy Pionex Sortino mutation path, and report migration status as `Blocked`/incomplete. Do not add a placeholder or hidden route that can call mutation endpoints.
 
 If protective order creation or verification fails after an entry fill, immediately follow the tested fail-safe for that newly opened owned exposure: cancel any remaining entry orders, reduce/flatten only the exact known strategy-owned fill using verified close semantics, reconcile positions and open orders, and halt if flatness cannot be proven.
 
@@ -507,8 +527,11 @@ Use:
 
 Do not trigger live trading merely because code is committed, a secret changes, README or unrelated Combo files change, or a user manually dispatches a diagnostic run. Enforce the event gate inside the application/orchestrator as well as in YAML; a workflow-level conditional alone is not sufficient. Tests must prove that every non-`schedule` event is incapable of reaching any Bitget mutation method.
 
+Use GitHub's built-in trusted `GITHUB_EVENT_NAME` as the application gate input and a schedule-only YAML condition immediately around the live mutation step. Do not accept a CLI argument, dispatch input, user-defined repository Variable or caller-controlled environment override as authorization to trade. Push and dispatch must remain read-only even when all Bitget secrets exist.
+
 GitHub does not trigger a workflow when a repository secret is added or edited. Therefore:
-- The scheduled workflow must check whether all three Bitget secrets are present on every run.
+- Bind the three secret values only to a workflow step gated by `if: github.event_name == 'schedule'`. Push and manual diagnostic runs must not receive the secret values.
+- On every scheduled run, check whether all three Bitget secrets are present before making any private API request.
 - If any are missing, complete the public market-data/signal stage, skip every private-account and mutation operation, publish a sanitized skipped status, and do not write a live-attempt marker.
 - When all three secrets are later added, the next eligible scheduled run should detect them and proceed automatically. No manual dispatch, custom token or additional variable must be required.
 - The migration commit's path-filtered push trigger may validate the deployed code, but it must remain read-only.
@@ -600,7 +623,7 @@ These assertions must run in CI and be part of the full migration test suite. If
 ### Authentication tests
 
 - HMAC prehash and Base64 HMAC-SHA256 against official examples or independently reproducible fixtures.
-- GET canonical query ordering.
+- Exact transmitted GET query serialization.
 - POST exact body serialization.
 - Correct millisecond timestamp and server-time offset.
 - Expired/future timestamp fail-closed behavior.
@@ -613,10 +636,11 @@ These assertions must run in CI and be part of the full migration test suite. If
 
 ### Market-data tests
 
-- UTA instrument pagination, duplicate detection and active USDT perpetual filters.
+- Full single-response instrument discovery (the current endpoint has no documented pagination parameter), duplicate detection and active USDT perpetual filters.
 - Native symbol preservation.
-- Candle endpoint interval, timestamp units, response parsing and pagination.
+- Candle endpoint interval, timestamp units, 192 contiguous 1H row parsing and exact boundary validation.
 - Exact completed daily candle boundaries.
+- UTC daily closes taken from each 23:00 UTC 1H row; current-day hourly data is excluded.
 - Eight closes -> exactly seven returns.
 - Sortino mean/downside calculation with MAR=0.
 - Zero downside deviation exclusion.
@@ -631,7 +655,7 @@ These assertions must run in CI and be part of the full migration test suite. If
 - UTA account settings and supported account modes.
 - One-way and hedge order-side/position-side/reduce-only semantics.
 - Cross-margin and 5x leverage validation.
-- Available collateral parsing; no transfer/withdraw paths exist.
+- Read-only `max-open-available` response units and per-leg directional capacity/cost checks; no auto-borrow, transfer or withdrawal paths exist.
 - Instrument quantity, price, notional and min/max rules.
 - FOK acknowledgement versus actual fill distinction.
 - Deterministic `clientOid` uniqueness and max length.
@@ -640,7 +664,7 @@ These assertions must run in CI and be part of the full migration test suite. If
 - Current position versus fills-history ownership reconciliation.
 - 90-day/30-day fill-history window and cursor pagination.
 - Unknown/manual positions and orders cause a no-trade result.
-- Native trailing-stop ratio bounds, activation, side, position mode and exact parameters.
+- Native trailing-stop ratio bounds, current `clientOid` support, activation, side, position mode and exact parameters.
 - Existing matching trailing stop is preserved; duplicates or ambiguous stops halt.
 - Missing/unconfirmed trailing stop triggers tested rollback.
 - No close-all or cancel-all endpoint can be called.
@@ -656,6 +680,7 @@ These assertions must run in CI and be part of the full migration test suite. If
 - Signal state is committed only after complete validation.
 - Rebalance state is committed only after reconciled orders and active protection.
 - No private account information is persisted or published.
+- Ownership evidence expiry after 90 days leaves the position untouched and reports management as blocked.
 - Built-in GitHub token permissions are minimal.
 - Obsolete Pionex Sortino workflows are no longer triggerable.
 - Pionex Combo discovery behavior and GET-only guard remain intact.

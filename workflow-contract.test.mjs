@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const workflow = await readFile(new URL("./.github/workflows/bitget-sortino-main.yml", import.meta.url), "utf8");
+assert.match(workflow, /cron: "2-59\/5 \* \* \* \*"/);
+assert.match(workflow, /branches: \[main\]/);
+assert.match(workflow, /ref: main/);
+assert.match(workflow, /node-version: "26"/);
+assert.match(workflow, /contents: write/);
+assert.match(workflow, /BITGET_API_KEY: \$\{\{ secrets\.BITGET_API_KEY \}\}/);
+assert.match(workflow, /BITGET_API_SECRET: \$\{\{ secrets\.BITGET_API_SECRET \}\}/);
+assert.match(workflow, /BITGET_API_PASSPHRASE: \$\{\{ secrets\.BITGET_API_PASSPHRASE \}\}/);
+assert.match(workflow, /- name: Check secrets and run trusted read-only Bitget preflight\s+if: github\.event_name == 'schedule'\s+env:/);
+assert.doesNotMatch(workflow, /PIONEX_API|BITGET_ENABLE_TRADING|place-order|cancel-order|set-leverage|place-strategy-order/);
+assert.match(workflow, /Check secrets and run trusted read-only Bitget preflight/);
+assert.match(workflow, /Persist public daily signal snapshot/);
+
+console.log("Workflow contract tests passed");

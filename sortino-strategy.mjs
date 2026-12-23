@@ -78,7 +78,7 @@ export function buildDailySortinoPortfolio({ symbols, candlesBySymbol, asOf }) {
 
   for (const item of symbols) {
     const symbol = item?.symbol;
-    if (typeof symbol !== "string" || !symbol.endsWith("_USDT_PERP")) {
+    if (typeof symbol !== "string" || !symbol.endsWith("USDT")) {
       excluded.push({ symbol: typeof symbol === "string" ? symbol : null, reason: "NOT_USDT_PERPETUAL" });
       continue;
     }

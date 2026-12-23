@@ -1,0 +1,80 @@
+name: Bitget UTA Sortino — read-only migration monitor
+
+on:
+  schedule:
+    - cron: "2-59/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - "API_DISCOVERY.md"
+      - "README.md"
+      - "BITGET_SORTINO_MASTER_PROMPT.md"
+      - "bitget-*.mjs"
+      - "sortino-strategy.mjs"
+      - "sortino-strategy.test.mjs"
+      - ".github/workflows/bitget-sortino-main.yml"
+      - ".github/workflows/tests.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bitget-sortino-state-main
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Configure Git for SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - name: Run Bitget and preserved Combo tests
+        run: |
+          set -euo pipefail
+          for test_file in *.test.mjs; do node "$test_file"; done
+      - name: Check changed JavaScript modules
+        run: |
+          set -euo pipefail
+          for source_file in bitget-*.mjs sortino-strategy.mjs; do node --check "$source_file"; done
+      - name: Build public Bitget daily signal
+        run: node bitget-sortino-monitor.mjs > bitget-sortino-public-report.json
+      - name: Persist public daily signal snapshot
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- state/bitget-sortino-signal.json)" ]; then
+            echo "No new UTC signal snapshot was produced."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/bitget-sortino-signal.json
+            git commit -m "Record public Bitget Sortino signal"
+            git push origin HEAD:main
+          fi
+      - name: Check secrets and run trusted read-only Bitget preflight
+        if: github.event_name == 'schedule'
+        env:
+          BITGET_API_KEY: ${{ secrets.BITGET_API_KEY }}
+          BITGET_API_SECRET: ${{ secrets.BITGET_API_SECRET }}
+          BITGET_API_PASSPHRASE: ${{ secrets.BITGET_API_PASSPHRASE }}
+        run: node bitget-sortino-private-preflight.mjs
+      - name: Publish sanitized migration status
+        if: always()
+        run: |
+          {
+            echo "## Bitget UTA Sortino migration status"
+            echo
+            echo "Public signal checks and documented read-only preflight only."
+            echo "Live order and position mutations are disabled because Bitget's current UTA catalog does not establish trailing-stop execution and close semantics."
+            echo "The prompt, plan, and build log record the exact API blocker."
+          } >> "$GITHUB_STEP_SUMMARY"

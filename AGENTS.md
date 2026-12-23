@@ -1,59 +1,42 @@
 # Agent instructions
 
-This repository is a production-sensitive Pionex project with two isolated workstreams: read-only Futures Combo discovery and a read-only daily Sortino strategy monitor.
+## Read and preserve repository boundaries
 
-## Read first
+1. Read `README.md`, `API_DISCOVERY.md`, and `BITGET_SORTINO_MASTER_PROMPT.md` before changing behavior.
+2. Keep the Pionex Futures Combo workstream read-only and unchanged. `pionex-api.mjs` must reject every non-GET method. Preserve `combo-discovery.mjs`, `pionex-frontend-trace.mjs`, their tests, and `.github/workflows/combo-discovery.yml`.
+3. Bitget Sortino uses UTA v3 and native symbols such as `BTCUSDT`; do not copy Classic v2 or legacy Pionex trading behavior.
 
-1. Read `README.md` and `API_DISCOVERY.md`.
-2. Inspect all source, tests and Actions workflows on `main` before changing behavior.
-3. Check current official Pionex OpenAPI and documentation; the Futures API is Beta.
+## Current live-operation boundary
 
-## Workstream boundaries
+- The Bitget workflow may calculate public signals and perform scoped, sanitized read-only account checks.
+- There is no Bitget order-mutation route while the official current catalog leaves trailing-stop parameters and close/reduce behavior incomplete or conflicting with legacy pages.
+- Do not add a placement, cancellation, leverage-change, account-mode, transfer, borrowing, withdrawal, or close-position call unless current official docs resolve the documented blocker and the user-authorized prompt’s safety requirements are met.
+- Never treat strategy-order acknowledgement as proof of a fill or a pending stop as proof of active protection.
+- Never infer position ownership from a symbol. Unknown or manual exposure must remain untouched.
+- Only a trusted scheduled GitHub Actions event could ever authorize live mutation. Push and manual dispatch stay read-only; do not accept a CLI/input/variable override.
 
-- Keep `pionex-api.mjs` GET-only. It is the discovery/market-data client and must reject every non-GET method.
-- Keep `combo-discovery.mjs`, `pionex-frontend-trace.mjs` and `.github/workflows/combo-discovery.yml` read-only. Never add trading mutations to them.
-- The daily Sortino monitor is a separate public-market-data-only workflow. It must not read account data or mutate orders.
-- Do not use Futures Grid, Cross Margin Futures Grid, Spot Grid, Futures Combo or another bot type as a substitute for the direct perpetual strategy.
-- Do not close, alter, cancel or otherwise affect any existing bot or manual position.
-- Do not enable live trading until native trailing-stop detection/association, strategy position ownership, account mode, order filters, balances, leverage and fill reconciliation are verified and tested.
-- A fixed TP/SL trigger must never be treated as a trailing stop.
-- Do not guess undocumented endpoint paths, payload properties, bot-type strings or rebalance semantics.
+## Strategy rules
 
-## Strategy specification
+- Evaluate all online Bitget `USDT-FUTURES` perpetual instruments with quote coin USDT. Do not introduce popularity, turnover, category, or arbitrary top-N filters.
+- Use eight completed UTC daily closes for seven close-to-close returns.
+- Sortino is arithmetic mean return divided by RMS of negative returns with MAR 0 and all seven observations in the divisor. Exclude zero downside.
+- Rank signed Sortino: long the highest and short the lowest. Use sample standard deviation from the same seven returns and normalized inverse-volatility weights.
+- Fail the full cycle on malformed or duplicate instrument data or failed candle requests. Exclude only individual invalid/incomplete histories with an explicit reason.
+- Persist only public signal information and non-sensitive UTC status. Never write private positions, balances, quantities, PnL, IDs, fills, credentials, or account configuration to public state or logs.
 
-- Evaluate all currently trading USDT perpetuals; do not impose arbitrary asset-category or volume cutoffs.
-- Use Pionex completed UTC daily candles, not rolling 24-hour tickers.
-- Calculate seven close-to-close daily returns from eight consecutive completed daily closes.
-- Sortino = mean daily return / RMS of negative daily returns, MAR=0.
-- Long the highest signed Sortino and short the lowest signed Sortino.
-- Calculate sample volatility from the same seven returns and normalize inverse-volatility weights across the two legs.
-- Exclude only documented ineligible instruments, incomplete/invalid candle windows, or undefined metrics. Abort the cycle on request failures, malformed responses or duplicate symbols.
-- Five-minute monitor runs must deduplicate by completed UTC daily boundary. Persist only the processed UTC date; do not store account balances, position sizes, PnL or private identifiers in this public repository.
-- GitHub Actions cron is best-effort; do not promise exact execution at 00:00 UTC.
+## Credentials and network safety
 
-## Security and reliability
+- The Bitget client may read only `BITGET_API_KEY`, `BITGET_API_SECRET`, and `BITGET_API_PASSPHRASE`. Never define aliases or extra Bitget secrets.
+- Keep Pionex credentials only for the existing Combo discovery workflow; never pass them to Bitget.
+- The Bitget endpoint allowlist must remain read-only until the trailing-stop release blocker is resolved. In particular, do not add `place-order`, cancellation, set-leverage, or strategy-order mutations to the auth client.
+- Sign exactly the request path, query string, body bytes, and timestamp sent on the wire. Redact network/API response bodies and all authentication data.
+- Retry safe GET reads only. Do not retry a POST with an uncertain outcome.
 
-- Use only exact existing secret names when a future authorized workflow requires them: `PIONEX_API_KEY` and `PIONEX_API_SECRET`.
-- Never emit API keys, signatures, cookies, tokens, user IDs, key IDs, order IDs, custom notes, private bot names, balances, investment amounts or PnL into logs, summaries or artifacts.
-- Fail closed on unknown response shapes, incomplete pagination, duplicate pagination tokens, missing required market metadata or invalid prices.
-- Do not upload unredacted HAR/network captures.
-- Keep parsing, signal calculations and report shaping pure and unit-testable.
-- Never dispatch a workflow that mutates Pionex to test a change.
+## Change and test discipline
 
-## Change discipline
-
-- Run all existing tests plus `node sortino-strategy.test.mjs` and `node sortino-monitor.test.mjs`.
-- Run syntax checks for every changed JavaScript module.
-- Inspect the final diff and workflow permissions before committing.
-- Preserve the existing Combo discovery behavior and GET-only guard.
-- Report exact commit SHAs and tests actually run. Do not claim live execution or live API validation from mocked tests.
-
-## GitHub Actions Git object-format requirement
-
-This repository uses SHA-256 Git object IDs. Every workflow that checks out source must run this before `actions/checkout`:
-
-```sh
-git config --global init.defaultObjectFormat sha256
-```
-
-Keep `ref: main` explicit in workflow checkouts.
+- Inspect the entire diff and verify the live mutation allowlist before commit.
+- Run every `*.test.mjs` file, syntax-check every changed `.mjs`, validate YAML with a real parser or actionlint, and run `git diff --check`.
+- Do not exercise real Bitget mutations during build verification.
+- Recheck official Bitget API documentation and current pinned GitHub Action SHAs before changing endpoint or workflow contracts.
+- Keep the repository’s SHA-256 Git object format configuration before Actions checkout.
+- Report exact commit SHAs and test commands actually run. Do not claim live execution or live API validation from mocked tests.

@@ -1,4 +1,4 @@
-name: Pionex Combo discovery — tests only
+name: Repository tests
 
 on:
   push:
@@ -11,41 +11,28 @@ permissions:
   contents: read
 
 concurrency:
-  group: pionex-combo-discovery-tests
+  group: repository-tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Configure Git for this repository's SHA-256 object format
+      - name: Configure Git for SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.event.pull_request.head.sha || 'main' }}
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
-      - name: Syntax checks
+          node-version: "26"
+      - name: Run every repository test
         run: |
-          node --check pionex-api.mjs
-          node --check pionex-trading-api.mjs
-          node --check sortino-account-configure.mjs
-          node --check sortino-live-deploy.mjs
-          node --check combo-discovery.mjs
-          node --check combo-discovery.test.mjs
-          node --check sortino-strategy.mjs
-          node --check sortino-monitor.mjs
-          node --check sortino-strategy.test.mjs
-          node --check sortino-monitor.test.mjs
-      - name: Regression tests
+          set -euo pipefail
+          for test_file in *.test.mjs; do node "$test_file"; done
+      - name: Syntax-check every JavaScript module
         run: |
-          node combo-discovery.test.mjs
-          node pionex-frontend-trace.test.mjs
-          node sortino-strategy.test.mjs
-          node sortino-monitor.test.mjs
-          node pionex-trading-api.test.mjs
-          node sortino-account-configure.test.mjs
-          node sortino-live-deploy.test.mjs
+          set -euo pipefail
+          for source_file in *.mjs; do node --check "$source_file"; done
