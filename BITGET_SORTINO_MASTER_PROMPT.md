@@ -520,6 +520,36 @@ Persist only public signal snapshots and non-sensitive UTC processing/rebalance 
 
 All tests must use deterministic fixtures/mocks. Do not submit a real order, place/cancel a real trailing stop, transfer funds or otherwise mutate a Bitget account to test the migration.
 
+### Canonical secret-name contract tests — mandatory
+
+Treat the exact three-name table in Section 1 as a machine-checked interface contract, not just documentation.
+
+Implement one central credential loader in the Bitget authentication/configuration module. It must read only:
+- `process.env.BITGET_API_KEY`
+- `process.env.BITGET_API_SECRET`
+- `process.env.BITGET_API_PASSPHRASE`
+
+It must return clearly named in-memory values for the client and fail safely if any required value is missing or empty. Do not scatter alternative environment-variable reads throughout the codebase.
+
+The active Bitget workflow's authenticated step must contain exactly these matching mappings:
+- YAML environment key `BITGET_API_KEY` from `${{ secrets.BITGET_API_KEY }}`.
+- YAML environment key `BITGET_API_SECRET` from `${{ secrets.BITGET_API_SECRET }}`.
+- YAML environment key `BITGET_API_PASSPHRASE` from `${{ secrets.BITGET_API_PASSPHRASE }}`.
+
+No Bitget credential mapping may use `${{ vars.* }}`. Keep the credentials scoped to the authenticated private-exchange step; public market-data steps must not receive them.
+
+Add automated tests that inspect the actual workflow and source and assert:
+1. Each of the three exact YAML secret-to-environment mappings exists once in the active Bitget workflow.
+2. The centralized credential loader reads the corresponding exact `process.env` name for each field.
+3. No spelling/capitalization mismatch exists between GitHub secret, workflow environment variable and application read.
+4. The Bitget workflow and adapter do not use aliases such as `BITGET_SECRET_KEY`, `BITGET_SECRETKEY`, `BITGET_PASSPHRASE`, `BITGET_API_PASSWORD` or `BITGET_PASSPHRASE_SECRET`.
+5. No Bitget credential is sourced from `vars.*`, a workflow input, a committed file, a fallback alias or a hard-coded value.
+6. No additional user-created secret/token reference exists for Bitget.
+7. Missing any one canonical secret prevents all private account/order/trailing-stop calls, while public market-data calls can still run.
+8. No credential value is printed, serialized into artifacts or included in thrown errors.
+
+These assertions must run in CI and be part of the full migration test suite. If the names are inconsistent, fix the implementation; do not ask the user to rename secrets or add aliases.
+
 ### Authentication tests
 
 - HMAC prehash and Base64 HMAC-SHA256 against official examples or independently reproducible fixtures.
@@ -609,6 +639,9 @@ Verify:
 - Both strategy legs and their native stops are confirmed before success.
 - A failed run cannot silently leave one unprotected leg and continue.
 - All secrets stay within their designated environment.
+- The active workflow's YAML maps each exact `secrets.BITGET_...` name to the identically named environment variable.
+- The centralized Node.js credential loader reads only the three canonical `process.env.BITGET_...` names.
+- Automated tests prove the one-to-one mapping and reject every alias/misspelling and any use of GitHub Variables for Bitget credentials.
 - There is no second token, RSA secret, custom GitHub token, extra variable or personal access token.
 - Workflow truly runs on the five-minute schedule from `main`.
 - Secret creation alone is not represented as a trigger; the next scheduled run is the trigger.
