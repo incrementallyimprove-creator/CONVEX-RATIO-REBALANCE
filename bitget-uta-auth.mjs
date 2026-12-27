@@ -19,6 +19,8 @@ const PRIVATE_READ_ENDPOINTS = new Set([
   "GET /api/v3/trade/fills",
   "GET /api/v3/trade/unfilled-strategy-orders",
   "GET /api/v3/trade/history-strategy-orders",
+  "GET /api/v2/spot/account/assets",
+  "GET /api/v2/mix/account/accounts",
 ]);
 
 const READ_ONLY_POST_ENDPOINTS = new Set([

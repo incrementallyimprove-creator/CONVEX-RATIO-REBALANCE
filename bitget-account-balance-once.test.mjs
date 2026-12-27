@@ -18,57 +18,44 @@ const env = {
   BITGET_API_SECRET: "test-secret",
   BITGET_API_PASSPHRASE: "test-passphrase",
 };
-
-const sample = {
-  code: "00000",
-  requestTime: 1798344000000,
-  data: {
-    accountEquity: "125.50",
-    usdtEquity: "125.50",
-    effEquity: "120.25",
-    unrealisedPnl: "1.25",
-    usdtUnrealisedPnl: "1.25",
-    mmr: "0",
-    imr: "5.25",
-    mgnRatio: "0.05",
-    assets: [{
-      coin: "USDT",
-      equity: "125.50",
-      usdValue: "125.50",
-      balance: "125.50",
-      available: "120.25",
-      locked: "5.25",
-      debt: "0",
-      bonus: "0",
-    }],
-  },
-};
-
-let requests = 0;
+const calls = [];
 const fetchImpl = async (url, init) => {
-  requests += 1;
   const parsed = new URL(url);
+  calls.push({ path: parsed.pathname, query: parsed.searchParams, init });
   assert.equal(init.method, "GET");
   if (parsed.pathname === "/api/v3/market/time") {
     return { ok: true, json: async () => ({ code: "00000", data: { serverTime: String(Date.now()) } }) };
   }
-  assert.equal(parsed.pathname, "/api/v3/account/assets");
   assert.equal(init.headers["ACCESS-KEY"], "test-key");
   assert.equal(init.headers["ACCESS-PASSPHRASE"], "test-passphrase");
   assert.ok(init.headers["ACCESS-SIGN"]);
-  return { ok: true, json: async () => sample };
+  if (parsed.pathname === "/api/v2/spot/account/assets") {
+    assert.equal(parsed.searchParams.get("assetType"), "all");
+    return { ok: true, json: async () => ({
+      code: "00000", requestTime: 1798344000000,
+      data: [{ coin: "usdt", available: "100.25", frozen: "1.00", locked: "0", limitAvailable: "0", uTime: "1798344000000" }],
+    }) };
+  }
+  assert.equal(parsed.pathname, "/api/v2/mix/account/accounts");
+  const productType = parsed.searchParams.get("productType");
+  assert.ok(["USDT-FUTURES", "USDC-FUTURES", "COIN-FUTURES"].includes(productType));
+  const marginCoin = productType === "COIN-FUTURES" ? "BTC" : productType === "USDC-FUTURES" ? "USDC" : "USDT";
+  return { ok: true, json: async () => ({
+    code: "00000", requestTime: 1798344000000,
+    data: [{
+      marginCoin, available: "90", locked: "2", crossedMaxAvailable: "85",
+      isolatedMaxAvailable: "80", maxTransferOut: "75", accountEquity: "92",
+      usdtEquity: "92", unrealizedPL: "2", crossedRiskRate: "0.1",
+      assetMode: "single",
+    }],
+  }) };
 };
 
-const envelope = await runBitgetAccountBalanceCheck({
-  env,
-  fetchImpl,
-  publicKeyPem,
-  requestId,
-});
-assert.equal(requests, 2);
+const envelope = await runBitgetAccountBalanceCheck({ env, fetchImpl, publicKeyPem, requestId });
+assert.equal(calls.length, 5);
 assert.equal(envelope.algorithm, "RSA-OAEP-256+A256GCM");
 assert.equal(envelope.requestId, requestId);
-assert.equal(JSON.stringify(envelope).includes("125.50"), false);
+assert.equal(JSON.stringify(envelope).includes("100.25"), false);
 
 const aesKey = privateDecrypt({
   key: privateKey,
@@ -83,15 +70,13 @@ const plaintext = Buffer.concat([
 ]);
 const decoded = JSON.parse(plaintext.toString("utf8"));
 assert.equal(decoded.requestId, requestId);
-assert.equal(decoded.usdtEquity, "125.50");
-assert.equal(decoded.assets[0].available, "120.25");
-assert.equal(decoded.assets[0].coin, "USDT");
+assert.equal(decoded.accountType, "Classic");
+assert.equal(decoded.spot.assets[0].available, "100.25");
+assert.equal(decoded.futures.find((entry) => entry.productType === "USDT-FUTURES").accounts[0].usdtEquity, "92");
+assert.equal(decoded.coverage.futures.length, 3);
 
 await assert.rejects(() => runBitgetAccountBalanceCheck({
-  env: { ...env, GITHUB_REF: "refs/heads/other" },
-  fetchImpl,
-  publicKeyPem,
-  requestId,
+  env: { ...env, GITHUB_REF: "refs/heads/other" }, fetchImpl, publicKeyPem, requestId,
 }), (error) => error.code === "BITGET_BALANCE_TRIGGER_NOT_AUTHORIZED");
 
 await assert.rejects(() => runBitgetAccountBalanceCheck({
@@ -100,9 +85,7 @@ await assert.rejects(() => runBitgetAccountBalanceCheck({
     GITHUB_REF: "refs/heads/main",
     GITHUB_REPOSITORY: "incrementallyimprove-creator/CONVEX-RATIO-REBALANCE",
   },
-  fetchImpl,
-  publicKeyPem,
-  requestId,
+  fetchImpl, publicKeyPem, requestId,
 }), (error) => error.code === "BITGET_SECRETS_MISSING");
 
-console.log("Encrypted one-time Bitget balance check tests passed");
+console.log("Encrypted one-time Classic Bitget balance check tests passed");
