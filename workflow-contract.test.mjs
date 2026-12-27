@@ -21,5 +21,7 @@ assert.match(workflow, /for attempt in 1 2 3; do\s+git fetch origin main\s+git r
 assert.doesNotMatch(workflow, /PIONEX_API|BITGET_ENABLE_TRADING|place-order|cancel-order|set-leverage|place-strategy-order/);
 assert.match(workflow, /Check secrets and run trusted read-only Bitget preflight/);
 assert.match(workflow, /Persist public daily signal snapshot/);
+assert.match(workflow, /uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+assert.match(workflow, /path: bitget-one-time-balance-result\.enc\.json/);
 
 console.log("Workflow contract tests passed");

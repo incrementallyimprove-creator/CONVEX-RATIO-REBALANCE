@@ -5,12 +5,13 @@ import {
   publicEncrypt,
   randomBytes,
 } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createBitgetClient } from "./bitget-uta-auth.mjs";
 
 const EXPECTED_REPOSITORY = "incrementallyimprove-creator/CONVEX-RATIO-REBALANCE";
 const REQUEST_FILE = new URL("./.bitget-balance-request", import.meta.url);
 const PUBLIC_KEY_FILE = new URL("./.github/bitget-balance-request-public.pem", import.meta.url);
+const RESULT_FILE = new URL("./bitget-one-time-balance-result.enc.json", import.meta.url);
 const CLASSIC_FUTURES_PRODUCTS = ["USDT-FUTURES", "USDC-FUTURES", "COIN-FUTURES"];
 
 function blocked(code) {
@@ -227,8 +228,10 @@ export async function runBitgetAccountBalanceCheck({
 }
 
 if (process.argv[1]?.endsWith("bitget-account-balance-once.mjs")) {
-  runBitgetAccountBalanceCheck().then((envelope) => {
-    process.stdout.write("BITGET_BALANCE_ENVELOPE:" + JSON.stringify(envelope) + "\\n");
+  runBitgetAccountBalanceCheck().then(async (envelope) => {
+    const serialized = JSON.stringify(envelope);
+    await writeFile(RESULT_FILE, serialized + "\\n", { mode: 0o600 });
+    process.stdout.write("BITGET_BALANCE_ENVELOPE:" + serialized + "\\n");
   }).catch((error) => {
     const code = /^[A-Z0-9_-]{1,48}$/.test(error?.code ?? "")
       ? error.code

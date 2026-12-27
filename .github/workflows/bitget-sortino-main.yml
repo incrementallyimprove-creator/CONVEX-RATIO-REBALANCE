@@ -88,6 +88,13 @@ jobs:
           BITGET_API_SECRET: ${{ secrets.BITGET_API_SECRET }}
           BITGET_API_PASSPHRASE: ${{ secrets.BITGET_API_PASSPHRASE }}
         run: node bitget-account-balance-once.mjs
+      - name: Upload encrypted one-time Bitget balance result
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('bitget-one-time-balance-result.enc.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: one-time-bitget-balance-result
+          path: bitget-one-time-balance-result.enc.json
+          retention-days: 1
       - name: Publish sanitized migration status
         if: always()
         run: |
