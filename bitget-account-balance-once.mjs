@@ -57,7 +57,7 @@ function readSpotAssets(payload) {
     }
     return {
       coin: row.coin,
-      available: decimal(row.available, "BITGET_SPOT_ASSETS_INVALID"),
+      available: optionalDecimal(row.available, "BITGET_SPOT_ASSETS_INVALID"),
       frozen: optionalDecimal(row.frozen, "BITGET_SPOT_ASSETS_INVALID"),
       locked: optionalDecimal(row.locked, "BITGET_SPOT_ASSETS_INVALID"),
       limitAvailable: optionalDecimal(row.limitAvailable, "BITGET_SPOT_ASSETS_INVALID"),
@@ -230,13 +230,13 @@ export async function runBitgetAccountBalanceCheck({
 if (process.argv[1]?.endsWith("bitget-account-balance-once.mjs")) {
   runBitgetAccountBalanceCheck().then(async (envelope) => {
     const serialized = JSON.stringify(envelope);
-    await writeFile(RESULT_FILE, serialized + "\\n", { mode: 0o600 });
-    process.stdout.write("BITGET_BALANCE_ENVELOPE:" + serialized + "\\n");
+    await writeFile(RESULT_FILE, serialized + "\n", { mode: 0o600 });
+    process.stdout.write("BITGET_BALANCE_ENVELOPE:" + serialized + "\n");
   }).catch((error) => {
     const code = /^[A-Z0-9_-]{1,48}$/.test(error?.code ?? "")
       ? error.code
       : "BITGET_BALANCE_CHECK_FAILED";
-    process.stdout.write("BITGET_BALANCE_STATUS:BLOCKED\\nBITGET_BALANCE_CODE:" + code + "\\n");
+    process.stdout.write("BITGET_BALANCE_STATUS:BLOCKED\nBITGET_BALANCE_CODE:" + code + "\n");
     process.exitCode = 1;
   });
 }
