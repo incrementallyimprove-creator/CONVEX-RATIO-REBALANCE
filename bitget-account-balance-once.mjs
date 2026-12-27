@@ -19,7 +19,7 @@ function blocked(code) {
 }
 
 function decimal(value, code) {
-  if (typeof value !== "string" || !/^-?\\d+(?:\\.\\d+)?$/.test(value) || !Number.isFinite(Number(value))) {
+  if (typeof value !== "string" || !/^-?\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(Number(value))) {
     throw blocked(code);
   }
   return value;
@@ -155,12 +155,12 @@ export async function runBitgetAccountBalanceCheck({
 
 if (process.argv[1]?.endsWith("bitget-account-balance-once.mjs")) {
   runBitgetAccountBalanceCheck().then((envelope) => {
-    process.stdout.write(`BITGET_BALANCE_ENVELOPE:${JSON.stringify(envelope)}\\n`);
+    process.stdout.write(`BITGET_BALANCE_ENVELOPE:${JSON.stringify(envelope)}\n`);
   }).catch((error) => {
     const code = /^[A-Z0-9_-]{1,48}$/.test(error?.code ?? "")
       ? error.code
       : "BITGET_BALANCE_CHECK_FAILED";
-    process.stdout.write(`BITGET_BALANCE_STATUS:BLOCKED\\nBITGET_BALANCE_CODE:${code}\\n`);
+    process.stdout.write(`BITGET_BALANCE_STATUS:BLOCKED\nBITGET_BALANCE_CODE:${code}\n`);
     process.exitCode = 1;
   });
 }
