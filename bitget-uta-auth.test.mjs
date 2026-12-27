@@ -93,12 +93,12 @@ assert.equal(staleCalls.length, 1);
 let leaked = false;
 const badClient = createBitgetClient({
   env: credentials,
-  fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({ code: "401", msg: credentials.BITGET_API_SECRET }) }),
+  fetchImpl: async () => ({ ok: false, status: 400, json: async () => ({ code: "40012", msg: credentials.BITGET_API_SECRET }) }),
   now: () => nowMs,
 });
 await assert.rejects(() => badClient.request({ method: "GET", path: "/api/v3/market/time" }), (error) => {
   leaked = error.message.includes(credentials.BITGET_API_SECRET);
-  return error.code === "HTTP_401";
+  return error.code === "40012";
 });
 assert.equal(leaked, false);
 
