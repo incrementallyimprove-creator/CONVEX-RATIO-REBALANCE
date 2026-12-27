@@ -91,14 +91,16 @@ export function createBitgetClient({
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetchImpl(url, { ...init, signal: controller.signal });
-      if (!response || !response.ok) {
-        throw new BitgetRequestError(`HTTP_${Number(response?.status) || 0}`);
-      }
+      if (!response) throw new BitgetRequestError("HTTP_0");
       let payload;
       try {
         payload = await response.json();
       } catch {
-        throw new BitgetRequestError("INVALID_JSON");
+        throw new BitgetRequestError(response.ok ? "INVALID_JSON" : `HTTP_${Number(response.status) || 0}`);
+      }
+      if (!response.ok) {
+        // Preserve only Bitget's safe response code; never expose its free-form message.
+        throw new BitgetRequestError(safeResponseCode(payload?.code, `HTTP_${Number(response.status) || 0}`));
       }
       if (!payload || payload.code !== "00000") {
         throw new BitgetRequestError(safeResponseCode(payload?.code, "API_REJECTED"));
