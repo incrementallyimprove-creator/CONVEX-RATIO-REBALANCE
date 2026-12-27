@@ -9,6 +9,8 @@ on:
     paths:
       - "AGENTS.md"
       - "API_DISCOVERY.md"
+      - ".bitget-balance-request"
+      - ".github/bitget-balance-request-public.pem"
       - "README.md"
       - "BITGET_SORTINO_MASTER_PROMPT.md"
       - "bitget-*.mjs"
@@ -79,6 +81,13 @@ jobs:
           BITGET_API_SECRET: ${{ secrets.BITGET_API_SECRET }}
           BITGET_API_PASSPHRASE: ${{ secrets.BITGET_API_PASSPHRASE }}
         run: node bitget-sortino-private-preflight.mjs
+      - name: Run one-time encrypted Bitget balance check
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('.bitget-balance-request') != '' && hashFiles('.github/bitget-balance-request-public.pem') != ''
+        env:
+          BITGET_API_KEY: ${{ secrets.BITGET_API_KEY }}
+          BITGET_API_SECRET: ${{ secrets.BITGET_API_SECRET }}
+          BITGET_API_PASSPHRASE: ${{ secrets.BITGET_API_PASSPHRASE }}
+        run: node bitget-account-balance-once.mjs
       - name: Publish sanitized migration status
         if: always()
         run: |
